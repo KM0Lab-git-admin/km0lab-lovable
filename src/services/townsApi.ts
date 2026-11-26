@@ -105,6 +105,28 @@ export function toTownChoices(entries: TownListEntry[]): TownChoice[] {
   return choices.sort((a, b) => sortKey(a.name).localeCompare(sortKey(b.name)));
 }
 
+const CHOICES_STORAGE_KEY = "km0_town_choices";
+
+/** Last valid town list, offered synchronously; blocked storage or invalid content is ignored. */
+export function getCachedTownChoices(): TownChoice[] | null {
+  try {
+    const raw = localStorage.getItem(CHOICES_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = townListResponseSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? toTownChoices(parsed.data) : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberTownList(entries: TownListEntry[]): void {
+  try {
+    localStorage.setItem(CHOICES_STORAGE_KEY, JSON.stringify(entries));
+  } catch {
+    // Storage unavailable: the list still works without remembering it.
+  }
+}
+
 /** Selectable towns; failures throw so the list can show its error state. */
 export async function listTownChoices(): Promise<TownChoice[]> {
   const path = "/api/v1/towns";
@@ -116,5 +138,6 @@ export async function listTownChoices(): Promise<TownChoice[]> {
   const json: unknown = await response.json();
   const parsed = townListResponseSchema.safeParse(json);
   if (!parsed.success) throw new RewardsApiContractError(path, parsed.error.issues);
+  rememberTownList(parsed.data);
   return toTownChoices(parsed.data);
 }

@@ -10,7 +10,7 @@ import { resolveTerritory } from "@/services/territory";
 import { t } from "@/lib/i18n";
 import mapAsset from "@/assets/postal-code-map.png.asset.json";
 
-vi.mock("@/services/townsApi", () => ({ listTownChoices: vi.fn(async () => [{ id: "m", name: "Baix Montseny", artUrl: null, towns: [{ id: "b", name: "Breda", postalCodes: ["17400"], artUrl: null }, { id: "h", name: "Hostalric", postalCodes: ["17450"], artUrl: null }, { id: "r", name: "Riells i Viabrea", postalCodes: ["17404"], artUrl: null }] }]), getCachedTownArtUrl: () => null, getTownArtUrl: vi.fn(async (postalCode: string) => postalCode === "17400" ? "https://api.uat.km0lab.com/art/reference?v=123" : null) }));
+vi.mock("@/services/townsApi", () => ({ listTownChoices: vi.fn(async () => [{ id: "m", name: "Baix Montseny", artUrl: null, towns: [{ id: "b", name: "Breda", postalCodes: ["17400"], artUrl: null }, { id: "h", name: "Hostalric", postalCodes: ["17450"], artUrl: null }, { id: "r", name: "Riells i Viabrea", postalCodes: ["17404"], artUrl: null }] }]), getCachedTownArtUrl: () => null, getCachedTownChoices: () => null, getTownArtUrl: vi.fn(async (postalCode: string) => postalCode === "17400" ? "https://api.uat.km0lab.com/art/reference?v=123" : null) }));
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let root: Root | null = null;
@@ -38,6 +38,16 @@ async function until(check: () => void) {
     check();
   }, { timeout: 2000 });
 }
+
+describe("town choices prefetch", () => {
+  it("requests the list on mount without opening the sheet", async () => {
+    const { listTownChoices } = await import("@/services/townsApi");
+    vi.mocked(listTownChoices).mockClear();
+    setup();
+    await until(() => expect(listTownChoices).toHaveBeenCalledTimes(1));
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+  });
+});
 
 describe("postal code artwork", () => {
   it("shows town artwork with 17400 and restores the map when cleared", async () => {

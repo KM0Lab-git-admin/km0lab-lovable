@@ -14,6 +14,7 @@ const render = (props: Partial<Parameters<typeof TownChoiceList>[0]>) => act(() 
 
 describe("TownChoiceList", () => {
   it("shows three skeleton rows while loading", () => { render({ loading: true }); expect(container.querySelectorAll("[data-testid=town-choice-skeleton]")).toHaveLength(3); });
+  it("announces the wait politely while loading", () => { render({ loading: true }); const note = container.querySelector("[aria-live=polite]"); expect(note?.textContent).toBe("Carregant poblacions…"); });
   it("shows empty message with back", () => { const onBack = vi.fn(); render({ onBack }); container.querySelector("button")?.click(); expect(onBack).toHaveBeenCalled(); });
   it("retries from the error state", () => { const onRetry = vi.fn(); render({ error: "x", onRetry }); expect(container.querySelector("[role=alert]")).not.toBeNull(); container.querySelector("button")?.click(); expect(onRetry).toHaveBeenCalled(); });
   it("lists groupings with their town names and no preselection", () => {

@@ -35,7 +35,7 @@ const PostalCode = () => {
   const [selectedChoice, setSelectedChoice] = useState<TownChoice | null>(null);
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const townChoices = useTownChoices(choiceOpen);
+  const townChoices = useTownChoices();
 
   const isNumeric = /^\d*$/.test(value);
   const isChoiceCode = value === CHOICE_CODE;
@@ -222,9 +222,9 @@ const PostalCode = () => {
         </motion.div>
       </div>
       <BubbleSheet open={choiceOpen} onClose={() => setChoiceOpen(false)} title={t("demo.title", lang)} lang={lang} container={frame}
-        footer={townChoices.choices.length > 0 && !townChoices.loading && !townChoices.error ? (
+        footer={(
           <Button type="button" variant="bubblePrimary" disabled={!selectedChoice} onClick={handleChoose} className="w-full">{t("demo.enter", lang)}</Button>
-        ) : undefined}>
+        )}>
         <p className="mb-4 font-body text-sm text-km0-blue-700">{t("demo.help", lang)}</p>
         <TownChoiceList choices={townChoices.choices} loading={townChoices.loading} error={townChoices.error} selectedId={selectedChoice?.id ?? null}
           onSelect={setSelectedChoice} onRetry={townChoices.reload} onBack={() => setChoiceOpen(false)} lang={lang} />

@@ -1,8 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
-import { listTownChoices } from "@/services/townsApi";
+import { getCachedTownChoices, listTownChoices } from "@/services/townsApi";
 import type { TownChoice } from "@/types/territory";
 
+const TEN_MINUTES = 10 * 60_000;
+
+/** Remembered choices paint first; a background request refreshes them, and its failure only shows when nothing is remembered. */
 export function useTownChoices(enabled = true): { choices: TownChoice[]; loading: boolean; error: string | null; reload: () => void } {
-  const query = useQuery({ queryKey: ["town-choices"], queryFn: listTownChoices, enabled, retry: false, staleTime: 5 * 60_000 });
-  return { choices: query.data ?? [], loading: query.isLoading && enabled, error: query.error?.message ?? null, reload: () => { void query.refetch(); } };
+  const query = useQuery({
+    queryKey: ["town-choices"], queryFn: listTownChoices, enabled, retry: false,
+    staleTime: TEN_MINUTES, gcTime: TEN_MINUTES,
+    initialData: getCachedTownChoices() ?? undefined, initialDataUpdatedAt: 0,
+  });
+  const hasData = query.data !== undefined;
+  return {
+    choices: query.data ?? [],
+    loading: !hasData && enabled && query.isFetching,
+    error: hasData ? null : query.error?.message ?? null,
+    reload: () => { void query.refetch(); },
+  };
 }

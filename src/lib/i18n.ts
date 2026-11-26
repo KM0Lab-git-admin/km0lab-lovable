@@ -1401,6 +1401,7 @@ const D = {
   "demo.empty": { ca: "Ara mateix no hi ha cap població per provar.", es: "Ahora mismo no hay ninguna población para probar.", en: "There are no towns to try right now." } as Dict,
   "demo.back": { ca: "Tornar", es: "Volver", en: "Back" } as Dict,
   "demo.error": { ca: "No hem pogut carregar les poblacions.", es: "No hemos podido cargar las poblaciones.", en: "We couldn't load the towns." } as Dict,
+  "demo.loading": { ca: "Carregant poblacions…", es: "Cargando poblaciones…", en: "Loading towns…" } as Dict,
   "demo.retry": { ca: "Reintentar", es: "Reintentar", en: "Retry" } as Dict,
 } as const;
 

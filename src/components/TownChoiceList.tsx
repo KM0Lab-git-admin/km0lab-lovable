@@ -20,11 +20,16 @@ interface TownChoiceListProps {
 /** Single-choice list of towns or town groupings; data and actions arrive by props. */
 const TownChoiceList = ({ choices, loading, error, selectedId, onSelect, onRetry, onBack, lang }: TownChoiceListProps) => {
   if (loading) {
-    return <div aria-busy="true" className="flex flex-col gap-2">{[0, 1, 2].map(index => <Skeleton key={index} data-testid="town-choice-skeleton" className="h-16 w-full rounded-2xl" />)}</div>;
+    return (
+      <div aria-busy="true" className="flex min-h-72 flex-col gap-2">
+        {[0, 1, 2].map(index => <Skeleton key={index} data-testid="town-choice-skeleton" className="min-h-14 w-full rounded-2xl border border-border bg-card motion-reduce:animate-none" />)}
+        <p aria-live="polite" className="pt-1 text-center font-body text-xs text-muted-foreground">{t("demo.loading", lang)}</p>
+      </div>
+    );
   }
   if (error) {
     return (
-      <div role="alert" className="flex flex-col items-center gap-3 py-4 text-center">
+      <div role="alert" className="flex min-h-72 flex-col items-center gap-3 py-4 text-center">
         <p className="font-body text-sm text-destructive">{t("demo.error", lang)}</p>
         <Button type="button" variant="bubbleSurface" onClick={onRetry} className="rounded-2xl bg-card text-km0-blue-800">{t("demo.retry", lang)}</Button>
       </div>
@@ -32,14 +37,14 @@ const TownChoiceList = ({ choices, loading, error, selectedId, onSelect, onRetry
   }
   if (choices.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 py-4 text-center">
+      <div className="flex min-h-72 flex-col items-center gap-3 py-4 text-center">
         <p className="font-body text-sm text-muted-foreground">{t("demo.empty", lang)}</p>
         <Button type="button" variant="bubbleSurface" onClick={onBack} className="rounded-2xl bg-card text-km0-blue-800">{t("demo.back", lang)}</Button>
       </div>
     );
   }
   return (
-    <div role="radiogroup" aria-label={t("demo.title", lang)} className="flex flex-col gap-2">
+    <div role="radiogroup" aria-label={t("demo.title", lang)} className="flex min-h-72 flex-col gap-2">
       {choices.map(choice => {
         const checked = choice.id === selectedId;
         const isGroup = choice.towns.length > 1;
