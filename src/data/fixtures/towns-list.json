@@ -1,0 +1,201 @@
+[
+  {
+    "id": "fa80a8a85c0841ebbbfec0e4b84e6424",
+    "name": "Blanes",
+    "slug": "blanes",
+    "postal_codes": [
+      "17300"
+    ],
+    "logo_url": null,
+    "has_logo": false,
+    "art_url": "/api/v1/towns/fa80a8a85c0841ebbbfec0e4b84e6424/media/art?v=1795199883",
+    "locality_id": "43ce2cb1d89848baaf0abf4030083bc8",
+    "municipality_id": "fa80a8a85c0841ebbbfec0e4b84e6424",
+    "municipality_name": "Blanes",
+    "localities": [
+      {
+        "id": "43ce2cb1d89848baaf0abf4030083bc8",
+        "name": "Blanes",
+        "slug": "blanes",
+        "postal_codes": [
+          "17300"
+        ],
+        "art_url": "/api/v1/towns/fa80a8a85c0841ebbbfec0e4b84e6424/media/art?v=1795199883"
+      }
+    ],
+    "points_per_euro": 200,
+    "default_visit_points": 10,
+    "default_lang": "ca",
+    "expiry_months": null
+  },
+  {
+    "id": "2d141e12170c41078e645b1958023c98",
+    "name": "Breda",
+    "slug": "breda",
+    "postal_codes": [
+      "17400"
+    ],
+    "logo_url": null,
+    "has_logo": false,
+    "art_url": "/api/v1/towns/localities/5976477ecdbb404081af27989c1bae19/art?v=1795205061",
+    "locality_id": "5976477ecdbb404081af27989c1bae19",
+    "municipality_id": "2d141e12170c41078e645b1958023c98",
+    "municipality_name": "Baix Montseny",
+    "localities": [
+      {
+        "id": "5976477ecdbb404081af27989c1bae19",
+        "name": "Breda",
+        "slug": "breda",
+        "postal_codes": [
+          "17400"
+        ],
+        "art_url": "/api/v1/towns/localities/5976477ecdbb404081af27989c1bae19/art?v=1795205061"
+      },
+      {
+        "id": "b437ed1fc56945c1b885663fefb1bf72",
+        "name": "Hostalric",
+        "slug": "hostalric",
+        "postal_codes": [
+          "17450"
+        ],
+        "art_url": "/api/v1/towns/localities/b437ed1fc56945c1b885663fefb1bf72/art?v=1795205063"
+      },
+      {
+        "id": "7d79b049af364faabed6063c39a50723",
+        "name": "Riells i Viabrea",
+        "slug": "riells-i-viabrea",
+        "postal_codes": [
+          "17404"
+        ],
+        "art_url": null
+      }
+    ],
+    "points_per_euro": 200,
+    "default_visit_points": 10,
+    "default_lang": "ca",
+    "expiry_months": null
+  },
+  {
+    "id": "2d141e12170c41078e645b1958023c98",
+    "name": "Hostalric",
+    "slug": "hostalric",
+    "postal_codes": [
+      "17450"
+    ],
+    "logo_url": null,
+    "has_logo": false,
+    "art_url": "/api/v1/towns/localities/b437ed1fc56945c1b885663fefb1bf72/art?v=1795205063",
+    "locality_id": "b437ed1fc56945c1b885663fefb1bf72",
+    "municipality_id": "2d141e12170c41078e645b1958023c98",
+    "municipality_name": "Baix Montseny",
+    "localities": [
+      {
+        "id": "5976477ecdbb404081af27989c1bae19",
+        "name": "Breda",
+        "slug": "breda",
+        "postal_codes": [
+          "17400"
+        ],
+        "art_url": "/api/v1/towns/localities/5976477ecdbb404081af27989c1bae19/art?v=1795205061"
+      },
+      {
+        "id": "b437ed1fc56945c1b885663fefb1bf72",
+        "name": "Hostalric",
+        "slug": "hostalric",
+        "postal_codes": [
+          "17450"
+        ],
+        "art_url": "/api/v1/towns/localities/b437ed1fc56945c1b885663fefb1bf72/art?v=1795205063"
+      },
+      {
+        "id": "7d79b049af364faabed6063c39a50723",
+        "name": "Riells i Viabrea",
+        "slug": "riells-i-viabrea",
+        "postal_codes": [
+          "17404"
+        ],
+        "art_url": null
+      }
+    ],
+    "points_per_euro": 200,
+    "default_visit_points": 10,
+    "default_lang": "ca",
+    "expiry_months": null
+  },
+  {
+    "id": "203da35d2b5744af9b31acb47c639290",
+    "name": "Malgrat de Mar",
+    "slug": "malgrat-de-mar",
+    "postal_codes": [
+      "08380"
+    ],
+    "logo_url": null,
+    "has_logo": false,
+    "art_url": "/api/v1/towns/203da35d2b5744af9b31acb47c639290/media/art?v=1795199885",
+    "locality_id": "5c08cc8c8bd84c37abca3b88922ee0f1",
+    "municipality_id": "203da35d2b5744af9b31acb47c639290",
+    "municipality_name": "Malgrat de Mar",
+    "localities": [
+      {
+        "id": "5c08cc8c8bd84c37abca3b88922ee0f1",
+        "name": "Malgrat de Mar",
+        "slug": "malgrat-de-mar",
+        "postal_codes": [
+          "08380"
+        ],
+        "art_url": "/api/v1/towns/203da35d2b5744af9b31acb47c639290/media/art?v=1795199885"
+      }
+    ],
+    "points_per_euro": 250,
+    "default_visit_points": 15,
+    "default_lang": "ca",
+    "expiry_months": null
+  },
+  {
+    "id": "2d141e12170c41078e645b1958023c98",
+    "name": "Riells i Viabrea",
+    "slug": "riells-i-viabrea",
+    "postal_codes": [
+      "17404"
+    ],
+    "logo_url": null,
+    "has_logo": false,
+    "art_url": null,
+    "locality_id": "7d79b049af364faabed6063c39a50723",
+    "municipality_id": "2d141e12170c41078e645b1958023c98",
+    "municipality_name": "Baix Montseny",
+    "localities": [
+      {
+        "id": "5976477ecdbb404081af27989c1bae19",
+        "name": "Breda",
+        "slug": "breda",
+        "postal_codes": [
+          "17400"
+        ],
+        "art_url": "/api/v1/towns/localities/5976477ecdbb404081af27989c1bae19/art?v=1795205061"
+      },
+      {
+        "id": "b437ed1fc56945c1b885663fefb1bf72",
+        "name": "Hostalric",
+        "slug": "hostalric",
+        "postal_codes": [
+          "17450"
+        ],
+        "art_url": "/api/v1/towns/localities/b437ed1fc56945c1b885663fefb1bf72/art?v=1795205063"
+      },
+      {
+        "id": "7d79b049af364faabed6063c39a50723",
+        "name": "Riells i Viabrea",
+        "slug": "riells-i-viabrea",
+        "postal_codes": [
+          "17404"
+        ],
+        "art_url": null
+      }
+    ],
+    "points_per_euro": 200,
+    "default_visit_points": 10,
+    "default_lang": "ca",
+    "expiry_months": null
+  }
+]

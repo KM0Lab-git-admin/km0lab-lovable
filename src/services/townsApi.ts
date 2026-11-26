@@ -1,6 +1,7 @@
 /** Public town artwork, read through the same CORS proxy as the rewards catalogue. */
 import { z } from "zod";
 import { RewardsApiError, RewardsApiContractError } from "@/services/rewardsApi";
+import type { TownChoice, TownChoiceTown } from "@/types/territory";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
@@ -59,4 +60,61 @@ export async function getTownArtUrl(postalCode: string): Promise<string | null> 
   } catch {
     return null;
   }
+}
+const localitySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  slug: z.string().optional(),
+  postal_codes: z.array(z.string()).optional(),
+  art_url: z.string().nullable().optional(),
+});
+
+const townListEntrySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  municipality_id: z.string().nullable().optional(),
+  municipality_name: z.string().nullable().optional(),
+  locality_id: z.string().nullable().optional(),
+  postal_codes: z.array(z.string()).optional(),
+  art_url: z.string().nullable().optional(),
+  localities: z.array(localitySchema).optional(),
+});
+
+export const townListResponseSchema = z.array(townListEntrySchema);
+type TownListEntry = z.infer<typeof townListEntrySchema>;
+
+const absoluteArt = (artUrl: string | null | undefined): string | null => artUrl ? new URL(artUrl, TOWNS_HOST).href : null;
+const sortKey = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** The API repeats a grouped municipality once per town; this folds it into one choice. */
+export function toTownChoices(entries: TownListEntry[]): TownChoice[] {
+  const byMunicipality = new Map<string, TownListEntry[]>();
+  for (const entry of entries) {
+    const key = entry.municipality_id ?? entry.id;
+    byMunicipality.set(key, [...(byMunicipality.get(key) ?? []), entry]);
+  }
+  const choices = [...byMunicipality.entries()].map(([id, group]): TownChoice => {
+    const first = group[0];
+    const localities = first.localities ?? [];
+    const isGroup = localities.length > 1 || group.length > 1;
+    const towns: TownChoiceTown[] = localities.length > 1
+      ? localities.map(locality => ({ id: locality.id, name: locality.name, postalCodes: locality.postal_codes ?? [], artUrl: absoluteArt(locality.art_url) }))
+      : group.map(entry => ({ id: entry.locality_id ?? entry.id, name: entry.name, postalCodes: entry.postal_codes ?? [], artUrl: absoluteArt(entry.art_url) }));
+    return { id, name: isGroup ? first.municipality_name ?? first.name : first.name, artUrl: towns[0]?.artUrl ?? null, towns };
+  });
+  return choices.sort((a, b) => sortKey(a.name).localeCompare(sortKey(b.name)));
+}
+
+/** Selectable towns; failures throw so the list can show its error state. */
+export async function listTownChoices(): Promise<TownChoice[]> {
+  const path = "/api/v1/towns";
+  const authHeaders: Record<string, string> = SUPABASE_KEY
+    ? { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+    : {};
+  const response = await fetch(`${BASE_URL}${path}`, { headers: { "Content-Type": "application/json", ...authHeaders } });
+  if (!response.ok) throw new RewardsApiError(response.status, `API ${path} respondió ${response.status}`);
+  const json: unknown = await response.json();
+  const parsed = townListResponseSchema.safeParse(json);
+  if (!parsed.success) throw new RewardsApiContractError(path, parsed.error.issues);
+  return toTownChoices(parsed.data);
 }

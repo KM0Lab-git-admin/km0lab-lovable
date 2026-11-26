@@ -57,3 +57,4 @@
 - [ ] Burbuja · Etapa 2: pantallas interiores y Agenda con filtros en panel lateral superpuesto; detenerse para revisión.
 - [ ] Burbuja · Etapa 3: entrada y tareas, preservando idioma y el carrusel «Cómo funciona»; detenerse para revisión.
 - [ ] Burbuja · Etapa 4: comprobar pantallas, idiomas, estados y navegación; entregar pendientes concretos.
+- [x] Encargo: puerta de demostración con 00000 (lista de poblaciones, marca)

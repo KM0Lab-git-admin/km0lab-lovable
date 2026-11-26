@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/stores/useAppStore";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin, MapPinOff, AlertTriangle, Loader2 } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -12,6 +12,13 @@ import { t } from "@/lib/i18n";
 import { useTerritoryFor } from "@/hooks/use-territory";
 import { TownTag } from "@/components/TownTag";
 import TownArt from "@/components/TownArt";
+import BubbleSheet from "@/components/BubbleSheet";
+import TownChoiceList from "@/components/TownChoiceList";
+import { useTownChoices } from "@/hooks/use-town-choices";
+import { forgetTownChoice, rememberTownChoice } from "@/services/territory";
+import type { TownChoice } from "@/types/territory";
+
+const CHOICE_CODE = "00000";
 
 const PostalCode = () => {
   const navigate = useNavigate();
@@ -24,9 +31,15 @@ const PostalCode = () => {
   const [validationResult, setValidationResult] = useState<"idle" | "found" | "not_found">("idle");
   const [resolvedTown, setResolvedTown] = useState<string | null>(null);
   const [loadedArtSrc, setLoadedArtSrc] = useState<string | null>(null);
+  const [choiceOpen, setChoiceOpen] = useState(false);
+  const [selectedChoice, setSelectedChoice] = useState<TownChoice | null>(null);
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const townChoices = useTownChoices(choiceOpen);
 
   const isNumeric = /^\d*$/.test(value);
-  const isComplete = value.length === 5 && isNumeric;
+  const isChoiceCode = value === CHOICE_CODE;
+  const isComplete = value.length === 5 && isNumeric && !isChoiceCode;
   const cityName = validationResult === "found" ? resolvedTown : null;
   const showError = touched && !isNumeric;
   const showNotFound = validationResult === "not_found";
@@ -55,6 +68,32 @@ const PostalCode = () => {
     };
   }, [value, isComplete]);
 
+  const openChoices = () => {
+    inputRef.current?.blur();
+    setSelectedChoice(null);
+    setChoiceOpen(true);
+  };
+
+  useEffect(() => {
+    if (isChoiceCode) openChoices();
+  }, [isChoiceCode]);
+
+  const handleChoose = () => {
+    const home = selectedChoice?.towns.find(town => town.postalCodes.length > 0);
+    const postalCode = home?.postalCodes[0];
+    if (!selectedChoice || !home || !postalCode) return;
+    rememberTownChoice(selectedChoice);
+    const store = useAppStore.getState();
+    store.setLocation(postalCode, home.name);
+    store.setShowcase(true);
+    try {
+      localStorage.setItem("km0_postal_code", postalCode);
+      localStorage.setItem("km0_town", home.name);
+    } catch {/* localStorage puede fallar en modo privado */}
+    setChoiceOpen(false);
+    navigate("/home");
+  };
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setValue(e.target.value);
     setValidationResult("idle");
@@ -65,6 +104,8 @@ const PostalCode = () => {
 
   const handleSubmit = () => {
     if (!isComplete || !cityName) return;
+    forgetTownChoice();
+    useAppStore.getState().setShowcase(false);
     useAppStore.getState().setLocation(value, cityName);
     // localStorage para que sobreviva recargas y se pueda leer desde Home/Login.
     try {
@@ -75,7 +116,7 @@ const PostalCode = () => {
   };
 
   return (
-    <BrandedFrame onBack={() => navigate(-1)} backAriaLabel={t("common.back", lang)}>
+    <BrandedFrame onBack={() => navigate(-1)} backAriaLabel={t("common.back", lang)} frameRef={setFrame}>
       {/* Maqueta ÚNICA portrait, centrada verticalmente en el marco. */}
       <div className="w-full max-w-[390px] mx-auto flex flex-col gap-6 vertical-mobile:gap-7 min-h-full justify-center py-4">
         <motion.div
@@ -150,6 +191,7 @@ const PostalCode = () => {
               ? <MapPinOff className="text-destructive shrink-0" size={22} />
               : <MapPin className="text-km0-teal-500 shrink-0" size={22} />}
             <input
+              ref={inputRef} onClick={() => { if (isChoiceCode && !choiceOpen) openChoices(); }}
               type="text" inputMode="numeric" pattern="[0-9]*" maxLength={5}
               placeholder={t("postal.placeholder", lang)} value={value} onChange={handleChange}
               className="flex-1 bg-transparent font-ui text-lg text-foreground placeholder:text-muted-foreground/50 outline-none"
@@ -172,13 +214,21 @@ const PostalCode = () => {
         <motion.div className="px-2" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.35 }}>
           <Button variant="bubblePrimary"
             onClick={handleSubmit}
-            disabled={!cityName || isValidating}
+            disabled={!cityName || isValidating || choiceOpen}
             className="w-full bg-primary text-primary-foreground font-ui font-semibold text-sm px-5 py-2.5 rounded-2xl hover:bg-km0-blue-600 hover:scale-[1.03] transition-all duration-200 active:scale-95 disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2"
           >
             {isValidating ? <Loader2 size={18} className="animate-spin" /> : t("common.continue", lang)}
           </Button>
         </motion.div>
       </div>
+      <BubbleSheet open={choiceOpen} onClose={() => setChoiceOpen(false)} title={t("demo.title", lang)} lang={lang} container={frame}
+        footer={townChoices.choices.length > 0 && !townChoices.loading && !townChoices.error ? (
+          <Button type="button" variant="bubblePrimary" disabled={!selectedChoice} onClick={handleChoose} className="w-full">{t("demo.enter", lang)}</Button>
+        ) : undefined}>
+        <p className="mb-4 font-body text-sm text-km0-blue-700">{t("demo.help", lang)}</p>
+        <TownChoiceList choices={townChoices.choices} loading={townChoices.loading} error={townChoices.error} selectedId={selectedChoice?.id ?? null}
+          onSelect={setSelectedChoice} onRetry={townChoices.reload} onBack={() => setChoiceOpen(false)} lang={lang} />
+      </BubbleSheet>
     </BrandedFrame>
   );
 };

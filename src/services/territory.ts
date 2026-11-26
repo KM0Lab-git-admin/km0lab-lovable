@@ -1,7 +1,36 @@
 import { SCOPE_DEFINITIONS } from "@/data/territories";
 import { MOCK_POSTAL_CODES } from "@/data/mockPostalCodes";
 import { getCachedTownArtUrl, getTownArtUrl } from "@/services/townsApi";
-import type { Territory, Town } from "@/types/territory";
+import type { Territory, Town, TownChoice } from "@/types/territory";
+
+const CHOICE_STORAGE_KEY = "km0_town_choice";
+
+/** Remembers the last chosen API option so its towns form the scope of codes absent from example data. */
+export function rememberTownChoice(choice: TownChoice): void {
+  try { localStorage.setItem(CHOICE_STORAGE_KEY, JSON.stringify(choice)); } catch { /* The scope falls back to example data. */ }
+}
+
+export function forgetTownChoice(): void {
+  try { localStorage.removeItem(CHOICE_STORAGE_KEY); } catch { /* Nothing stored. */ }
+}
+
+function readTownChoice(): TownChoice | null {
+  try {
+    const raw = localStorage.getItem(CHOICE_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as TownChoice) : null;
+  } catch {
+    return null;
+  }
+}
+
+function territoryFromChoice(cp: string): Territory | null {
+  const choice = readTownChoice();
+  if (!choice || !Array.isArray(choice.towns)) return null;
+  const towns: Town[] = choice.towns.filter(town => town.postalCodes.length > 0).map(town => ({ id: town.id, name: town.name, postalCodes: town.postalCodes, artUrl: town.artUrl ?? getCachedTownArtUrl(town.postalCodes[0]) }));
+  const home = towns.find(town => town.postalCodes.includes(cp));
+  if (!home) return null;
+  return { scopeId: `choice-${choice.id}`, scopeName: choice.name, homeTownId: home.id, towns: orderTowns(towns, home.id) };
+}
 
 const slug = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -33,7 +62,7 @@ export function resolveTerritory(postalCode: string): Territory | null {
     return { scopeId: scope.scopeId, scopeName: scope.scopeName, homeTownId: home.id, towns: orderTowns(scope.towns, home.id).map(town => ({ ...town, artUrl: getCachedTownArtUrl(town.postalCodes[0] ?? "") })) };
   }
   const name = MOCK_POSTAL_CODES[cp];
-  if (!name) return null;
+  if (!name) return territoryFromChoice(cp);
   const id = slug(name);
   const postalCodes = Object.keys(MOCK_POSTAL_CODES).filter(code => MOCK_POSTAL_CODES[code] === name);
   return { scopeId: `town-${id}`, scopeName: name, homeTownId: id, towns: [{ id, name, postalCodes, artUrl: getCachedTownArtUrl(postalCodes[0] ?? cp) }] };

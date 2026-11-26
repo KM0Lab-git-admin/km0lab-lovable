@@ -192,6 +192,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
       { id: "loading", label: "Carga", src: "/home?state=loading" },
       { id: "empty", label: "Vacío", src: "/home?state=empty" },
       { id: "error", label: "Error", src: "/home?state=error" },
+      { id: "town-choice", label: "Elección de demostración (CP 00000)", src: "/postal-code", notes: "Escribir 00000 abre BubbleSheet con TownChoiceList (lista GET /api/v1/towns, agrupaciones plegadas, cuatro estados). Entrar guarda la elección y marca isShowcase: píldora «Demostració» arriba al centro del marco." },
       { id: "grouped-scope", label: "Ámbito agrupado (CP 17400)", src: "/home", notes: "Cabecera con TownArt desde Town.artUrl leído en towns/public de UAT por el proxy existente; genérica durante carga, sin ilustración (17404) o si falla. El modo sample también lee el arte real, nunca lo inventa. Cambiar a 17450 en TownPickerSheet cambia la ilustración sin modificar medidas. Etiqueta «El teu poble», línea de ámbito, carrusel existente y noticias conservados." },
       { id: "account-points", label: "Acceso a puntos sin sesión", src: "/home?access=points", notes: "AccountBottomTabs reutiliza el panel contextual de cuenta de todos los interiores, correo y OTP simulado con retorno a puntos; cerrar conserva la pantalla y limpia access." },
       { id: "account-rewards", label: "Acceso a premios sin sesión", src: "/home?access=rewards" },

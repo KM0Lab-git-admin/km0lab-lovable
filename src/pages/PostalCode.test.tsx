@@ -5,9 +5,12 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PostalCode from "@/pages/PostalCode";
 import { getTownArtUrl } from "@/services/townsApi";
+import { useAppStore } from "@/stores/useAppStore";
+import { resolveTerritory } from "@/services/territory";
+import { t } from "@/lib/i18n";
 import mapAsset from "@/assets/postal-code-map.png.asset.json";
 
-vi.mock("@/services/townsApi", () => ({ getCachedTownArtUrl: () => null, getTownArtUrl: vi.fn(async (postalCode: string) => postalCode === "17400" ? "https://api.uat.km0lab.com/art/reference?v=123" : null) }));
+vi.mock("@/services/townsApi", () => ({ listTownChoices: vi.fn(async () => [{ id: "m", name: "Baix Montseny", artUrl: null, towns: [{ id: "b", name: "Breda", postalCodes: ["17400"], artUrl: null }, { id: "h", name: "Hostalric", postalCodes: ["17450"], artUrl: null }, { id: "r", name: "Riells i Viabrea", postalCodes: ["17404"], artUrl: null }] }]), getCachedTownArtUrl: () => null, getTownArtUrl: vi.fn(async (postalCode: string) => postalCode === "17400" ? "https://api.uat.km0lab.com/art/reference?v=123" : null) }));
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let root: Root | null = null;
@@ -82,5 +85,39 @@ describe("postal code artwork", () => {
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 100)); });
     expect(container.querySelectorAll('img[alt=""]')).toHaveLength(0);
     expect(container.querySelector(`img[src="${mapAsset.url}"]`)?.getAttribute("aria-hidden")).toBe("false");
+  });
+});
+describe("postal code town choice", () => {
+  const button = (label: string) => [...container.querySelectorAll("button")].find(b => b.textContent === label) as HTMLButtonElement | undefined;
+  it("opens the choice sheet with 00000 and never reports not found", async () => {
+    setup();
+    change("00000");
+    await until(() => expect(container.querySelector("[role=dialog]")).not.toBeNull());
+    expect(container.textContent).not.toContain(t("postal.error_notfound", "ca"));
+    expect(button(t("common.continue", "ca"))?.disabled).toBe(true);
+  });
+  it("leaves other codes unchanged", async () => {
+    setup();
+    change("17400");
+    await until(() => expect(container.querySelector("h1")?.textContent).toContain("Breda"));
+    expect(container.querySelector("[role=dialog]")).toBeNull();
+  });
+  it("enters a grouped choice, marks the showcase and clears it with a real code", async () => {
+    setup();
+    change("00000");
+    await until(() => expect(container.querySelector("[role=radio]")).not.toBeNull());
+    expect(button(t("demo.enter", "ca"))?.disabled).toBe(true);
+    act(() => (container.querySelector("[role=radio]") as HTMLButtonElement).click());
+    expect(button(t("demo.enter", "ca"))?.disabled).toBe(false);
+    act(() => button(t("demo.enter", "ca"))?.click());
+    expect(useAppStore.getState().isShowcase).toBe(true);
+    expect(useAppStore.getState().postalCode).toBe("17400");
+    expect(resolveTerritory("17400")?.towns).toHaveLength(3);
+    act(() => root?.unmount()); root = null;
+    setup();
+    change("08380");
+    await until(() => expect(button(t("common.continue", "ca"))?.disabled).toBe(false));
+    act(() => button(t("common.continue", "ca"))?.click());
+    expect(useAppStore.getState().isShowcase).toBe(false);
   });
 });

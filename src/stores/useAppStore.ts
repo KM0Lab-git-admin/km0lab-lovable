@@ -58,6 +58,9 @@ interface AppState {
   // `fecha_publicacion` de cada noticia y decidir si hay no leídas.
   notificationsLastSeenAt: string | null;
 
+  /** True while browsing a town chosen from the showcase list instead of a real postal code. */
+  isShowcase: boolean;
+
   // ─── actions ───────────────────────────────
   setLang: (l: Lang) => void;
   setLocation: (postalCode: string | null, town: string | null) => void;
@@ -69,6 +72,7 @@ interface AppState {
   getProfile: (userId: string) => AppProfile | null;
 
   markNotificationsSeen: () => void;
+  setShowcase: (value: boolean) => void;
 
   signOut: () => void;
 }
@@ -95,6 +99,7 @@ export const useAppStore = create<AppState>()(
       town: null,
       pendingOtp: null,
       notificationsLastSeenAt: null,
+      isShowcase: false,
 
       setLang: (l) => {
         if (!(LANGS as string[]).includes(l)) return;
@@ -126,6 +131,8 @@ export const useAppStore = create<AppState>()(
       markNotificationsSeen: () =>
         set({ notificationsLastSeenAt: new Date().toISOString() }),
 
+      setShowcase: (value) => set({ isShowcase: value }),
+
       signOut: () => set({ session: null, pendingOtp: null }),
     }),
     {
@@ -139,6 +146,7 @@ export const useAppStore = create<AppState>()(
         postalCode: s.postalCode,
         town: s.town,
         notificationsLastSeenAt: s.notificationsLastSeenAt,
+        isShowcase: s.isShowcase,
       }),
     },
   ),
