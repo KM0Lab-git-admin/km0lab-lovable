@@ -251,7 +251,12 @@ describe("Login invitation code and full pilot", () => {
     vi.mocked(requestOtp).mockResolvedValue({ error: null });
   });
   const renderLogin = (query = "") => renderAt(`/login${query}`, <Login />, "/login");
+  const toEmailStep = () => {
+    fireEvent.click(document.querySelector<HTMLElement>('[role="checkbox"]') as HTMLElement);
+    fireEvent.click(screen.getByRole("button", { name: "Continuar con el correo" }));
+  };
   const submit = async (email = "friend@example.test") => {
+    toEmailStep();
     fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: email } });
     await fireEvent.submit(screen.getByLabelText("Correo electrónico").closest("form") as HTMLFormElement);
     await screen.findByTestId("location");
@@ -301,6 +306,7 @@ describe("Login invitation code and full pilot", () => {
     });
     const showNotice = async () => {
       renderLogin();
+      toEmailStep();
       fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "late@example.test" } });
       await fireEvent.submit(screen.getByLabelText("Correo electrónico").closest("form") as HTMLFormElement);
       expect(await screen.findByText("El piloto está completo")).toBeInTheDocument();
@@ -332,7 +338,7 @@ describe("presentation stays data-free", () => {
     const { readFileSync } = await import("node:fs");
     const source = readFileSync(file, "utf8");
     expect(source).not.toMatch(/\bfetch\(/);
-    expect(source).not.toMatch(/INVITE_REWARDS|MOCK_POINTS|@\/data\//);
+    expect(source).not.toMatch(/INVITE_REWARDS|MOCK_POINTS|@\/data\/(?!legalRoutes")/);
     expect(source).not.toMatch(/friendLimit\s*[:=]\s*\d/);
   });
 });

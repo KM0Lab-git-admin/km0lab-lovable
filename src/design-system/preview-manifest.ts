@@ -136,7 +136,12 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     label: "Login",
     path: "/login",
     states: [
-      { id: "default", label: "Por defecto", src: "/login", notes: "Acceso simulado, cualquier correo con 123456, sin promesa de envío; retorno contextual desde ruta privada. Enlace plegado «T'ha convidat algú?» bajo el correo." },
+      { id: "default", label: "Elegir puerta (P1)", src: "/login", notes: "Paso choose: título, casilla de alta obligatoria (enlaces LEGAL_ROUTES), «Continuar amb el correu», divisor «o», Google/Facebook/Apple en el orden de useAccessDoors, línea de datos de redes y enlace plegado «T'ha convidat algú?». Sin marcar la casilla las puertas avisan y no avanzan." },
+      { id: "iphone", label: "iPhone (correo + Apple)", src: "/login?platform=iphone", notes: "useAccessDoors da solo Apple." },
+      { id: "one-provider", label: "Una red", src: "/login?providers=google", notes: "Subconjunto de redes por ?providers=." },
+      { id: "no-providers", label: "Sin redes", src: "/login?providers=", notes: "Solo correo, sin divisor ni línea de datos." },
+      { id: "social-states", label: "Estados de red", src: "/login?social=failed", notes: "?social=loading|cancelled|failed|no-email|offline, iguales para las tres redes." },
+      { id: "email-step", label: "Correo (P2)", src: "/login?state=ip-limited", notes: "Paso email (tras marcar la casilla): campo, «Canviar la forma d'entrar», Continuar fijo al pie. ?state=ip-limited|send-failed|offline." },
       { id: "invite-code", label: "Con código de invitación", src: "/login?ref=km0-demo", notes: "Campo «Codi d'invitació» desplegado y prefijado con el ref; lo escrito gana al ref." },
       { id: "pilot-full", label: "Piloto completo", src: "/login?state=pilot-full", notes: "Al enviar el correo, el servicio de ejemplo responde pilot_full y el formulario se sustituye por PilotFullNotice («Explorar l'app» → /home, «Enrere»)." },
     ],
@@ -343,6 +348,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     label: "Profile",
     path: "/profile",
     states: [
+      { id: "sign-in-methods", label: "Formas de entrar", src: "/profile?methods=conflict", notes: "SignInMethodsSection: fila de correo y una por red activa o enlazada, fecha de enlace, frase de origen (createdWith) e insignia «Primera vegada»; «Afegir» abre BubbleSheet. ?methods=loading|conflict|error|empty." },
       {
         id: "anonymous",
         label: "Sin sesión",

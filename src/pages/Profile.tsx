@@ -15,6 +15,9 @@ import TownPickerSheet from "@/components/TownPickerSheet";
 import { useSetHomeTown, useTerritory } from "@/hooks/use-territory";
 import { useLocationContext } from "@/hooks/use-location-context";
 import { ChevronRight } from "lucide-react";
+import SignInMethodsSection from "@/components/SignInMethodsSection";
+import { useAccessDoors } from "@/hooks/use-access-doors";
+import { useSignInMethods } from "@/hooks/use-sign-in-methods";
 
 /**
  * Profile — Edición y visualización del perfil del usuario.
@@ -107,6 +110,8 @@ const Profile = () => {
     toast.success(t("profile.toast_saved", lang));
   };
 
+  const { providers } = useAccessDoors();
+  const signInMethods = useSignInMethods();
   const territory = useTerritory();
   const { town } = useLocationContext();
   const setHomeTown = useSetHomeTown();
@@ -206,6 +211,16 @@ const Profile = () => {
                 <ChevronRight aria-hidden size={18} className="shrink-0 text-km0-blue-700" />
               </Button>
             </Field>
+
+            <SignInMethodsSection
+              lang={lang}
+              methods={signInMethods.methods}
+              loading={signInMethods.loading}
+              error={signInMethods.error}
+              onRetry={signInMethods.reload}
+              providers={providers}
+              onLink={signInMethods.linkProvider}
+            />
 
             <Button variant="bubbleSurface"
               type="submit"

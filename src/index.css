@@ -76,6 +76,12 @@
 
 @layer base {
   :root {
+    /* Third-party sign-in brand colours (only allowed brand exceptions). */
+    --brand-google-surface: 0 0% 100%;
+    --brand-google-border: 150 1% 46%;
+    --brand-google-text: 0 0% 12%;
+    --brand-facebook: 214 89% 52%;
+    --brand-apple: 0 0% 0%;
     --shadow-bubble: 0 10px 30px -18px hsl(var(--km0-blue-800) / 0.35);
     --shadow-bubble-yellow: 0 8px 18px -10px hsl(var(--km0-yellow-600) / 0.8);
     --shadow-bubble-blue: 0 8px 18px -10px hsl(var(--km0-blue-700) / 0.8);

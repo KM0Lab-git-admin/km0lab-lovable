@@ -10,11 +10,16 @@
  *    sin plazas); en producción lo decide la API.
  *  - `verifyOtp(email, code)`: acepta cualquier código de 4 dígitos,
  *    crea sesión y siembra el perfil.
+ *  - `requestOtp` también responde `ip_limited` (`?state=ip-limited`),
+ *    envío fallido (`?state=send-failed`) y `offline` (`?state=offline`).
+ *  - `loginWithProvider`, `getSignInMethods`, `linkProvider`: redes
+ *    sociales; estados con `?social=` y `?methods=`.
  *  - `signOut()`: limpia sesión.
  *  - `getSession()` / `onAuthChange()`: utilitarios legacy basados en
  *    el store; preferir `useAuth()` en componentes.
  */
 import { useAppStore, ensureProfileSeed, type AppSession, type AppUser } from "@/stores/useAppStore";
+import type { AccessError, AccessProvider, AccessResult, SignInMethods } from "@/types/access";
 
 /** Código de demostración válido para cualquier email en el prototipo. */
 export const DEMO_OTP_CODE = "123456";
@@ -30,15 +35,98 @@ export const onAuthChange = (cb: (s: MockSession | null) => void): (() => void) 
   });
 };
 
-export type AccessErrorCode = "pilot_full";
+export type { AccessProvider, AccessErrorCode, AccessError, AccessResult, SignInMethods } from "@/types/access";
 
-export interface AccessError {
-  message: string;
-  code?: AccessErrorCode;
-}
+const previewParam = (name: string): string | null =>
+  typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get(name);
 
-const isPilotFullPreview = (): boolean =>
-  typeof window !== "undefined" && new URLSearchParams(window.location.search).get("state") === "pilot-full";
+const isPilotFullPreview = (): boolean => previewParam("state") === "pilot-full";
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const never = () => new Promise<never>(() => {});
+
+/** Preview-only outcomes of a social network (`?social=`), shared by sign-in and linking. */
+const socialPreviewOutcome = async (): Promise<AccessResult | null> => {
+  const social = previewParam("social");
+  if (social === "loading") return never();
+  await wait(400);
+  if (social === "cancelled") return { error: null, cancelled: true };
+  if (social === "failed") return { error: { message: "Provider failed", code: "provider_failed" } };
+  if (social === "no-email") return { error: { message: "Email missing", code: "email_missing" } };
+  if (social === "offline") return { error: { message: "Offline", code: "offline" } };
+  return null;
+};
+
+const METHODS_KEY = (userId: string) => `km0_signin_methods:${userId}`;
+interface StoredMethods { createdWith: SignInMethods["createdWith"]; emailLinkedAt: string; providers: SignInMethods["providers"]; referralReference?: string | null }
+
+const readMethods = (userId: string): StoredMethods | null => {
+  try {
+    const raw = localStorage.getItem(METHODS_KEY(userId));
+    return raw ? (JSON.parse(raw) as StoredMethods) : null;
+  } catch { return null; }
+};
+const writeMethods = (userId: string, value: StoredMethods) => {
+  try { localStorage.setItem(METHODS_KEY(userId), JSON.stringify(value)); } catch { /* storage blocked: methods stay session-only */ }
+};
+
+const maskEmail = (email: string): string => {
+  const [local, domain] = email.split("@");
+  if (!domain) return email;
+  return `${local.slice(0, 1)}***@${domain}`;
+};
+
+/**
+ * Social sign-in: creates a session like `verifyOtp`. The network only gives
+ * name, email and an account identifier (never shown); no photo is requested.
+ */
+export const loginWithProvider = async (
+  provider: AccessProvider,
+  meta?: { referralReference?: string | null },
+): Promise<AccessResult> => {
+  const preview = await socialPreviewOutcome();
+  if (preview) return preview;
+  if (isPilotFullPreview()) return { error: { message: "Pilot full", code: "pilot_full" } };
+
+  const account = { email: `vei.${provider}@example.test`, name: "Veí", subject: `${provider}-sub-0001` };
+  const store = useAppStore.getState();
+  const session: MockSession = {
+    user: { id: `mock-${provider}-${account.subject}`, email: account.email },
+    createdAt: new Date().toISOString(),
+  };
+  store.setSession(session);
+  ensureProfileSeed(session.user, { postal_code: store.postalCode ?? undefined, town: store.town ?? undefined });
+  if (!readMethods(session.user.id)) {
+    writeMethods(session.user.id, { createdWith: provider, emailLinkedAt: session.createdAt, providers: [{ provider, linkedAt: session.createdAt }], referralReference: meta?.referralReference ?? null });
+  }
+  return { error: null };
+};
+
+/** Sign-in methods of the signed-in user; `?methods=` drives preview states. */
+export const getSignInMethods = async (user: { id: string; email: string }, sessionCreatedAt: string): Promise<SignInMethods> => {
+  const mode = previewParam("methods");
+  if (mode === "loading") return never();
+  await wait(250);
+  if (mode === "error") throw new Error("Sign-in methods unavailable");
+  const stored = readMethods(user.id) ?? { createdWith: "email" as const, emailLinkedAt: sessionCreatedAt, providers: [] };
+  return {
+    createdWith: mode === "empty" ? "email" : stored.createdWith,
+    email: { address: maskEmail(user.email), linkedAt: stored.emailLinkedAt },
+    providers: mode === "empty" ? [] : stored.providers,
+  };
+};
+
+/** Links a network to the signed-in account; `?methods=conflict` answers `identifier_taken`. */
+export const linkProvider = async (userId: string, provider: AccessProvider, sessionCreatedAt: string): Promise<AccessResult> => {
+  const preview = await socialPreviewOutcome();
+  if (preview) return preview;
+  if (previewParam("methods") === "conflict") return { error: { message: "Identifier taken", code: "identifier_taken" } };
+  const stored = readMethods(userId) ?? { createdWith: "email" as const, emailLinkedAt: sessionCreatedAt, providers: [] };
+  if (!stored.providers.some((p) => p.provider === provider)) {
+    stored.providers.push({ provider, linkedAt: new Date().toISOString() });
+  }
+  writeMethods(userId, stored);
+  return { error: null };
+};
 
 export const requestOtp = async (
   email: string,
@@ -50,6 +138,10 @@ export const requestOtp = async (
     await new Promise((r) => setTimeout(r, 250));
     return { error: { message: "Pilot full", code: "pilot_full" } };
   }
+  const state = previewParam("state");
+  if (state === "ip-limited") { await wait(250); return { error: { message: "Too many attempts", code: "ip_limited" } }; }
+  if (state === "send-failed") { await wait(250); return { error: { message: "Send failed" } }; }
+  if (previewParam("social") === "offline" || state === "offline") { await wait(250); return { error: { message: "Offline", code: "offline" } }; }
   useAppStore.getState().setPendingOtp({ email: trimmed, ...metadata });
   await new Promise((r) => setTimeout(r, 250));
   return { error: null };

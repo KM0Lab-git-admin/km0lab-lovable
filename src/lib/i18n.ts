@@ -38,6 +38,7 @@ const D = {
   "reward.mock.voucher20": { ca: "Val de 20€", es: "Vale de 20€", en: "€20 voucher" } as Dict,
   "brand.google": { ca: "Google", es: "Google", en: "Google" } as Dict,
   "brand.apple": { ca: "Apple", es: "Apple", en: "Apple" } as Dict,
+  "brand.facebook": { ca: "Facebook", es: "Facebook", en: "Facebook" } as Dict,
   "home.welcome.reason": { ca: "Per registrar-te a KM0 LAB", es: "Por registrarte en KM0 LAB", en: "For joining KM0 LAB" } as Dict,
   "account.sheet.title": { ca: "Crea el teu compte", es: "Crea tu cuenta", en: "Create your account" } as Dict,
   "account.sheet.points": { ca: "Aquí veuràs els teus punts i d’on venen.", es: "Aquí verás tus puntos y de dónde vienen.", en: "Here you’ll see your points and where they come from." } as Dict,
@@ -264,13 +265,50 @@ const D = {
   "login.email_placeholder": { ca: "Correu electrònic", es: "Email", en: "Email" } as Dict,
   "login.submit": { ca: "Continuar", es: "Continuar", en: "Continue" } as Dict,
   "login.submitting": { ca: "Preparant accés…", es: "Preparando acceso…", en: "Preparing access…" } as Dict,
-  "login.divider": { ca: "pròximament", es: "próximamente", en: "coming soon" } as Dict,
   "login.error_email": {
     ca: "Introdueix el teu correu.",
     es: "Introduce tu email.",
     en: "Enter your email.",
   } as Dict,
   "login.toast_sent": { ca: "Accés de demostració preparat", es: "Acceso de demostración preparado", en: "Demo access ready" } as Dict,
+
+  // ── Access doors (email + social networks) ───────────────
+  "access.email.cta": { ca: "Continuar amb el correu", es: "Continuar con el correo", en: "Continue with email" } as Dict,
+  "access.divider": { ca: "o", es: "o", en: "or" } as Dict,
+  "access.social.continue": { ca: "Continuar amb {network}", es: "Continuar con {network}", en: "Continue with {network}" } as Dict,
+  "access.social.data": { ca: "Si entres amb una xarxa social, ens dona el teu nom, el teu correu i un identificador del teu compte. No veiem la teva contrasenya ni res més.", es: "Si entras con una red social, nos da tu nombre, tu correo y un identificador de tu cuenta. No vemos tu contraseña ni nada más.", en: "If you sign in with a social network, it gives us your name, your email and an identifier for your account. We do not see your password or anything else." } as Dict,
+  "access.social.failed": { ca: "No hem pogut entrar amb {network}. Prova amb una altra forma.", es: "No hemos podido entrar con {network}. Prueba con otra forma.", en: "We could not sign you in with {network}. Try another way." } as Dict,
+  "access.social.email_missing": { ca: "{network} no ens ha donat el teu correu. Per entrar necessitem un correu: entra amb el correu.", es: "{network} no nos ha dado tu correo. Para entrar necesitamos un correo: entra con el correo.", en: "{network} did not give us your email. We need an email for you to sign in: use your email." } as Dict,
+  "access.social.email_missing_cta": { ca: "Entrar amb el correu", es: "Entrar con el correo", en: "Sign in with email" } as Dict,
+  "access.offline": { ca: "Sense connexió. Comprova la teva xarxa i torna-ho a provar.", es: "Sin conexión. Comprueba tu red e inténtalo de nuevo.", en: "No connection. Check your network and try again." } as Dict,
+  "access.terms.before": { ca: "Tinc 18 anys o més i accepto les ", es: "Tengo 18 años o más y acepto las ", en: "I am 18 or older and I accept the " } as Dict,
+  "access.terms.link": { ca: "condicions del pilot", es: "condiciones del piloto", en: "pilot terms" } as Dict,
+  "access.terms.after": { ca: ".", es: ".", en: "." } as Dict,
+  "access.terms.privacy_before": { ca: "KM0 LAB tracta les teves dades per gestionar el teu compte i els teus punts. L’entitat que impulsa el pilot les veu per gestionar-lo. Pots consultar-les, corregir-les o esborrar-les quan vulguis. Més informació a la ", es: "KM0 LAB trata tus datos para gestionar tu cuenta y tus puntos. La entidad que impulsa el piloto los ve para gestionarlo. Puedes consultarlos, corregirlos o borrarlos cuando quieras. Más información en la ", en: "KM0 LAB processes your data to manage your account and your points. The organisation promoting the pilot can see it to manage the pilot. You can access, correct or delete it at any time. More information in the " } as Dict,
+  "access.terms.privacy_link": { ca: "política de privacitat", es: "política de privacidad", en: "privacy policy" } as Dict,
+  "access.terms.privacy_after": { ca: ".", es: ".", en: "." } as Dict,
+  "access.terms.error": { ca: "Has d’acceptar les condicions per continuar.", es: "Tienes que aceptar las condiciones para continuar.", en: "You need to accept the terms to continue." } as Dict,
+  "access.email.title": { ca: "Entra amb el correu", es: "Entra con el correo", en: "Sign in with email" } as Dict,
+  "access.email.change": { ca: "Canviar la forma d’entrar", es: "Cambiar forma de entrar", en: "Change sign-in method" } as Dict,
+  "access.email.invalid": { ca: "Aquest correu no és vàlid. Revisa’l.", es: "Este correo no es válido. Revísalo.", en: "This email is not valid. Please check it." } as Dict,
+  "access.email.send_failed": { ca: "No hem pogut continuar amb el correu. Torna-ho a provar.", es: "No hemos podido continuar con el correo. Inténtalo de nuevo.", en: "We could not continue with your email. Please try again." } as Dict,
+  "access.email.ip_limited": { ca: "Massa intents des d’aquesta connexió. Prova-ho més tard o entra amb una xarxa social.", es: "Demasiados intentos desde esta conexión. Prueba más tarde o entra con una red social.", en: "Too many attempts from this connection. Try later or sign in with a social network." } as Dict,
+  "access.methods.title": { ca: "Formes d’entrar", es: "Formas de entrar", en: "Sign-in methods" } as Dict,
+  "access.methods.origin": { ca: "Vas entrar per primera vegada amb {method}", es: "Entraste por primera vez con {method}", en: "You first signed in with {method}" } as Dict,
+  "access.methods.origin_email": { ca: "el correu", es: "el correo", en: "your email" } as Dict,
+  "access.methods.email": { ca: "Correu", es: "Correo", en: "Email" } as Dict,
+  "access.methods.linked_on": { ca: "Enllaçat el {date}", es: "Enlazado el {date}", en: "Linked on {date}" } as Dict,
+  "access.methods.first": { ca: "Primera vegada", es: "Primera vez", en: "First time" } as Dict,
+  "access.methods.add": { ca: "Afegir", es: "Añadir", en: "Add" } as Dict,
+  "access.methods.add_aria": { ca: "Afegir {network}", es: "Añadir {network}", en: "Add {network}" } as Dict,
+  "access.methods.added": { ca: "{network} enllaçat. Ja pots entrar també amb aquesta xarxa.", es: "{network} enlazado. Ya puedes entrar también con esta red.", en: "{network} linked. You can now also sign in with it." } as Dict,
+  "access.methods.conflict": { ca: "Aquest compte de {network} ja entra en un altre compte.", es: "Esta cuenta de {network} ya entra en otra cuenta.", en: "This {network} account already signs in to another account." } as Dict,
+  "access.methods.loading": { ca: "Carregant les formes d’entrar…", es: "Cargando las formas de entrar…", en: "Loading sign-in methods…" } as Dict,
+  "access.methods.error": { ca: "No hem pogut carregar les formes d’entrar.", es: "No hemos podido cargar las formas de entrar.", en: "We could not load your sign-in methods." } as Dict,
+  "access.methods.retry": { ca: "Tornar-ho a provar", es: "Reintentar", en: "Try again" } as Dict,
+  "access.methods.empty": { ca: "Ara només entres amb el correu.", es: "Ahora solo entras con el correo.", en: "Right now you only sign in with email." } as Dict,
+  "access.methods.sheet_title": { ca: "Afegir {network}", es: "Añadir {network}", en: "Add {network}" } as Dict,
+  "access.methods.sheet_description": { ca: "Enllaça {network} per entrar també amb aquesta xarxa al teu compte.", es: "Enlaza {network} para entrar también con esta red en tu cuenta.", en: "Link {network} to also sign in to your account with it." } as Dict,
 
   // ── Email OTP (plantilla de correo) ──────────────────────
   "email_otp.title": {
@@ -1392,6 +1430,10 @@ export const t = (key: TKey, lang: Lang): string => {
   const entry = D[key];
   return entry?.[lang] ?? entry?.es ?? String(key);
 };
+
+/** Brand name of a sign-in network, for `{network}` placeholders. */
+export const networkName = (provider: "google" | "facebook" | "apple", lang: Lang): string =>
+  t(provider === "google" ? "brand.google" : provider === "facebook" ? "brand.facebook" : "brand.apple", lang);
 
 /** Translate and replace `{name}` placeholders. */
 export const tf = (key: TKey, lang: Lang, vars: Record<string, string | number>): string =>
