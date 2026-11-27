@@ -1,5 +1,9 @@
+import { useSearchParams } from "react-router-dom";
 import { INVITE_REWARDS } from "@/data/inviteConfig";
+import { resolveMockFriendLimit } from "@/services/mock/invitations";
 
-export function useInviteRewards(): { person: number; business: number } {
-  return { person: INVITE_REWARDS.person, business: INVITE_REWARDS.business };
+/** Points per rewarded friend and this user's rewarded-friend limit (API-owned in production). */
+export function useInviteRewards(): { person: number; friendLimit: number } {
+  const [params] = useSearchParams();
+  return { person: INVITE_REWARDS.person, friendLimit: resolveMockFriendLimit(params) };
 }

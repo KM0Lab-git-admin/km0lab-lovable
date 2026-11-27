@@ -15,15 +15,15 @@ beforeEach(() => {
 });
 
 describe("coherent frontend pilot account", () => {
-  it("uses 20 sample scan points in every merchant and its detail", () => {
-    expect(COMERCIOS_ADHERITS.map(shop => shop.punts)).toEqual(Array(8).fill(20));
-    expect(Object.values(COMERCIOS_DETALL).map(shop => shop.punts)).toEqual([20, 20]);
+  it("uses 100 sample scan points in every merchant and its detail", () => {
+    expect(COMERCIOS_ADHERITS.map(shop => shop.punts)).toEqual(Array(8).fill(100));
+    expect(Object.values(COMERCIOS_DETALL).map(shop => shop.punts)).toEqual([100, 100]);
     expect(CATEGORIES_ADHERITS.find(category => category.slug === "totes")?.count).toBe(8);
   });
 
-  it("uses 500 sample birthday points", () => expect(POINTS_ACTIONS.find(action => action.id === "birthday")?.points).toBe(500));
-  it("uses 20 sample scan points", () => expect(POINTS_ACTIONS.find(action => action.id === "scan")?.points).toBe(20));
-  it("uses 50 sample first scan points", () => expect(POINTS_ACTIONS.find(action => action.id === "first_scan")?.points).toBe(50));
+  it("uses 50 sample signup points", () => expect(POINTS_ACTIONS.find(action => action.id === "signup")?.points).toBe(50));
+  it("uses 100 sample scan points", () => expect(POINTS_ACTIONS.find(action => action.id === "scan")?.points).toBe(100));
+  it("uses 50 sample invite-a-friend points", () => expect(POINTS_ACTIONS.find(action => action.id === "invite_friend")?.points).toBe(50));
   it("retains a signed negative balance rather than an absolute value", () => {
     expect(accountTotals([{ id: "test", type: "redeem", conceptKey: "points.history.type.redeem", date: "2026-11-19", points: -40 }]).balance).toBe(-40);
   });
@@ -35,7 +35,7 @@ describe("coherent frontend pilot account", () => {
     for (const redemption of sample.redemptions) {
       expect(sample.transactions.filter(tx => tx.id === `redemption-${redemption.id}`).map(tx => tx.points)).toEqual([-redemption.costPoints]);
     }
-    expect(sample.transactions.filter(tx => tx.type === "invitation").reduce((sum, tx) => sum + tx.points, 0)).toBe(700);
+    expect(sample.transactions.filter(tx => tx.type === "invitation").reduce((sum, tx) => sum + tx.points, 0)).toBe(50);
   });
   it("deducts 50 once and records the same code in canjes and history", async () => {
     const sample = await loadMockAccount("account-test");

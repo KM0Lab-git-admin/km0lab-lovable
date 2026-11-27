@@ -5,7 +5,9 @@
  * (Twilio + Railway) sea solo un cambio de implementación. El estado
  * vive en `useAppStore` (Zustand), no en localStorage directamente.
  *
- *  - `requestOtp(email, metadata)`: registra pendingOtp.
+ *  - `requestOtp(email, metadata)`: registra pendingOtp. Con
+ *    `?state=pilot-full` en la URL responde el error `pilot_full` (piloto
+ *    sin plazas); en producción lo decide la API.
  *  - `verifyOtp(email, code)`: acepta cualquier código de 4 dígitos,
  *    crea sesión y siembra el perfil.
  *  - `signOut()`: limpia sesión.
@@ -28,12 +30,26 @@ export const onAuthChange = (cb: (s: MockSession | null) => void): (() => void) 
   });
 };
 
+export type AccessErrorCode = "pilot_full";
+
+export interface AccessError {
+  message: string;
+  code?: AccessErrorCode;
+}
+
+const isPilotFullPreview = (): boolean =>
+  typeof window !== "undefined" && new URLSearchParams(window.location.search).get("state") === "pilot-full";
+
 export const requestOtp = async (
   email: string,
   metadata?: { postal_code?: string; town?: string },
-): Promise<{ error: { message: string } | null }> => {
+): Promise<{ error: AccessError | null }> => {
   const trimmed = email.trim();
   if (!trimmed) return { error: { message: "Email requerido" } };
+  if (isPilotFullPreview()) {
+    await new Promise((r) => setTimeout(r, 250));
+    return { error: { message: "Pilot full", code: "pilot_full" } };
+  }
   useAppStore.getState().setPendingOtp({ email: trimmed, ...metadata });
   await new Promise((r) => setTimeout(r, 250));
   return { error: null };

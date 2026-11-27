@@ -135,7 +135,11 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     id: "login",
     label: "Login",
     path: "/login",
-    states: [{ id: "default", label: "Por defecto", src: "/login", notes: "Acceso simulado, cualquier correo con 123456, sin promesa de envío; retorno contextual desde ruta privada." }],
+    states: [
+      { id: "default", label: "Por defecto", src: "/login", notes: "Acceso simulado, cualquier correo con 123456, sin promesa de envío; retorno contextual desde ruta privada. Enlace plegado «T'ha convidat algú?» bajo el correo." },
+      { id: "invite-code", label: "Con código de invitación", src: "/login?ref=km0-demo", notes: "Campo «Codi d'invitació» desplegado y prefijado con el ref; lo escrito gana al ref." },
+      { id: "pilot-full", label: "Piloto completo", src: "/login?state=pilot-full", notes: "Al enviar el correo, el servicio de ejemplo responde pilot_full y el formulario se sustituye por PilotFullNotice («Explorar l'app» → /home, «Enrere»)." },
+    ],
   },
   {
     id: "check-email",
@@ -206,7 +210,9 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     states: [
       { id: "guest", label: "Sin sesión", src: "/invite", notes: "Enlace público del municipio: aviso de que sin sesión no hay puntos, accesos a crear cuenta / iniciar sesión y canales WhatsApp · Correu · Facebook · Més opcions · Copia l'enllaç. Sin QR." },
       { id: "account-profile", label: "Acceso a perfil sin sesión", src: "/invite?access=profile", notes: "Panel de cuenta compartido, contenido de invitación conservado al cerrar y retorno a perfil después del OTP." },
-      { id: "registered", label: "Con sesión", src: "/invite", seedSession: true, notes: "Cabecera «Invita i guanya punts», selector Una persona (+100) / Un negoci (+500) con explicación contextual y canales de envío con enlace atribuido. Sin QR ni bloque de registro." },
+      { id: "registered", label: "Con sesión", src: "/invite", seedSession: true, notes: "Solo invitación a amigos: tarjeta «Els teus amics premiats: X de N» con barra de N tramos, texto de cómo funciona con puntos y tope de useInviteRewards(), canales de envío y «El teu codi» con «Copiar». Sin negocios." },
+      { id: "limit-1", label: "Tope 1 (alcanzado)", src: "/invite?limit=1", seedSession: true, notes: "X = N: «Has arribat al màxim…» y aviso de que los nuevos amigos ya no suman; canales disponibles." },
+      { id: "limit-0", label: "Sin puntos por invitar", src: "/invite?limit=0", seedSession: true, notes: "friendLimit 0: aviso «sense punts», sin tarjeta ni barra ni «0 de 0»; canales y código disponibles." },
       { id: "loading", label: "Cargando", src: "/invite?state=loading", seedSession: true },
       { id: "expired", label: "Sesión caducada", src: "/invite?state=expired", notes: "Estado excepcional: invita a recuperar la sesión antes de generar invitaciones con puntos." },
       { id: "error", label: "Error", src: "/invite?state=error", seedSession: true, notes: "El enlace personal no se ha podido preparar; ofrece «Torna-ho a provar» y no cae a un enlace sin atribución." },
@@ -218,7 +224,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     path: "/my-invitations",
     dynamicContent: true,
     states: [
-      { id: "default", label: "Con registros", src: "/my-invitations", seedSession: true, notes: "Datos simulados compartidos con Home y Els meus punts: 2 persones + 1 negoci = 700 punts. El acceso directo vuelve por defecto a Els meus punts; ?from=home|points|actions conserva la sección de origen. AccountBottomTabs comparte el flujo de acceso contextual." },
+      { id: "default", label: "Con registros", src: "/my-invitations", seedSession: true, notes: "Datos simulados compartidos con Home y Els meus punts: 1 amic premiat + 1 en procés; resumen «X de N» amics premiats, punts guanyats i pendents (sin «X de N» con ?limit=0). El acceso directo vuelve por defecto a Els meus punts; ?from=home|points|actions conserva la sección de origen. AccountBottomTabs comparte el flujo de acceso contextual." },
       { id: "pending", label: "Punts pendents", src: "/my-invitations?state=pending", seedSession: true, notes: "Incluye un registro completado con recompensa procesándose; los punts pendents no suman a «Punts guanyats»." },
       { id: "loading", label: "Cargando", src: "/my-invitations?state=loading", seedSession: true },
       { id: "empty", label: "Sin registros", src: "/my-invitations?state=empty", seedSession: true, notes: "Mensaje vacío + CTA «Invitar» y aclaración de que compartir no confirma envío ni registro." },

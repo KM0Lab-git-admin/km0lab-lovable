@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { requestOtp } from "@/services/mock/auth";
 import BrandedFrame from "@/components/BrandedFrame";
+import InviteCodeField from "@/components/InviteCodeField";
+import PilotFullNotice from "@/components/PilotFullNotice";
 import { useLang } from "@/contexts/LangContext";
 import { t } from "@/lib/i18n";
 
@@ -25,6 +27,9 @@ const Login = () => {
   const { lang } = useLang();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const urlReference = searchParams.get("ref");
+  const [inviteCode, setInviteCode] = useState(urlReference ?? "");
+  const [pilotFull, setPilotFull] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -36,6 +41,12 @@ const Login = () => {
     setSubmitting(true);
     const { error } = await requestOtp(email.trim(), { postal_code: postalCode, town });
 
+    if (error?.code === "pilot_full") {
+      setPilotFull(true);
+      setSubmitting(false);
+      return;
+    }
+
     if (error) {
       toast.error(error.message);
       setSubmitting(false);
@@ -43,12 +54,29 @@ const Login = () => {
     }
 
     toast.success(t("login.toast_sent", lang));
-    const referralReference = searchParams.get("ref");
+    const referralReference = inviteCode.trim() || urlReference;
     const returnTo = searchParams.get("returnTo") ?? (location.state?.from?.pathname ? `${location.state.from.pathname}${location.state.from.search ?? ""}` : null) ?? (searchParams.get("invite") === "person" ? "/invite" : null);
     navigate("/check-email", {
       state: { email: email.trim(), mode: "login", returnTo, referralReference },
     });
   };
+
+  if (pilotFull) {
+    return (
+      <BrandedFrame onBack={() => navigate(-1)} backAriaLabel={t("common.back", lang)}>
+        <div className="min-h-full flex flex-col justify-center">
+          <PilotFullNotice
+            title={t("pilot.full.title", lang)}
+            description={t("pilot.full.description", lang)}
+            exploreLabel={t("pilot.full.explore", lang)}
+            backLabel={t("common.back", lang)}
+            onExplore={() => navigate("/home")}
+            onBack={() => navigate(-1)}
+          />
+        </div>
+      </BrandedFrame>
+    );
+  }
 
   return (
     <BrandedFrame onBack={() => navigate(-1)} backAriaLabel={t("common.back", lang)}>
@@ -58,7 +86,7 @@ const Login = () => {
         transition={{ duration: 0.4 }}
         className="min-h-full flex flex-col justify-center gap-4"
       >
-        {searchParams.get("ref") && (
+        {urlReference && (
           <p className="mx-auto rounded-full bg-km0-teal-100 px-3 py-1 font-ui text-xs font-bold text-km0-teal-700">
             {t("invite.applied", lang)}
           </p>
@@ -83,6 +111,14 @@ const Login = () => {
               autoComplete="email"
               inputMode="email"
               className="h-12 px-4 rounded-xl border-2 border-km0-blue-700/20 bg-background font-body text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-km0-blue-700 transition-colors"
+            />
+
+            <InviteCodeField
+              value={inviteCode}
+              onChange={setInviteCode}
+              initiallyOpen={Boolean(urlReference)}
+              toggleLabel={t("login.invite.toggle", lang)}
+              label={t("login.invite.label", lang)}
             />
 
             <Button variant="bubbleSurface"

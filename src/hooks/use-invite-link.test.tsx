@@ -36,42 +36,44 @@ afterEach(() => {
 describe("invitation link data seam", () => {
   it("returns a public link without session or referral", () => {
     useAppStore.setState({ session: null, town: "Malgrat de Mar", lang: "ca" });
-    const { result } = renderHook(() => useInviteLink("person"));
+    const { result } = renderHook(() => useInviteLink());
     const url = new URL(result.current.link ?? "");
     expect(url.pathname).toBe("/home");
     expect(url.searchParams.has("ref")).toBe(false);
     expect(result.current).toMatchObject({ loading: false, error: null });
   });
 
-  it("preserves user attribution while switching between person and business", () => {
+  it("exposes the inviter code as the same ref carried by the friend link", () => {
     useAppStore.setState({ session: { user: { id: "test-inviter", email: "invite@example.test" }, createdAt: "2026-11-20" }, town: "Malgrat de Mar", lang: "ca" });
-    const { result, rerender } = renderHook(({ kind }: { kind: "person" | "business" }) => useInviteLink(kind), { initialProps: { kind: "person" } });
-    const person = new URL(result.current.link ?? "");
-    expect(person.pathname).toBe("/home");
-    expect(person.searchParams.get("invite")).toBe("person");
-    expect(person.searchParams.get("ref")).toBe(getReferralReferenceForUser("test-inviter"));
-    rerender({ kind: "business" });
-    const business = new URL(result.current.link ?? "");
-    expect(business.pathname).toBe("/business-signup");
-    expect(business.searchParams.get("invite")).toBe("business");
-    expect(business.searchParams.get("ref")).toBe(person.searchParams.get("ref"));
+    const { result } = renderHook(() => useInviteLink());
+    const url = new URL(result.current.link ?? "");
+    expect(url.pathname).toBe("/home");
+    expect(url.searchParams.get("invite")).toBe("person");
+    expect(result.current.code).toBe(getReferralReferenceForUser("test-inviter"));
+    expect(url.searchParams.get("ref")).toBe(result.current.code);
     act(() => useAppStore.getState().setLang("es"));
     expect(new URL(result.current.link ?? "").searchParams.get("lang")).toBe("es");
     act(() => result.current.reload());
-    expect(new URL(result.current.link ?? "").searchParams.get("ref")).toBe(person.searchParams.get("ref"));
+    expect(new URL(result.current.link ?? "").searchParams.get("ref")).toBe(result.current.code);
+  });
+
+  it("has no inviter code without a session", () => {
+    useAppStore.setState({ session: null });
+    const { result } = renderHook(() => useInviteLink());
+    expect(result.current.code).toBeNull();
   });
 
   it("keeps the registered preview linked to its existing simulated user", () => {
     useAppStore.setState({ session: null });
     sessionStorage.setItem("km0_preview_authed", "1");
-    const { result } = renderHook(() => useInviteLink("business"));
+    const { result } = renderHook(() => useInviteLink());
     expect(new URL(result.current.link ?? "").searchParams.get("ref")).toBe(getReferralReferenceForUser("preview-user"));
   });
 
   it("exposes failures and recovers through reload", () => {
     const failure = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("Storage unavailable"); });
     useAppStore.setState({ session: null });
-    const { result } = renderHook(() => useInviteLink("person"));
+    const { result } = renderHook(() => useInviteLink());
     expect(result.current.link).toBeNull();
     expect(result.current.error).toBe("Storage unavailable");
     failure.mockRestore();
@@ -80,11 +82,7 @@ describe("invitation link data seam", () => {
     expect(result.current.link).not.toBeNull();
   });
 
-  it("accepts invite_person in PointActionId", () => {
-    expectTypeOf<"invite_person">().toExtend<PointActionId>();
-  });
-
-  it("accepts invite_business in PointActionId", () => {
-    expectTypeOf<"invite_business">().toExtend<PointActionId>();
+  it("accepts invite_friend in PointActionId", () => {
+    expectTypeOf<"invite_friend">().toExtend<PointActionId>();
   });
 });

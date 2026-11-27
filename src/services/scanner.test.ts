@@ -18,14 +18,14 @@ describe("portable scanner contract", () => {
     expect(await scannerService.scan(code)).toMatchObject({ ok: false, kind });
     expect(useMockAccountStore.getState().accounts).toEqual({});
   });
-  it("adds 20 scan points once and rejects the second scan", async () => {
+  it("adds 100 scan points once and rejects the second scan", async () => {
     const account = await loadMockAccount("scanner-test");
     const before = accountTotals(account.transactions).balance;
-    expect(await scannerService.scan("OK_FORN_ROVIRA")).toMatchObject({ ok: true, comercId: "forn-rovira", puntsGuanyats: 20, totalPunts: before + 20 });
+    expect(await scannerService.scan("OK_FORN_ROVIRA")).toMatchObject({ ok: true, comercId: "forn-rovira", puntsGuanyats: 100, totalPunts: before + 100 });
     expect(await scannerService.scan("OK_FORN_ROVIRA")).toMatchObject({ ok: false, kind: "ja_visitat" });
     const stored = useMockAccountStore.getState().accounts["scanner-test"];
     expect(stored.transactions.filter(tx => tx.id === "scan-forn-rovira")).toHaveLength(1);
-    expect(accountTotals(stored.transactions).balance).toBe(before + 20);
+    expect(accountTotals(stored.transactions).balance).toBe(before + 100);
   });
   it("rejects a guest scan without changing any account", async () => {
     useAppStore.setState({ session: null });
