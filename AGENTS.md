@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Interior screens place the prop-driven ScreenHeader first in their portrait column; screens supply localized subtitles, back callbacks and NotificationBell actions, while HomeHero remains Home-only to prevent header variants drifting.
+
 - Keep language-option sizing and interaction states inside `LanguageCard`, composed with the shared `Button`; the language page owns only the surrounding layout so presentation does not depend on descendant overrides.
 - Extend shared Button variants for the Bubble finish without changing existing variants, so the language screen and unmigrated flows remain compatible.
 - Keep points badges in PointsCoin; enrich territories with Town.artUrl from townsApi via the read-only rewards proxy and concurrent settled requests; townsApi owns per-postal-code localStorage artwork URLs and resolveTerritory exposes them immediately while hooks revalidate on mount. TownArt retains displayed artwork while loading replacements and reports load/error; PostalCode keeps the map until successful loading, so sample never invents artwork.

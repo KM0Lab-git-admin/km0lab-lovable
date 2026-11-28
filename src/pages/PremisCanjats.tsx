@@ -242,7 +242,7 @@ const PremisCanjats = () => {
       <div className="w-full h-full bg-km0-beige-50 overflow-hidden flex justify-center">
         <div className="relative w-full max-w-[430px] h-full flex flex-col overflow-hidden bg-km0-beige-50">
           {/* Header */}
-          <ScreenHeader title={t("redemptions.title", lang)} />
+          <ScreenHeader title={t("redemptions.title", lang)} onBack={() => { if (window.history.state?.idx > 0) navigate(-1); else navigate("/home"); }} backAriaLabel={t("common.back", lang)} />
 
           {/* Lista */}
           <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 pb-6">

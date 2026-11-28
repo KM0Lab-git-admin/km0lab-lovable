@@ -42,6 +42,8 @@ export interface PreviewScreen {
    * estructurales) hasta que el contenido se pueda fijar/mockear.
    */
   dynamicContent?: boolean;
+  /** Shared header composition and measured contract. */
+  headerNotes?: string;
 }
 
 /**
@@ -78,7 +80,7 @@ export const PREVIEW_SESSION = {
 
 export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
-    id: "rewards", label: "Premis", path: "/rewards", dynamicContent: true,
+    id: "rewards", label: "Premis", path: "/rewards", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390.", dynamicContent: true,
     states: [
       { id: "guest", label: "Público", src: "/rewards", notes: "Catálogo público UAT compartido con Home; tarjetas de una columna con imágenes completas y fallback de icono solo sin imagen. Sin saldo de invitado ni pestaña Canjes activa; confirmación requiere sesión mediante AccountAccessFlow compartido con las pestañas." },
       { id: "registered", label: "Cuenta demo", src: "/rewards", seedSession: true, notes: "Saldo compartido con Home/historial/canjes; confirmación en BubbleSheet y escritura solo en el ledger local simulado. Navegación inferior, teclado y arrastre." },
@@ -125,7 +127,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     id: "postal-code",
 
     label: "PostalCode",
-    path: "/postal-code",
+    path: "/postal-code", headerNotes: "BrandedFrame conservado: logo centrado sin cambios, cabecera a 0px del borde interior y volver de 44px en la posición izquierda existente.",
     states: [
       { id: "default", label: "Por defecto", src: "/postal-code", notes: "Sin marca de demostración aunque haya selección recordada; se conserva la selección y la marca reaparece en Home. Mapa isométrico a ancho completo y sin recortes. Tarjeta cuadrada de dimensiones estables." },
       { id: "town-art", label: "Pueblo con ilustración", src: "/postal-code", notes: "Introducir 17400, 17450, 08380 o 17300: ilustración decorativa desde towns/public de UAT sobre amarillo KM0; mapa durante carga, sin art_url o ante fallo. Fundido corto sin movimiento y sin animación con reduced motion. Al borrar o cambiar el código vuelve el mapa; 17404 conserva el mapa. Misma tarjeta y medidas." },
@@ -134,7 +136,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "login",
     label: "Login",
-    path: "/login",
+    path: "/login", headerNotes: "BrandedFrame conservado: logo centrado sin cambios, cabecera a 0px del borde interior y volver de 44px en la posición izquierda existente.",
     states: [
       { id: "default", label: "Elegir puerta (P1)", src: "/login", notes: "Paso choose: título, casilla de alta obligatoria (enlaces LEGAL_ROUTES), «Continuar amb el correu», divisor «o», Google/Facebook/Apple en el orden de useAccessDoors, línea de datos de redes y enlace plegado «T'ha convidat algú?». Sin marcar la casilla las puertas avisan y no avanzan." },
       { id: "iphone", label: "iPhone (correo + Apple)", src: "/login?platform=iphone", notes: "useAccessDoors da solo Apple." },
@@ -149,7 +151,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "check-email",
     label: "CheckEmail",
-    path: "/check-email",
+    path: "/check-email", headerNotes: "BrandedFrame conservado: logo centrado sin cambios, cabecera a 0px del borde interior y volver de 44px en la posición izquierda existente.",
     states: [
       {
         id: "default",
@@ -211,7 +213,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "invite",
     label: "Invite",
-    path: "/invite",
+    path: "/invite", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390. Descripción trasladada al primer párrafo del cuerpo; sin acciones de cabecera.",
     states: [
       { id: "guest", label: "Sin sesión", src: "/invite", notes: "Enlace público del municipio: aviso de que sin sesión no hay puntos, accesos a crear cuenta / iniciar sesión y canales WhatsApp · Correu · Facebook · Més opcions · Copia l'enllaç. Sin QR." },
       { id: "account-profile", label: "Acceso a perfil sin sesión", src: "/invite?access=profile", notes: "Panel de cuenta compartido, contenido de invitación conservado al cerrar y retorno a perfil después del OTP." },
@@ -226,7 +228,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "my-invitations",
     label: "MyInvitations",
-    path: "/my-invitations",
+    path: "/my-invitations", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390. Descripción trasladada al primer párrafo del cuerpo; sin acciones de cabecera.",
     dynamicContent: true,
     states: [
       { id: "default", label: "Con registros", src: "/my-invitations", seedSession: true, notes: "Datos simulados compartidos con Home y Els meus punts: 1 amic premiat + 1 en procés; resumen «X de N» amics premiats, punts guanyats i pendents (sin «X de N» con ?limit=0). El acceso directo vuelve por defecto a Els meus punts; ?from=home|points|actions conserva la sección de origen. AccountBottomTabs comparte el flujo de acceso contextual." },
@@ -239,7 +241,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "business-signup",
     label: "BusinessSignup",
-    path: "/business-signup",
+    path: "/business-signup", headerNotes: "BrandedFrame conservado: logo centrado sin cambios, cabecera a 0px del borde interior y volver de 44px en la posición izquierda existente.",
     states: [
       { id: "ready", label: "Formulario", src: "/business-signup?ref=pilot-preview&town=Malgrat%20de%20Mar" },
       { id: "loading", label: "Cargando", src: "/business-signup?state=loading" },
@@ -252,7 +254,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "points-actions",
     label: "PointsActions",
-    path: "/points-actions",
+    path: "/points-actions", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390.",
     states: [
       { id: "loading", label: "loading", src: "/points-actions?state=loading" },
       { id: "empty", label: "empty", src: "/points-actions?state=empty" },
@@ -279,7 +281,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "historial-punts",
     label: "HistorialPunts",
-    path: "/points-history",
+    path: "/points-history", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390.",
     states: [
       { id: "loading", label: "loading", src: "/points-history?state=loading", seedSession: true },
       { id: "empty", label: "empty", src: "/points-history?state=empty", seedSession: true },
@@ -298,7 +300,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "agenda",
     label: "Agenda",
-    path: "/events",
+    path: "/events", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390. Fecha en una frase y campana; filtros y pestañas conservados.",
     dynamicContent: true, // eventos remotos (Supabase)
     states: [
       {
@@ -318,7 +320,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "evento",
     label: "Evento",
-    path: "/event",
+    path: "/event", headerNotes: "BrandedFrame conservado: logo centrado sin cambios, cabecera a 0px del borde interior y volver de 44px en la posición izquierda existente.",
     dynamicContent: true,
     states: [
       { id: "notfound", label: "Sin id", src: "/event" },
@@ -332,7 +334,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "noticias",
     label: "Noticias",
-    path: "/news",
+    path: "/news", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390. Fecha en una frase y segunda línea de ámbito solo si agrupado (66px). Campana compartida.",
     states: [
       { id: "happy", label: "Feliz", src: "/news", notes: "Municipio único, noticias completas paginadas y caché compartida con campanas. Campana abre NotificationsOverlay contenido en el marco; arrastre vertical." },
       { id: "sample", label: "Noticias de muestra", src: "/news?state=sample", notes: "Seis noticias por población, expansión local, procedencia solo en el encabezado propio; vecinas y lista filtrada conservan TownTag." },
@@ -346,7 +348,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "profile",
     label: "Profile",
-    path: "/profile",
+    path: "/profile", headerNotes: "BrandedFrame conservado: logo centrado sin cambios, cabecera a 0px del borde interior y volver de 44px en la posición izquierda existente.",
     states: [
       { id: "sign-in-methods", label: "Formas de entrar", src: "/profile?methods=conflict", notes: "SignInMethodsSection: fila de correo y una por red activa o enlazada, fecha de enlace, frase de origen (createdWith) e insignia «Primera vegada»; «Afegir» abre BubbleSheet. ?methods=loading|conflict|error|empty." },
       {
@@ -367,7 +369,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "premis-canjats",
     label: "PremisCanjats",
-    path: "/redeemed-rewards",
+    path: "/redeemed-rewards", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390.",
     states: [
       { id: "loading", label: "loading", src: "/redeemed-rewards?state=loading", seedSession: true },
       { id: "empty", label: "empty", src: "/redeemed-rewards?state=empty", seedSession: true },
@@ -387,7 +389,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "merchants",
     label: "Comercos",
-    path: "/merchants",
+    path: "/merchants", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390. Título Comerços; subtítulo de población/nombre del comercio; campana.",
     states: [
       { id: "guest", label: "Sin sesión", src: "/merchants" },
       { id: "grouped", label: "Comercios del ámbito", src: "/merchants", notes: "CP 17400: siete ejemplos vía listShops, Descobreix Breda con etiqueta solo en encabezado, vecinas con TownTag; búsqueda del ámbito y menús de categoría/población en la misma fila. Población seleccionada: lista única. CP 08380 conserva composición anterior." },
@@ -400,7 +402,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     ],
   },
   {
-    id: "merchant-detail", label: "ComercDetall", path: "/merchants/forn-rovira",
+    id: "merchant-detail", label: "ComercDetall", path: "/merchants/forn-rovira", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390. Título Comerços; subtítulo de población/nombre del comercio; campana.",
     states: [
       { id: "unvisited", label: "Sin visitar", src: "/merchants/forn-rovira", notes: "Datos mediante useShop; municipio y panel de notificaciones compartidos con Agenda; distancia oculta si es null." },
       { id: "visited", label: "Visitado", src: "/merchants/cafe-del-mar" },
@@ -412,7 +414,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "scanner",
     label: "Scanner",
-    path: "/scanner",
+    path: "/scanner", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390. Sin logo propio ni relleno del padre; controles del visor conservados.",
     states: [{ id: "default", label: "Lectura", src: "/scanner", notes: "scannerService.scan y tipos de types/scan; escaneo mock suma 20 solo en la cuenta simulada, total deriva del ledger compartido. Casos: éxito, ya visitado, código inválido, QR caducado y sin conexión." }],
   },
 ];

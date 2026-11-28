@@ -1,11 +1,11 @@
 import { useMachine } from "@xstate/react";
 import { motion } from "framer-motion";
-import { AlertTriangle, Check, Loader2, ScanLine, WifiOff, X } from "lucide-react";
+import { AlertTriangle, Check, Loader2, ScanLine, WifiOff } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 
 import BrandedFrame from "@/components/BrandedFrame";
-import Km0Logo from "@/components/Km0Logo";
+import ScreenHeader from "@/components/ScreenHeader";
 import { useLang } from "@/contexts/LangContext";
 import { t, type TKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -77,29 +77,14 @@ const Scanner = () => {
   return (
     <BrandedFrame
       hideHeader
-      portraitContentClassName="relative p-0 overflow-hidden"
-      landscapeContentClassName="relative p-0 overflow-hidden"
+      portraitContentClassName="relative !p-0 overflow-hidden"
+      landscapeContentClassName="relative !p-0 overflow-hidden"
     >
-      {/* Header ── cierre + logo ─────────────────────────── */}
-      <header className="relative z-30 shrink-0 flex items-center justify-between px-4 pt-5 pb-3">
-        <button
-          type="button"
-          onClick={close}
-          aria-label={t("scanner.close", lang)}
-          className="w-10 h-10 flex items-center justify-center rounded-full bg-km0-blue-900/5 text-km0-blue-900 hover:bg-km0-blue-900/10 transition-colors"
-        >
-          <X size={20} strokeWidth={2.4} />
-        </button>
-        <Km0Logo className="h-7 w-auto" />
-        <div className="w-10" aria-hidden="true" />
-      </header>
+      <ScreenHeader title={t("scanner.header.title", lang)} onBack={close} backAriaLabel={t("scanner.close", lang)} />
 
-      {/* Títol ── marca + hint ─────────────────────────── */}
-      <div className="shrink-0 px-6 pb-4">
-        <h1 className="font-brand text-2xl text-km0-blue-900">
-          {t("scanner.title", lang)}
-        </h1>
-        <p className="mt-1 font-body text-sm text-km0-blue-900/70">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+      <div className="shrink-0 px-6 pt-3 pb-4">
+        <p className="font-body text-sm text-km0-blue-900/70">
           {t("scanner.hint", lang)}
         </p>
       </div>
@@ -155,6 +140,7 @@ const Scanner = () => {
           </div>
         )}
       </div>
+      </div>
 
       {/* Footer ── estatus + simulació ─────────────────── */}
       <footer className="shrink-0 px-6 pb-6 text-center">
@@ -173,7 +159,7 @@ const Scanner = () => {
               <button
                 type="button"
                 onClick={() => simulate("OK_FORN_ROVIRA")}
-                className="col-span-2 rounded-lg bg-km0-yellow-400 text-km0-blue-900 font-ui font-bold text-xs py-2 hover:bg-km0-yellow-300 transition-colors"
+                className="col-span-2 rounded-lg bg-km0-yellow-500 text-km0-blue-900 font-ui font-bold text-xs py-2 hover:bg-km0-yellow-300 transition-colors"
               >
                 {t("scanner.debug.ok", lang)}
               </button>
@@ -281,7 +267,7 @@ const ErrorOverlay = ({ kind, comercNom, onRetry, onPromos }: ErrorOverlayProps)
               "w-full rounded-xl font-ui font-bold text-sm py-3 transition-colors",
               isJaVisitat
                 ? "bg-transparent text-km0-blue-900 border-2 border-km0-blue-900/20 hover:bg-km0-blue-900/5"
-                : "bg-km0-yellow-400 text-km0-blue-900 hover:bg-km0-yellow-300",
+                : "bg-km0-yellow-500 text-km0-blue-900 hover:bg-km0-yellow-300",
             )}
           >
             {isJaVisitat
@@ -321,7 +307,7 @@ const SuccessOverlay = ({
         transition={{ type: "spring", stiffness: 240, damping: 18 }}
         className="w-full rounded-3xl bg-card text-km0-blue-900 p-6 text-center shadow-2xl"
       >
-        <div className="mx-auto mb-3 w-16 h-16 rounded-full bg-km0-yellow-400 flex items-center justify-center">
+        <div className="mx-auto mb-3 w-16 h-16 rounded-full bg-km0-yellow-500 flex items-center justify-center">
           <Check size={32} strokeWidth={3} className="text-km0-blue-900" />
         </div>
         <p className="font-ui font-bold text-lg">

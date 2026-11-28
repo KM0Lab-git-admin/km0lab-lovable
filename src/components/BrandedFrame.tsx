@@ -99,7 +99,7 @@ const BrandedFrame = ({
         {shouldShowShowcaseBadge(isShowcase, pathname) && <span className="pointer-events-none absolute left-1/2 top-1 z-30 -translate-x-1/2 rounded-full bg-muted/90 px-2 py-0.5 font-ui text-[10px] font-semibold leading-none text-muted-foreground">{t("demo.badge", lang)}</span>}
         {!hideHeader && (
           <header className="relative shrink-0 flex items-center justify-center pt-5 pb-4 px-16">
-            {renderBackButton('left-4 w-10 h-10', 20)}
+            {renderBackButton('left-4 w-11 h-11', 20)}
             <Km0Logo className="h-9 w-auto max-w-full" />
           </header>
         )}

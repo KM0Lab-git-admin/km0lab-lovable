@@ -114,7 +114,7 @@ const Premis = () => {
   const preview = usePreviewState(loading, error, filtered.length === 0);
   const { promotions: promoRows, loading: promosLoading, error: promosError, reload: reloadPromos } = useShopPromotions();
   return <AccountAccessFlow isAuthed={isAuthed} container={container}>{access => <><div ref={setContainer} className="relative flex h-full w-full min-h-0 flex-col overflow-hidden bg-km0-beige-50">
-    <ScreenHeader title={t("rewards.title", lang)} />
+    <ScreenHeader title={t("rewards.title", lang)} onBack={() => { if (window.history.state?.idx > 0) navigate(-1); else navigate("/home"); }} backAriaLabel={t("common.back", lang)} />
     <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-4">
       <p className="mb-3 font-ui text-sm font-bold text-km0-blue-800">{t(isAuthed ? "rewards.balance_label" : "rewards.guest_label", lang).replace("{n}", fmt(points))}</p>
       {isAuthed && <p className="mb-3 font-body text-[11px] text-muted-foreground">{t("account.demo", lang)}</p>}

@@ -17,11 +17,11 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 
-import HomeHero from "@/components/HomeHero";
-import ScreenTitle from "@/components/ScreenTitle";
+import ScreenHeader from "@/components/ScreenHeader";
+import NotificationBell from "@/components/NotificationBell";
 
 import { useLang } from "@/contexts/LangContext";
-import { t, tf, type Lang } from "@/lib/i18n";
+import { t, tf, formatScreenDate, type Lang } from "@/lib/i18n";
 import { type Noticia } from "@/services/newsApi";
 import NoticiaCard, { formatNewsDate } from "@/components/NoticiaCard";
 
@@ -158,19 +158,16 @@ const Noticias = () => {
   };
 
   const content = (
-    <div className="flex flex-col gap-3 w-full h-full min-h-0">
-      <div className="-mx-4 -mt-2 shrink-0">
-        <HomeHero
-          cityName={town}
-          hasAlerts={notifications.hasUnread}
-          onToggleAlerts={notifications.show}
+    <>
+        <ScreenHeader
+          title={t("news.title", lang)}
+          subtitle={isGrouped ? [formatScreenDate(new Date(), lang), tf("territory.townAndNeighbours", lang, { town: homeTown?.name ?? town })] : formatScreenDate(new Date(), lang)}
           onBack={() => navigate("/home")}
           backAriaLabel={t("common.back", lang)}
-          showGreeting={false}
-          greetingSlot={<div className="w-full min-w-0"><ScreenTitle title={t("news.title", lang)} />{isGrouped && <p className="mt-1 font-body text-xs text-km0-blue-800">{tf("territory.townAndNeighbours", lang, { town: homeTown?.name ?? town })}</p>}</div>}
+          actions={<NotificationBell hasAlerts={notifications.hasUnread} onClick={notifications.show} ariaLabel={t(notifications.hasUnread ? "notifications.unread" : "notifications.none", lang)} />}
         />
-      </div>
 
+      <div className="flex min-h-0 flex-1 flex-col px-4 pt-3">
       <AnimatePresence mode="wait" initial={false}>
         {opened && state === "ready" ? (
           <NoticiaDetail
@@ -208,13 +205,14 @@ const Noticias = () => {
           </div>
         )}
       </AnimatePresence>
-    </div>
+      </div>
+    </>
   );
 
   return (
     <>
       <div ref={notifications.setContainer} className="relative flex h-full min-h-0 w-full flex-col overflow-hidden">
-        <div className="min-h-0 flex-1 px-4 pt-5">{content}</div>
+        {content}
         <NotificationsOverlay open={notifications.open} items={notifications.items} loading={notifications.loading} error={notifications.error} lang={lang} onClose={notifications.close} onReload={notifications.reload} container={notifications.container} />
       </div>
     </>
