@@ -207,7 +207,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     id: "home",
     label: "Home",
     path: "/home",
-    headerNotes: "HomeHero: columnas en flujo normal, separación mínima de 10px entre identidad, logotipo, ilustración y campana; arte municipal en caja estable de 128px de alto sin recortes. Demostració encima del nombre; logo original de 30px conservado. Nombres largos se envuelven y la cabecera crece sin solapamientos, en el mismo marco portrait para todas las resoluciones.",
+    headerNotes: "HomeHero compacto restaurado: distribución original con Demostració encima del nombre y logo de 30px debajo, pueblo a la derecha de 86px de alto y campana arriba a la derecha. Solo 10px más de altura respecto a la cabecera anterior; la ilustración empieza después del 56% más 10px, separada de la identidad. Sin fila adicional de campana ni gran hueco amarillo.",
     dynamicContent: false,
     states: [
       {
