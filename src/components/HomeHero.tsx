@@ -48,7 +48,7 @@ const HomeHero = ({ cityName, hasAlerts, onToggleAlerts, onBack, backAriaLabel, 
           ) : <h1 className="font-brand text-[21px] font-black leading-tight text-km0-blue-800">{cityName}</h1>}
           <Km0Logo className="h-[30px] w-auto max-w-full" />
         </div>
-        <TownArt src={townArtSrc} className="pointer-events-none absolute bottom-0 right-0 h-[86px] w-[44%] max-w-[190px] select-none object-contain object-right-bottom" />
+        <TownArt src={townArtSrc} className="pointer-events-none absolute bottom-0 right-14 h-[86px] w-[44%] max-w-[190px] select-none object-contain object-right-bottom" />
         <NotificationBell hasAlerts={hasAlerts} onClick={onToggleAlerts} ariaLabel={t(hasAlerts ? "notifications.unread" : "notifications.none", lang)} className="absolute right-3 top-2 z-10" />
       </div>
       {(greetingSlot || showGreeting) && <div>{greetingSlot ?? <UserGreeting name="Albert" points={1259} nextLevel={3000} />}</div>}
