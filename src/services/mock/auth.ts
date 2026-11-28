@@ -86,6 +86,8 @@ export const loginWithProvider = async (
   const preview = await socialPreviewOutcome();
   if (preview) return preview;
   if (isPilotFullPreview()) return { error: { message: "Pilot full", code: "pilot_full" } };
+  // Facebook never supplies an email trusted as verified in this pilot.
+  if (provider === "facebook") return { error: { message: "Email missing", code: "email_missing" } };
 
   const account = { email: `vei.${provider}@example.test`, name: "Veí", subject: `${provider}-sub-0001` };
   const store = useAppStore.getState();
@@ -178,4 +180,12 @@ export const verifyOtp = async (
 
 export const signOut = async (): Promise<void> => {
   useAppStore.getState().signOut();
+};
+
+/** Prototype-only global sign-out; production will invalidate every device session. */
+export const logoutEverywhere = async (): Promise<{ error: AccessError | null }> => {
+  await wait(400);
+  if (previewParam("state") === "logout-error") return { error: { message: "Sign-out unavailable" } };
+  await signOut();
+  return { error: null };
 };

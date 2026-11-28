@@ -21,6 +21,8 @@ import { useSignInMethods } from "@/hooks/use-sign-in-methods";
 import { Switch } from "@/components/ui/switch";
 import { LEGAL_ROUTES } from "@/data/legalRoutes";
 import { SUPPORT_EMAIL } from "@/data/supportContact";
+import { logoutEverywhere } from "@/services/access";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 
 /**
  * Profile — Edición y visualización del perfil del usuario.
@@ -44,6 +46,8 @@ const Profile = () => {
   const { user, signOut } = useAuth();
   const { profile, loading } = useProfile();
   const [saving, setSaving] = useState(false);
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+  const [loggingOutEverywhere, setLoggingOutEverywhere] = useState(false);
   const [form, setForm] = useState<ProfileForm>({
     first_name: "",
     last_name: "",
@@ -118,7 +122,24 @@ const Profile = () => {
   const handleLogout = async () => {
     await signOut();
     toast.success(t("profile.toast_logout", lang));
-    navigate("/home");
+    navigate("/login");
+  };
+
+  const handleLogoutEverywhere = async () => {
+    if (loggingOutEverywhere) return;
+    setLoggingOutEverywhere(true);
+    const fail = () => {
+      setLogoutDialogOpen(false);
+      toast.error(t("profile.logout_all.error", lang), { action: { label: t("profile.logout_all.retry", lang), onClick: () => { void handleLogoutEverywhere(); } } });
+    };
+    try {
+      const result = await logoutEverywhere();
+      if (result.error) { fail(); return; }
+      setLogoutDialogOpen(false);
+      toast.success(t("profile.logout_all.success", lang));
+      navigate("/login");
+    } catch { fail(); }
+    finally { setLoggingOutEverywhere(false); }
   };
 
   return (
@@ -230,10 +251,15 @@ const Profile = () => {
             <Button variant="bubbleSurface"
               type="button"
               onClick={handleLogout}
+              disabled={loggingOutEverywhere}
               className="h-11 mt-1 rounded-xl border-2 border-km0-blue-700/20 hover:bg-km0-beige-100 active:scale-[0.98] transition-all font-ui text-sm text-km0-blue-700 flex items-center justify-center gap-2"
             >
               <LogOut size={16} />
               {t("profile.logout", lang)}
+            </Button>
+            <Button variant="bubbleLink" type="button" disabled={loggingOutEverywhere} onClick={() => setLogoutDialogOpen(true)} className="h-auto min-h-9 whitespace-normal px-1 font-body text-xs underline underline-offset-2">
+              {loggingOutEverywhere && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}
+              {t(loggingOutEverywhere ? "profile.logout_all.loading" : "profile.logout_all.label", lang)}
             </Button>
             <footer className="whitespace-normal text-center font-body text-xs leading-5 text-km0-blue-800/70">
               <p><a href={LEGAL_ROUTES.terms} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t("profile.legal.terms", lang)}</a>{t("profile.legal.separator", lang)}<a href={LEGAL_ROUTES.privacy} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t("profile.legal.privacy", lang)}</a></p>
@@ -243,6 +269,20 @@ const Profile = () => {
         )}
       </motion.div>
     </BrandedFrame>
+    <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
+      <AlertDialogContent className="w-[calc(100%_-_2rem)] max-w-sm rounded-lg border-km0-blue-700/20 bg-km0-beige-50 text-km0-blue-800">
+        <AlertDialogHeader>
+          <AlertDialogTitle className="font-ui">{t("profile.logout_all.title", lang)}</AlertDialogTitle>
+          <AlertDialogDescription className="font-body text-km0-blue-800/70">{t("profile.logout_all.description", lang)}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel asChild><Button variant="bubbleSurface" disabled={loggingOutEverywhere}>{t("profile.logout_all.cancel", lang)}</Button></AlertDialogCancel>
+          <AlertDialogAction asChild><Button variant="bubblePrimary" disabled={loggingOutEverywhere} onClick={event => { event.preventDefault(); void handleLogoutEverywhere(); }}>
+            {loggingOutEverywhere && <Loader2 aria-hidden className="animate-spin" />}{t(loggingOutEverywhere ? "profile.logout_all.loading" : "profile.logout_all.confirm", lang)}
+          </Button></AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
     {territory.territory && territory.isGrouped && (
       <TownPickerSheet open={townPickerOpen} onClose={() => setTownPickerOpen(false)} towns={territory.territory.towns}
         homeTownId={territory.territory.homeTownId} onSave={setHomeTown} lang={lang} />

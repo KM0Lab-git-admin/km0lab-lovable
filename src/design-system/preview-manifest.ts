@@ -143,6 +143,8 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
       { id: "one-provider", label: "Una red", src: "/login?providers=google", notes: "Subconjunto de redes por ?providers=." },
       { id: "no-providers", label: "Sin redes", src: "/login?providers=", notes: "Solo correo, sin divisor ni línea de datos." },
       { id: "social-states", label: "Estados de red", src: "/login?social=failed", notes: "?social=loading|cancelled|failed|no-email|offline, iguales para las tres redes." },
+      { id: "facebook-email-request", label: "Último paso de Facebook", src: "/login", notes: "Aceptar la casilla y pulsar Facebook: EmailRequestStep amable con campo, Continuar y Tornar, sin SocialNotice ni nueva casilla. Consentimiento e invitación se conservan al volver y al continuar a /check-email; Facebook siempre responde email_missing desde el servicio." },
+      { id: "network-email-request", label: "Correo pendiente de cualquier red", src: "/login?social=no-email", notes: "Tras aceptar y pulsar cualquier red, el mismo EmailRequestStep; Google y Apple entran directos sin este parámetro. Cabecera de marca y botones de P1 intactos." },
       { id: "email-step", label: "Correo (P2)", src: "/login?state=ip-limited", notes: "Paso email (tras marcar la casilla): campo, «Canviar la forma d'entrar», Continuar fijo al pie. ?state=ip-limited|send-failed|offline." },
       { id: "invite-code", label: "Con código de invitación", src: "/login?ref=km0-demo", notes: "Campo «Codi d'invitació» desplegado y prefijado con el ref; lo escrito gana al ref." },
       { id: "pilot-full", label: "Piloto completo", src: "/login?state=pilot-full", notes: "Al enviar el correo, el servicio de ejemplo responde pilot_full y el formulario se sustituye por PilotFullNotice («Explorar l'app» → /home, «Enrere»)." },
@@ -207,7 +209,8 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
       { id: "grouped-scope", label: "Ámbito agrupado (CP 17400)", src: "/home", notes: "Cabecera con TownArt desde Town.artUrl leído en towns/public de UAT por el proxy existente; genérica durante carga, sin ilustración (17404) o si falla. El modo sample también lee el arte real, nunca lo inventa. Cambiar a 17450 en TownPickerSheet cambia la ilustración sin modificar medidas. Etiqueta «El teu poble», línea de ámbito, carrusel existente y noticias conservados." },
       { id: "account-points", label: "Acceso a puntos sin sesión", src: "/home?access=points", notes: "AccountBottomTabs reutiliza el panel contextual de cuenta de todos los interiores, correo y OTP simulado con retorno a puntos; cerrar conserva la pantalla y limpia access." },
       { id: "account-rewards", label: "Acceso a premios sin sesión", src: "/home?access=rewards" },
-      { id: "account-profile", label: "Acceso a perfil sin sesión", src: "/home?access=profile" },
+      { id: "account-profile", label: "Acceso a perfil sin sesión", src: "/home?access=profile", notes: "Hoja compactada hasta b: sin account.sheet.hint, candado en una línea sin caja. Casilla, correo, tres redes de texto de 40px y correo principal fijo de 48px visibles inicialmente a 360×690 y 375×667. Con altura de 400 y campo enfocado, cuerpo desplazable y pie visible. Consentimiento, invitación y PrototypeNote conservados." },
+      { id: "account-email-request", label: "Último paso dentro de la hoja", src: "/home?access=profile&social=no-email", notes: "Al pulsar una red con la casilla aceptada: EmailRequestStep sin aviso rojo, Continuar fijo al pie y Tornar; correo → OTP de seis cifras → destino original. Facebook lo solicita también sin parámetro." },
     ],
   },
   {
@@ -350,6 +353,8 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     label: "Profile",
     path: "/profile", headerNotes: "BrandedFrame conservado: logo centrado sin cambios, cabecera a 0px del borde interior y volver de 44px en la posición izquierda existente.",
     states: [
+      { id: "logout-everywhere", label: "Cerrar todas las sesiones", src: "/profile", seedSession: true, notes: "Enlace bajo Tancar sessió → AlertDialog, cancelar sin cambios o confirmar con carga, sonner de éxito y /login. logoutEverywhere vive tras services/access y sigue siendo local. El cierre simple también termina en /login." },
+      { id: "logout-error", label: "Fallo al cerrar todas", src: "/profile?state=logout-error", seedSession: true, notes: "El servicio responde error; se mantiene sesión y Perfil, se cierra el cuadro y sonner ofrece Reintentar. El parámetro mantiene el fallo hasta retirarlo." },
       { id: "sign-in-methods", label: "Formas de entrar", src: "/profile?methods=conflict", notes: "SignInMethodsSection: fila de correo y una por red activa o enlazada; fecha corta localizada DD/MM/YYYY en línea propia, sin elipsis; frase de origen (createdWith) e insignia «Primera vegada»; «Afegir» abre BubbleSheet. ?methods=loading|conflict|error|empty." },
       {
         id: "anonymous",

@@ -7,7 +7,7 @@ import AccountAccessFlow, { type AccountAccessControls } from "@/components/Acco
 import { useAppStore } from "@/stores/useAppStore";
 import { requestOtp } from "@/services/mock/auth";
 
-vi.mock("@/services/mock/auth", () => ({ requestOtp: vi.fn(), loginWithProvider: vi.fn(), DEMO_OTP_CODE: "123456" }));
+vi.mock("@/services/mock/auth", () => ({ requestOtp: vi.fn(), loginWithProvider: vi.fn(), logoutEverywhere: vi.fn(), DEMO_OTP_CODE: "123456" }));
 
 const wrapper = ({ children }: { children: ReactNode }) => <MemoryRouter initialEntries={["/points-actions?filter=pending"]}>{children}</MemoryRouter>;
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

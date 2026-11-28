@@ -4,7 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 import { readFileSync } from "node:fs";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { toast } from "sonner";
 import Login from "@/pages/Login";
 import Profile from "@/pages/Profile";
 import { useAppStore } from "@/stores/useAppStore";
@@ -32,7 +33,7 @@ async function until(check: () => boolean) {
 
 const LocationProbe = () => {
   const location = useLocation();
-  return <output data-testid="location">{location.pathname + location.search}</output>;
+  return <><output data-testid="location">{location.pathname + location.search}</output><output data-testid="navigation-state">{JSON.stringify(location.state)}</output></>;
 };
 const renderAt = (path: string, element: ReactNode, routePath: string) => {
   window.history.replaceState({}, "", path);
@@ -63,6 +64,7 @@ beforeEach(() => {
 afterEach(() => {
   for (const { root, container } of mounted.splice(0)) { act(() => root.unmount()); container.remove(); }
   window.history.replaceState({}, "", "/");
+  vi.restoreAllMocks();
 });
 
 describe("which doors are offered", () => {
@@ -136,14 +138,28 @@ describe("social door states, identical for the three networks", () => {
   });
   it.each(["Google", "Facebook", "Apple"])("%s: no email offers the email step", async (network) => {
     await press("?social=no-email", network);
-    await until(() => text().includes(`${network} no nos ha dado tu correo.`));
-    click(button("Entrar con el correo"));
-    expect(document.querySelector('input[type="email"]')).not.toBeNull();
+    await until(() => document.querySelector('input[type="email"]') !== null);
+    expect(document.querySelector('[role="alert"]')).toBeNull();
+    expect(document.querySelector('[role="checkbox"]')).toBeNull();
+    const input = document.querySelector<HTMLInputElement>('input[type="email"]');
+    if (!input) throw new Error("Missing email field");
+    act(() => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "last-step@example.test"); input.dispatchEvent(new Event("input", { bubbles: true })); });
+    click(button("Continuar")); await until(() => probe() === "/check-email");
+    expect(useAppStore.getState().pendingOtp?.email).toBe("last-step@example.test");
   });
   it("success enters the app at /home?welcome=1", async () => {
-    await press("", "Facebook");
+    await press("", "Google");
     await until(() => probe() === "/home?welcome=1");
-    expect(useAppStore.getState().session?.user.email).toBe("vei.facebook@example.test");
+    expect(useAppStore.getState().session?.user.email).toBe("vei.google@example.test");
+  });
+  it("Facebook requests email normally, retaining invitation and consent on Back", async () => {
+    await press("?ref=FRIEND-8", "Facebook");
+    await until(() => document.querySelector('input[type="email"]') !== null);
+    expect(useAppStore.getState().session).toBeNull();
+    expect(document.querySelector('[role="alert"]')).toBeNull();
+    click(button("Volver"));
+    expect(checkbox().getAttribute("aria-checked")).toBe("true");
+    expect(document.querySelector<HTMLInputElement>('input[type="text"]')?.value).toBe("FRIEND-8");
   });
   it("the invitation code typed in the choice travels with the network", async () => {
     renderAt("/login?ref=km0-abc", <Login />, "/login");
@@ -257,6 +273,40 @@ describe("profile sign-in methods", () => {
     const toggle = document.querySelector<HTMLButtonElement>('[role="switch"]');
     expect(toggle?.disabled).toBe(true);
     expect(toggle?.getAttribute("aria-checked")).toBe("false");
+  });
+});
+
+describe("global sign-out from Profile", () => {
+  const session = { user: { id: "logout-user", email: "logout@example.test" }, createdAt: "2026-11-28T10:22:00Z" };
+  const openProfile = (query = "") => { useAppStore.setState({ session }); renderAt(`/profile${query}`, <Profile />, "/profile"); };
+  it("confirmation can be cancelled without ending the session", () => {
+    openProfile(); click(button("Cerrar sesión en todos mis dispositivos"));
+    expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
+    click(button("Cancelar"));
+    expect(useAppStore.getState().session).toEqual(session);
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+  });
+  it("confirmation shows loading, ends the session, notifies and returns to login", async () => {
+    const success = vi.spyOn(toast, "success").mockReturnValue("logout-success");
+    openProfile(); click(button("Cerrar sesión en todos mis dispositivos")); click(button("Cerrar todas"));
+    expect(buttons("Cerrando sesiones…")).toHaveLength(2);
+    expect(buttons("Cerrando sesiones…").every(control => control.disabled)).toBe(true);
+    await until(() => probe() === "/login");
+    expect(useAppStore.getState().session).toBeNull();
+    expect(success).toHaveBeenCalledTimes(1);
+  });
+  it("failure keeps the session and retry can finish the same operation", async () => {
+    const failure = vi.spyOn(toast, "error").mockReturnValue("logout-error");
+    openProfile("?state=logout-error"); click(button("Cerrar sesión en todos mis dispositivos")); click(button("Cerrar todas"));
+    await until(() => failure.mock.calls.length === 1);
+    expect(useAppStore.getState().session).toEqual(session);
+    expect(probe()).toBeNull();
+    const retry = failure.mock.calls[0]?.[1]?.action;
+    if (!retry || typeof retry !== "object" || !("onClick" in retry) || typeof retry.onClick !== "function") throw new Error("Missing retry action");
+    window.history.replaceState({}, "", "/profile");
+    act(() => { Reflect.apply(retry.onClick, null, []); });
+    await until(() => probe() === "/login");
+    expect(useAppStore.getState().session).toBeNull();
   });
 });
 

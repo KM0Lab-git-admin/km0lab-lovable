@@ -9,6 +9,8 @@ import { LEGAL_ROUTES } from "@/data/legalRoutes";
 import BrandedFrame from "@/components/BrandedFrame";
 import AccessDoorChoice from "@/components/AccessDoorChoice";
 import AccessEmailForm, { type AccessEmailError } from "@/components/AccessEmailForm";
+import EmailRequestStep from "@/components/EmailRequestStep";
+import { Button } from "@/components/ui/button";
 import InviteCodeField from "@/components/InviteCodeField";
 import PilotFullNotice from "@/components/PilotFullNotice";
 import PrototypeNote from "@/components/PrototypeNote";
@@ -17,10 +19,11 @@ import { getAccessNotice } from "@/lib/accessNotice";
 import type { SocialNoticeValue } from "@/components/SocialSignInButton";
 import { useLang } from "@/contexts/LangContext";
 import { isEmailFormat } from "@/lib/email";
-import { t } from "@/lib/i18n";
+import { t, tf, networkName } from "@/lib/i18n";
 import type { AccessProvider } from "@/types/access";
 
-type Step = "choose" | "email";
+type Step = "choose" | "email" | "email-request";
+const EMAIL_ERROR_KEYS = { required: "login.error_email", invalid: "access.email.invalid", send_failed: "access.email.send_failed", ip_limited: "access.email.ip_limited", offline: "access.offline" } as const;
 
 /**
  * Single access screen (sign in + sign up). Owns the step, the consent box and
@@ -45,6 +48,7 @@ const Login = () => {
   const [busyProvider, setBusyProvider] = useState<AccessProvider | null>(null);
   const [socialNotice, setSocialNotice] = useState<SocialNoticeValue | null>(null);
   const [pilotFull, setPilotFull] = useState(false);
+  const [emailRequestProvider, setEmailRequestProvider] = useState<AccessProvider | null>(null);
 
   const referralReference = inviteCode.trim() || urlReference;
   const returnTo = searchParams.get("returnTo")
@@ -60,7 +64,8 @@ const Login = () => {
     setBusyProvider(null);
     if (cancelled) return;
     if (error?.code === "pilot_full") { setPilotFull(true); return; }
-    if (error) { setSocialNotice(getAccessNotice(provider, error, lang, goToEmail)); return; }
+    if (error?.code === "email_missing") { setEmailError(null); setEmailRequestProvider(provider); setStep("email-request"); return; }
+    if (error) { setSocialNotice(getAccessNotice(provider, error, lang)); return; }
     const safeReturnTo = returnTo?.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/home?welcome=1";
     navigate(safeReturnTo, { replace: true });
   };
@@ -82,7 +87,7 @@ const Login = () => {
   };
 
   const back = () => {
-    if (step === "email") { setEmailError(null); setSocialNotice(null); setStep("choose"); return; }
+    if (step !== "choose") { setEmailError(null); setSocialNotice(null); setEmailRequestProvider(null); setStep("choose"); return; }
     navigate(-1);
   };
 
@@ -140,6 +145,12 @@ const Login = () => {
               />
             )}
           />
+        ) : step === "email-request" && emailRequestProvider ? (
+          <div className="my-auto py-2">
+            <EmailRequestStep title={t("access.email_request.title", lang)} reason={tf("access.email_request.reason", lang, { network: networkName(emailRequestProvider, lang) })} emailLabel={t("account.sheet.email", lang)} placeholder={t("login.email_placeholder", lang)} backLabel={t("access.email_request.back", lang)} email={email} error={emailError ? t(EMAIL_ERROR_KEYS[emailError], lang) : null} submitting={sending} onEmailChange={value => { setEmail(value); setEmailError(null); }} onSubmit={handleEmailSubmit} onBack={back}>
+              <Button type="submit" variant="bubblePrimary" disabled={sending} className="h-12 w-full">{t(sending ? "login.submitting" : "login.submit", lang)}</Button>
+            </EmailRequestStep>
+          </div>
         ) : (
           <AccessEmailForm
             lang={lang}

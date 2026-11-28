@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Retoque acceso: hoja compactada hasta b con puertas visibles sin desplazar, EmailRequestStep común y Facebook con correo/OTP, cierre global local con confirmación/reintento; 285 pruebas, matriz de idiomas/tamaños y flujos completos verificados; informe entregado y pausa para revisión.
+
 - [x] Retoque acceso/legal: recurso oficial Google y Roboto; redes compartidas en hoja, nota de prototipo, consentimiento e invitación discreta; perfil sin nacimiento con teléfono optativo y pie legal; pruebas e informe, pausa para revisión.
 
 - [x] Cabeceras interiores: ScreenHeader único, variantes antiguas retiradas, 19 rutas medidas antes/después a 360/390, 91 comprobaciones de navegador y 255 pruebas aprobadas; informe entregado. Parado para revisión.

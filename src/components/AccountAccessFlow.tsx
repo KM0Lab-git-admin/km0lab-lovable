@@ -43,13 +43,14 @@ const AccountAccessFlow = ({ isAuthed, container, children }: AccountAccessFlowP
   const [busyProvider, setBusyProvider] = useState<AccessProvider | null>(null);
   const [socialError, setSocialError] = useState<{ provider: AccessProvider; error: AccessError } | null>(null);
   const [pilotFull, setPilotFull] = useState(false);
+  const [emailRequestProvider, setEmailRequestProvider] = useState<AccessProvider | null>(null);
   const busy = useRef(false);
   const requestVersion = useRef(0);
 
   const close = () => {
     requestVersion.current += 1;
     busy.current = false;
-    setSubmitting(false); setError(null); setTarget(null); setBusyProvider(null); setSocialError(null); setPilotFull(false);
+    setSubmitting(false); setError(null); setTarget(null); setBusyProvider(null); setSocialError(null); setPilotFull(false); setEmailRequestProvider(null);
     if (searchParams.has("access")) {
       const next = new URLSearchParams(searchParams); next.delete("access"); setSearchParams(next, { replace: true });
     }
@@ -57,7 +58,7 @@ const AccountAccessFlow = ({ isAuthed, container, children }: AccountAccessFlowP
 
   const open = (tab?: HomeTab) => {
     if (tab !== "puntos" && tab !== "rewards" && tab !== "perfil") { navigate("/login"); return; }
-    setError(null); setSocialError(null); setPilotFull(false); setTarget(tab === "puntos" ? "points" : tab === "perfil" ? "profile" : "rewards");
+    setError(null); setSocialError(null); setPilotFull(false); setEmailRequestProvider(null); setTarget(tab === "puntos" ? "points" : tab === "perfil" ? "profile" : "rewards");
   };
 
   const continueWithEmail = async (email: string, referralReference?: string | null) => {
@@ -90,6 +91,7 @@ const AccountAccessFlow = ({ isAuthed, container, children }: AccountAccessFlowP
       const result = await loginWithProvider(provider, { referralReference });
       if (version !== requestVersion.current || result.cancelled) return;
       if (result.error?.code === "pilot_full") { setPilotFull(true); return; }
+      if (result.error?.code === "email_missing") { setError(null); setEmailRequestProvider(provider); return; }
       if (result.error) { setSocialError({ provider, error: result.error }); return; }
       navigate(destination, { replace: true });
     } catch {
@@ -103,7 +105,7 @@ const AccountAccessFlow = ({ isAuthed, container, children }: AccountAccessFlowP
   const access = { target: isAuthed ? null : target, submitting, error, open, close, continueWithEmail, login };
   return <>
     {children(access)}
-    <AccountAccessSheet target={access.target} lang={lang} container={container} submitting={submitting} error={error} onClose={close} onContinue={continueWithEmail} onLogin={login} busyProvider={busyProvider} socialError={socialError} pilotFull={pilotFull} onProvider={continueWithProvider} onExplore={() => navigate("/home")} />
+    <AccountAccessSheet target={access.target} lang={lang} container={container} submitting={submitting} error={error} onClose={close} onContinue={continueWithEmail} onLogin={login} busyProvider={busyProvider} socialError={socialError} pilotFull={pilotFull} emailRequestProvider={emailRequestProvider} onBackToDoors={() => { setEmailRequestProvider(null); setError(null); }} onProvider={continueWithProvider} onExplore={() => navigate("/home")} />
   </>;
 };
 

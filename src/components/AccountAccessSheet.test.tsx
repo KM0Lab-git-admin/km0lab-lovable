@@ -41,7 +41,7 @@ import { useAppStore } from "@/stores/useAppStore";
 
 const LocationProbe = () => {
   const location = useLocation();
-  return <output data-testid="destination">{location.pathname}</output>;
+  return <><output data-testid="destination">{location.pathname}</output><output data-testid="navigation-state">{JSON.stringify(location.state)}</output></>;
 };
 const openSheet = (params = "") => {
   const path = `/home?access=profile${params}`;
@@ -72,9 +72,9 @@ describe("shared account access consent and destinations", () => {
     expect(useAppStore.getState().pendingOtp?.email).toBe("sheet@example.test");
   });
   it("network success enters the originally requested profile destination", async () => {
-    openSheet(); accept(); fireEvent.click(providerButton("Facebook"));
+    openSheet(); accept(); fireEvent.click(providerButton("Apple"));
     await waitFor(() => expect(screen.getByTestId("destination").textContent).toBe("/profile"));
-    expect(useAppStore.getState().session?.user.email).toBe("vei.facebook@example.test");
+    expect(useAppStore.getState().session?.user.email).toBe("vei.apple@example.test");
   });
   it("the edited invitation is attributed to the network sign-up", async () => {
     openSheet("&ref=URL-1"); accept();
@@ -94,15 +94,30 @@ describe("shared account sheet network states", () => {
     expect(useAppStore.getState().session).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
   });
-  it.each(["failed", "offline", "no-email"])("%s never creates a session and offers recovery", async state => {
+  it.each(["failed", "offline"])("%s never creates a session and offers recovery", async state => {
     openSheet(`&social=${state}`); accept(); fireEvent.click(providerButton("Google"));
     await screen.findByRole("alert");
     expect(useAppStore.getState().session).toBeNull();
     expect(providerButton("Google")).not.toBeDisabled();
-    if (state === "no-email") {
-      fireEvent.click(screen.getByRole("button", { name: "Entrar con el correo" }));
-      expect(document.activeElement).toBe(screen.getByLabelText("Correo electrónico"));
-    }
+  });
+  it.each(["Google", "Facebook", "Apple"])("%s missing email continues to OTP without repeating consent", async network => {
+    openSheet("&social=no-email&ref=FRIEND-9"); accept(); fireEvent.click(providerButton(network));
+    await waitFor(() => expect(document.querySelectorAll('button[data-provider]').length).toBe(0));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(useAppStore.getState().session).toBeNull();
+    fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "last-step@example.test" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    await waitFor(() => expect(screen.getByTestId("destination").textContent).toBe("/check-email"));
+    expect(useAppStore.getState().pendingOtp?.email).toBe("last-step@example.test");
+    expect(JSON.parse(screen.getByTestId("navigation-state").textContent ?? "{}")).toEqual({ email: "last-step@example.test", mode: "signup", returnTo: "/profile", referralReference: "FRIEND-9" });
+  });
+  it("Facebook requests email by default and Back preserves the accepted consent", async () => {
+    openSheet(); accept(); fireEvent.click(providerButton("Facebook"));
+    await waitFor(() => expect(document.querySelectorAll('button[data-provider]').length).toBe(0));
+    expect(useAppStore.getState().session).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Volver" }));
+    expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe("true");
   });
   it("pilot full does not create an account", async () => {
     openSheet("&state=pilot-full"); accept(); fireEvent.click(providerButton("Apple"));
