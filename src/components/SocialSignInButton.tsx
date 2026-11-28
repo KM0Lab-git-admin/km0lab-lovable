@@ -53,7 +53,6 @@ const SocialSignInButton = ({ provider, label, loading, disabled, ariaDisabled =
         "relative h-10 w-full shrink-0 overflow-hidden rounded-[var(--brand-signin-radius)] px-11 font-ui font-medium disabled:opacity-60",
         brand.button,
         brand.text,
-        ariaDisabled && "opacity-50",
       )}
     >
       {loading ? (

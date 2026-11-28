@@ -22,7 +22,7 @@ const InviteCodeField = ({ value, onChange, initiallyOpen, toggleLabel, label }:
         variant="bubbleLink"
         onClick={() => setOpen(true)}
         aria-expanded={false}
-        className="self-start px-0 text-xs underline underline-offset-2"
+        className="self-start px-0 font-ui text-sm font-bold text-km0-blue-800 underline underline-offset-2"
       >
         {toggleLabel}
       </Button>
