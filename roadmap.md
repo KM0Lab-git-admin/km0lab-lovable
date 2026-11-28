@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Cabecera de Inicio: ilustración en caja de 128 px de alto y separación mínima de 10 px en columnas sin superposición, logo original de 30 px intacto; 40 combinaciones de pueblos/viewports y 12 comprobaciones ca/es/en con el asset original cargado, nombre largo y campana comprobados, 21 pruebas aprobadas; pausa para revisión.
+
 - [x] Aviso de cuenta de pueblo real en la hoja postal: ?state=real-town-account, cierre local sin salir, bloqueo accesible desde fieldset sin tocar TownChoiceList; 22 pruebas y flujo ca/es/en a 360 px aprobados, informe entregado; pausa para revisión.
 
 - [x] Recogida de premios físicos: selección de comercio en tres pasos, estados de recogida y código visible solo cuando está disponible; 320 pruebas, tipos, lint de archivos tocados y recorrido real a 360 px superados. Informe entregado; parado para revisión.

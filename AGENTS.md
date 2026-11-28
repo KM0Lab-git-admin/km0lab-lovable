@@ -45,3 +45,5 @@
 - Serve approved legal copy from typed data through useLegalDocument; LegalLink opens a background-location overlay so entry, sheet, profile and business forms remain mounted, while direct legal URLs stay public and standalone.
 
 - Keep town-choice account gating and local sign-out behind useTownChoiceAccess/services/townChoiceAccess; hydrate preview access synchronously so the sheet never flashes enabled, and disable the protected town list from its host fieldset.
+
+- Lay out HomeHero identity and artwork in separate normal-flow grid tracks, with the bell above contained artwork; intrinsic text height expands the header instead of overlapping positioned media.

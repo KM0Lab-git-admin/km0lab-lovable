@@ -23,23 +23,25 @@ const HomeHero = ({ cityName, hasAlerts, onToggleAlerts, showGreeting = true, to
   const { lang } = useLang();
   return (
     <header className="relative z-20 shrink-0 overflow-hidden bg-km0-yellow-500 shadow-[var(--shadow-bubble)]">
-      <div className="relative min-h-[90px] px-4 pt-4 pb-3">
-        <div className="relative z-10 flex w-[56%] min-w-0 flex-col items-start gap-1.5 pr-1">
+      <div className="grid grid-cols-[minmax(164px,1fr)_minmax(0,1fr)] items-end gap-2.5 px-4 pt-4 pb-3">
+        <div className="flex min-w-0 flex-col items-start gap-2.5">
           {showcaseBadge && <span className="pointer-events-none rounded-full bg-muted/90 px-2 py-0.5 font-ui text-[10px] font-semibold leading-none text-muted-foreground">{t("demo.badge", lang)}</span>}
           {onChangeTown ? (
-            <div className="flex min-w-0 flex-col items-start">
+            <div className="flex w-full min-w-0 flex-col items-start gap-2.5">
               <span className="font-ui text-[11px] font-bold text-km0-blue-800/80">{t("territory.homeTown", lang)}</span>
               <h1 className="min-w-0 max-w-full">
-                <Button variant="bubbleSurface" type="button" onClick={onChangeTown} aria-haspopup="dialog" className="h-auto min-h-0 max-w-full gap-1 whitespace-normal p-0 text-left font-brand text-[21px] font-black leading-tight text-km0-blue-800">
-                  {cityName}<ChevronDown aria-hidden className="!h-4 !w-4 shrink-0" strokeWidth={3} />
+                <Button variant="bubbleSurface" type="button" onClick={onChangeTown} aria-haspopup="dialog" className="h-auto min-h-0 max-w-full gap-2.5 whitespace-normal p-0 text-left font-brand text-[21px] font-black leading-tight text-km0-blue-800">
+                  <span className="min-w-0 break-words">{cityName}</span><ChevronDown aria-hidden className="!h-4 !w-4 shrink-0" strokeWidth={3} />
                 </Button>
               </h1>
             </div>
-          ) : <h1 className="font-brand text-[21px] font-black leading-tight text-km0-blue-800">{cityName}</h1>}
+          ) : <h1 className="max-w-full break-words font-brand text-[21px] font-black leading-tight text-km0-blue-800">{cityName}</h1>}
           <Km0Logo className="h-[30px] w-auto max-w-full" />
         </div>
-        <TownArt src={townArtSrc} className="pointer-events-none absolute bottom-0 right-14 h-[86px] w-[44%] max-w-[190px] select-none object-contain object-right-bottom" />
-        <NotificationBell hasAlerts={hasAlerts} onClick={onToggleAlerts} ariaLabel={t(hasAlerts ? "notifications.unread" : "notifications.none", lang)} className="absolute right-3 top-2 z-10" />
+        <div className="flex min-w-0 flex-col items-end gap-2.5">
+          <NotificationBell hasAlerts={hasAlerts} onClick={onToggleAlerts} ariaLabel={t(hasAlerts ? "notifications.unread" : "notifications.none", lang)} />
+          <TownArt src={townArtSrc} className="pointer-events-none h-32 w-full select-none object-contain object-right-bottom" />
+        </div>
       </div>
       {showGreeting && <div><UserGreeting name="Albert" points={1259} nextLevel={3000} /></div>}
     </header>
