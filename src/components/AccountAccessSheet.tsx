@@ -71,7 +71,7 @@ const AccountAccessSheet = ({ target, lang, container, submitting, error, busyPr
         <Input ref={emailRef} id={`${formId}-email`} type="email" required autoComplete="email" inputMode="email" value={email} onChange={event => { setEmail(event.target.value); setEmailError(null); }} placeholder={t("login.email_placeholder", lang)} className="h-14 rounded-2xl border-2 border-km0-blue-700 bg-card px-4 text-base text-km0-blue-800" />
         {(error || emailError) && <p role="alert" className="font-ui text-sm text-destructive">{error ?? emailError}</p>}
       </form>
-      <AccessProviderDoors lang={lang} providers={providers} busyProvider={busyProvider} disabled={submitting} ariaDisabled={!termsAccepted} onProvider={provider => consent.guard(() => onProvider(provider, referralReference))()} notice={socialError ? getAccessNotice(socialError.provider, socialError.error, lang) : null} />
+      <AccessProviderDoors lang={lang} providers={providers} busyProvider={busyProvider} disabled={submitting} ariaDisabled={!termsAccepted} iconOnly onProvider={provider => consent.guard(() => onProvider(provider, referralReference))()} notice={socialError ? getAccessNotice(socialError.provider, socialError.error, lang) : null} />
       <InviteCodeField value={inviteCode} onChange={setInviteCode} initiallyOpen={Boolean(reference)} toggleLabel={t("login.invite.toggle", lang)} label={t("login.invite.label", lang)} />
       <Button variant="bubbleLink" onClick={onLogin} disabled={busy} className="h-auto whitespace-normal text-center underline underline-offset-4">{t("account.sheet.login", lang)}</Button>
     </div>}

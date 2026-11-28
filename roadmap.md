@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Redes solo icono: fila de tres marcas (Google, Facebook, Apple) de 40px en la hoja «Crea el teu compte» y en el acceso inicial P1, con nombre accesible conservado; 286 pruebas, manifest y 360×690 comprobados sin scroll.
+
 - [x] Retoque acceso: hoja compactada hasta b con puertas visibles sin desplazar, EmailRequestStep común y Facebook con correo/OTP, cierre global local con confirmación/reintento; 285 pruebas, matriz de idiomas/tamaños y flujos completos verificados; informe entregado y pausa para revisión.
 
 - [x] Retoque acceso/legal: recurso oficial Google y Roboto; redes compartidas en hoja, nota de prototipo, consentimiento e invitación discreta; perfil sin nacimiento con teléfono optativo y pie legal; pruebas e informe, pausa para revisión.

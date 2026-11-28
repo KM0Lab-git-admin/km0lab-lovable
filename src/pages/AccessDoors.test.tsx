@@ -79,8 +79,17 @@ describe("which doors are offered", () => {
   it("the screen paints the hook order and hides the divider with zero networks", () => {
     renderAt("/login?providers=apple,google", <Login />, "/login");
     expect(providerOrder()).toEqual(["apple", "google"]);
-    expect(text()).toContain("Continuar con Apple");
+    expect(button("Continuar con Apple")).toBeTruthy();
     expect(text()).not.toMatch(/próximamente/);
+  });
+  it("a network door shows only its brand mark and keeps the accessible name", () => {
+    renderAt("/login", <Login />, "/login");
+    const marks = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-provider]"));
+    expect(marks.map((m) => m.getAttribute("data-provider"))).toEqual(["google", "facebook", "apple"]);
+    for (const mark of marks) {
+      expect(norm(mark.textContent)).toBe("");
+      expect(mark.getAttribute("aria-label")).toMatch(/^Continuar con (Google|Facebook|Apple)$/);
+    }
   });
   it("zero networks: only email, no divider, no social data line", () => {
     renderAt("/login?providers=", <Login />, "/login");
