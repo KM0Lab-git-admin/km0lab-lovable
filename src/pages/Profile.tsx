@@ -20,6 +20,7 @@ import { useAccessDoors } from "@/hooks/use-access-doors";
 import { useSignInMethods } from "@/hooks/use-sign-in-methods";
 import { Switch } from "@/components/ui/switch";
 import { LEGAL_ROUTES } from "@/data/legalRoutes";
+import LegalLink from "@/components/LegalLink";
 import { SUPPORT_EMAIL } from "@/data/supportContact";
 import { logoutEverywhere } from "@/services/access";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
@@ -262,7 +263,7 @@ const Profile = () => {
               {t(loggingOutEverywhere ? "profile.logout_all.loading" : "profile.logout_all.label", lang)}
             </Button>
             <footer className="whitespace-normal text-center font-body text-xs leading-5 text-km0-blue-800/70">
-              <p><a href={LEGAL_ROUTES.terms} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t("profile.legal.terms", lang)}</a>{t("profile.legal.separator", lang)}<a href={LEGAL_ROUTES.privacy} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t("profile.legal.privacy", lang)}</a></p>
+              <p><LegalLink to={LEGAL_ROUTES.terms} className="underline underline-offset-2">{t("profile.legal.terms", lang)}</LegalLink>{t("profile.legal.separator", lang)}<LegalLink to={LEGAL_ROUTES.privacy} className="underline underline-offset-2">{t("profile.legal.privacy", lang)}</LegalLink></p>
               <p>{t("profile.legal.delete", lang)}<a href={`mailto:${SUPPORT_EMAIL}`} className="underline underline-offset-2">{SUPPORT_EMAIL}</a>{t("profile.legal.period", lang)}</p>
             </footer>
           </form>

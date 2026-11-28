@@ -164,6 +164,29 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     ],
   },
   {
+    id: "legal-conditions",
+    label: "Condiciones del piloto",
+    path: "/condicions",
+    headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; sin acciones. Página pública directa o superpuesta sobre la ruta de origen para conservar su estado.",
+    states: [
+      { id: "default", label: "Texto definitivo", src: "/condicions", notes: "Contenido estructurado por idioma desde legalConditions, literal al adjunto; entrada pública sin RequireAuth y enlaces legales internos sin nueva pestaña." },
+      { id: "merchants-anchor", label: "Ancla Para comercios", src: "/condicions#comercos", notes: "Desplazamiento suave al apartado Per a comerços / Para comercios / For shops; la marca de ancla no se muestra." },
+      { id: "loading", label: "Carga", src: "/condicions?state=loading" },
+      { id: "error", label: "Error", src: "/condicions?state=error", notes: "Mensaje y botón Volver; el estado vacío es defensivo y no tiene caso real." },
+    ],
+  },
+  {
+    id: "legal-privacy",
+    label: "Política de privacidad",
+    path: "/privacitat",
+    headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; sin acciones. Página pública directa o superpuesta sobre la ruta de origen para conservar su estado.",
+    states: [
+      { id: "default", label: "Texto y tablas", src: "/privacitat", notes: "Contenido literal desde legalPrivacy; cada fila de las dos tablas es una tarjeta apilada con los nombres de columna como etiquetas. Aviso técnico independiente de analítica y alojamiento de la vista pública." },
+      { id: "loading", label: "Carga", src: "/privacitat?state=loading" },
+      { id: "error", label: "Error", src: "/privacitat?state=error", notes: "Mensaje y botón Volver; el estado vacío es defensivo y no tiene caso real." },
+    ],
+  },
+  {
     id: "email-otp",
     label: "Email OTP (plantilla de correo)",
     path: "/email/otp",

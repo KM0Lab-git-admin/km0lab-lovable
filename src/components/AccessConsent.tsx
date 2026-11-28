@@ -2,6 +2,7 @@ import { useId, type RefObject } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { t, type Lang } from "@/lib/i18n";
+import LegalLink from "@/components/LegalLink";
 
 interface AccessConsentProps {
   lang: Lang;
@@ -20,7 +21,7 @@ const AccessConsent = ({ lang, accepted, onChange, termsHref, privacyHref, error
   return <div className={cn("flex flex-col gap-1 rounded-xl p-2", error && "bg-destructive/10 ring-2 ring-destructive")}>
     <div className="flex items-start gap-2">
       <Checkbox ref={checkboxRef} id={id} checked={accepted} onCheckedChange={value => onChange(value === true)} aria-invalid={error} aria-describedby={error ? errorId : undefined} className="mt-0.5 h-5 w-5 shrink-0 rounded-md border-2 border-km0-blue-700" />
-      <label htmlFor={id} className="font-body text-sm leading-snug text-km0-blue-800">{before}<a href={termsHref} target="_blank" rel="noopener" className="font-bold underline underline-offset-2">{t("access.terms.link", lang)}</a>{middle}<a href={privacyHref} target="_blank" rel="noopener" className="font-bold underline underline-offset-2">{t("access.terms.privacy_link", lang)}</a>{after}</label>
+      <label htmlFor={id} className="font-body text-sm leading-snug text-km0-blue-800">{before}<LegalLink to={termsHref} className="font-bold underline underline-offset-2">{t("access.terms.link", lang)}</LegalLink>{middle}<LegalLink to={privacyHref} className="font-bold underline underline-offset-2">{t("access.terms.privacy_link", lang)}</LegalLink>{after}</label>
     </div>
     {error && <p id={errorId} role="alert" className="font-ui text-xs font-bold text-destructive">{t("access.terms.error", lang)}</p>}
   </div>;

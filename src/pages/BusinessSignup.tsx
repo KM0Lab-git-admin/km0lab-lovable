@@ -13,6 +13,8 @@ import { useLang } from "@/contexts/LangContext";
 import { t } from "@/lib/i18n";
 import { createBusinessRegistration } from "@/services/mock/businessRegistration";
 import type { BusinessRegistrationInput } from "@/types/business";
+import { LEGAL_ROUTES } from "@/data/legalRoutes";
+import LegalLink from "@/components/LegalLink";
 
 type ScreenState = "loading" | "empty" | "error" | "ready" | "already" | "success";
 
@@ -43,6 +45,8 @@ const BusinessSignup = () => {
   const [logoName, setLogoName] = useState<string | null>(null);
   const referralReference = searchParams.get("ref");
   const invitedTown = searchParams.get("town") ?? "";
+  const [termsBefore, termsRest = ""] = t("business.terms", lang).split("{terms}");
+  const [termsMiddle, termsAfter = ""] = termsRest.split("{privacy}");
 
   const schema = useMemo(() => z.object({
     businessName: z.string().trim().min(1, t("business.error.required", lang)).max(120),
@@ -213,7 +217,7 @@ const BusinessSignup = () => {
               <TextField form={form} name="email" label={t("business.email", lang)} inputMode="email" disabled={Boolean(user)} />
               <p className="-mt-2 font-body text-[11px] text-km0-blue-800/60">{t(user ? "business.email.session_hint" : "business.email.access_hint", lang)}</p>
               <TextField form={form} name="phone" label={t("business.phone", lang)} inputMode="tel" />
-              <FormField control={form.control} name="acceptedTerms" render={({ field }) => <FormItem><div className="flex items-start gap-2"><FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} className="mt-0.5" /></FormControl><FormLabel className="font-body text-xs font-normal leading-snug text-km0-blue-800">{t("business.terms", lang)}</FormLabel></div><FormMessage /></FormItem>} />
+              <FormField control={form.control} name="acceptedTerms" render={({ field }) => <FormItem><div className="flex items-start gap-2"><FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} className="mt-0.5" /></FormControl><FormLabel className="font-body text-xs font-normal leading-snug text-km0-blue-800">{termsBefore}<LegalLink to={`${LEGAL_ROUTES.terms}#comercos`} className="font-bold underline underline-offset-2">{t("business.terms.terms_link", lang)}</LegalLink>{termsMiddle}<LegalLink to={LEGAL_ROUTES.privacy} className="font-bold underline underline-offset-2">{t("business.terms.privacy_link", lang)}</LegalLink>{termsAfter}</FormLabel></div><FormMessage /></FormItem>} />
             </fieldset>
 
             <Button type="submit" disabled={form.formState.isSubmitting} className="h-12 w-full bg-km0-yellow-400 font-ui font-bold text-km0-blue-900 hover:bg-km0-yellow-500">

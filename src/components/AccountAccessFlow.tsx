@@ -8,6 +8,7 @@ import { t } from "@/lib/i18n";
 import { requestOtp, loginWithProvider } from "@/services/access";
 import type { AccessError, AccessProvider } from "@/types/access";
 import { useAppStore } from "@/stores/useAppStore";
+import { isLegalRoute } from "@/data/legalRoutes";
 
 const DESTINATIONS: Record<AccountAccessTarget, string> = {
   points: "/points-history", rewards: "/redeemed-rewards", profile: "/profile",
@@ -48,6 +49,8 @@ const AccountAccessFlow = ({ isAuthed, container, children }: AccountAccessFlowP
   const requestVersion = useRef(0);
 
   const close = () => {
+    // A legal overlay sits above this sheet; its Back click must not dismiss the sheet below.
+    if (isLegalRoute(window.location.pathname)) return;
     requestVersion.current += 1;
     busy.current = false;
     setSubmitting(false); setError(null); setTarget(null); setBusyProvider(null); setSocialError(null); setPilotFull(false); setEmailRequestProvider(null);

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Pantallas legales internas: contenido literal ca/es/en, rutas públicas superpuestas con retorno sin perder formularios, ancla de comercios, tablas apiladas, enlaces sin nueva pestaña, 309 pruebas, revisión real a 360/375 px e informe. Parado para revisión.
+
 - [x] Redes solo icono: fila de tres marcas (Google, Facebook, Apple) de 40px en la hoja «Crea el teu compte» y en el acceso inicial P1, con nombre accesible conservado; 286 pruebas, manifest y 360×690 comprobados sin scroll.
 
 - [x] Retoque acceso: hoja compactada hasta b con puertas visibles sin desplazar, EmailRequestStep común y Facebook con correo/OTP, cierre global local con confirmación/reintento; 285 pruebas, matriz de idiomas/tamaños y flujos completos verificados; informe entregado y pausa para revisión.

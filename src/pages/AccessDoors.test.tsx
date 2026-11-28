@@ -113,10 +113,10 @@ describe("consent box", () => {
     click(button("Continuar con el correo"));
     expect(document.querySelector('input[type="email"]')).not.toBeNull();
   });
-  it("legal links come from LEGAL_ROUTES and open in a new tab", () => {
+  it("legal links come from LEGAL_ROUTES and stay inside the App", () => {
     renderAt("/login", <Login />, "/login");
     const hrefs = Array.from(document.querySelectorAll("a")).map((a) => [a.getAttribute("href"), a.getAttribute("target"), a.getAttribute("rel")]);
-    expect(hrefs).toEqual([[LEGAL_ROUTES.terms, "_blank", "noopener"], [LEGAL_ROUTES.privacy, "_blank", "noopener"]]);
+    expect(hrefs).toEqual([[LEGAL_ROUTES.terms, null, null], [LEGAL_ROUTES.privacy, null, null]]);
   });
 });
 
