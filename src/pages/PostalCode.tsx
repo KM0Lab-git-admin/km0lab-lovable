@@ -15,6 +15,7 @@ import TownArt from "@/components/TownArt";
 import BubbleSheet from "@/components/BubbleSheet";
 import TownChoiceList from "@/components/TownChoiceList";
 import { useTownChoices } from "@/hooks/use-town-choices";
+import { useTownChoiceAccess } from "@/hooks/use-town-choice-access";
 import { forgetTownChoice, rememberTownChoice } from "@/services/territory";
 import type { TownChoice } from "@/types/territory";
 
@@ -36,6 +37,7 @@ const PostalCode = () => {
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const townChoices = useTownChoices();
+  const choiceAccess = useTownChoiceAccess();
 
   const isNumeric = /^\d*$/.test(value);
   const isChoiceCode = value === CHOICE_CODE;
@@ -79,6 +81,7 @@ const PostalCode = () => {
   }, [isChoiceCode]);
 
   const handleChoose = () => {
+    if (choiceAccess.blocked) return;
     const home = selectedChoice?.towns.find(town => town.postalCodes.length > 0);
     const postalCode = home?.postalCodes[0];
     if (!selectedChoice || !home || !postalCode) return;
@@ -224,11 +227,23 @@ const PostalCode = () => {
       </div>
       <BubbleSheet open={choiceOpen} onClose={() => setChoiceOpen(false)} title={t("demo.title", lang)} lang={lang} container={frame}
         footer={(
-          <Button type="button" variant="bubblePrimary" disabled={!selectedChoice} onClick={handleChoose} className="w-full">{t("demo.enter", lang)}</Button>
+          <Button type="button" variant="bubblePrimary" disabled={choiceAccess.blocked || !selectedChoice} onClick={handleChoose} className="w-full">{t("demo.enter", lang)}</Button>
         )}>
         <p className="mb-4 font-body text-sm text-km0-blue-700">{t("demo.help", lang)}</p>
-        <TownChoiceList choices={townChoices.choices} loading={townChoices.loading} error={townChoices.error} selectedId={selectedChoice?.id ?? null}
-          onSelect={setSelectedChoice} onRetry={townChoices.reload} onBack={() => setChoiceOpen(false)} lang={lang} />
+        {choiceAccess.blocked && (
+          <div role="alert" className="mb-4 flex flex-col items-start gap-3 rounded-lg border border-km0-yellow-500 bg-km0-yellow-100 p-3 text-km0-blue-800">
+            <p className="font-body text-sm leading-relaxed">{t("demo.account_warning", lang).replace("{poble}", choiceAccess.accountTown ?? "")}</p>
+            {choiceAccess.error && <p className="font-body text-sm text-destructive">{t("profile.logout_all.error", lang)}</p>}
+            <Button type="button" variant="bubbleSurface" disabled={choiceAccess.loading} onClick={() => { void choiceAccess.signOut(); }} className="max-w-full">
+              {choiceAccess.loading && <Loader2 aria-hidden size={16} className="animate-spin" />}
+              {t("profile.logout", lang)}
+            </Button>
+          </div>
+        )}
+        <fieldset disabled={choiceAccess.blocked} aria-disabled={choiceAccess.blocked} className={choiceAccess.blocked ? "min-w-0 pointer-events-none opacity-40" : "min-w-0"}>
+          <TownChoiceList choices={townChoices.choices} loading={townChoices.loading} error={townChoices.error} selectedId={selectedChoice?.id ?? null}
+            onSelect={setSelectedChoice} onRetry={townChoices.reload} onBack={() => setChoiceOpen(false)} lang={lang} />
+        </fieldset>
       </BubbleSheet>
     </BrandedFrame>
   );

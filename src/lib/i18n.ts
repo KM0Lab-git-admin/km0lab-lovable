@@ -1426,6 +1426,7 @@ const D = {
   "demo.title": { ca: "Tria què vols provar", es: "Elige qué quieres probar", en: "Choose what to try" } as Dict,
   "demo.help": { ca: "Escull una població o agrupació per veure l'app de demostració amb el seu contingut.", es: "Escoge una población o agrupación para ver la app de demostración con su contenido.", en: "Pick a town or group of towns to try the demo app with its content." } as Dict,
   "demo.enter": { ca: "Entrar", es: "Entrar", en: "Enter" } as Dict,
+  "demo.account_warning": { ca: "Has entrat amb un compte de {poble}. Per provar la demostració, tanca la sessió i entra amb un altre correu.", es: "Has entrado con una cuenta de {poble}. Para probar la demostración, cierra la sesión y entra con otro correo.", en: "You signed in with a {poble} account. To try the demo, sign out and sign in with a different email." } as Dict,
   "demo.empty": { ca: "Ara mateix no hi ha cap població per provar.", es: "Ahora mismo no hay ninguna población para probar.", en: "There are no towns to try right now." } as Dict,
   "demo.back": { ca: "Tornar", es: "Volver", en: "Back" } as Dict,
   "demo.error": { ca: "No hem pogut carregar les poblacions.", es: "No hemos podido cargar las poblaciones.", en: "We couldn't load the towns." } as Dict,

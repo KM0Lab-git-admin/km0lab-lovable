@@ -133,6 +133,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     path: "/postal-code", headerNotes: "BrandedFrame conservado: logo centrado sin cambios, cabecera a 0px del borde interior y volver de 44px en la posición izquierda existente.",
     states: [
       { id: "default", label: "Por defecto", src: "/postal-code", notes: "Sin marca de demostración aunque haya selección recordada; se conserva la selección y la marca reaparece en Home. Mapa isométrico a ancho completo y sin recortes. Tarjeta cuadrada de dimensiones estables." },
+      { id: "real-town-account", label: "Cuenta de pueblo real", src: "/postal-code?state=real-town-account", notes: "Introducir 00000: aviso inmediato con Malgrat de Mar y Tancar sessió; lista y Entrar desactivados. Cierre local sin navegar: desaparece el aviso y se puede elegir y entrar. TownChoiceList intacto." },
       { id: "town-art", label: "Pueblo con ilustración", src: "/postal-code", notes: "Introducir 17400, 17450, 08380 o 17300: ilustración decorativa desde towns/public de UAT sobre amarillo KM0; mapa durante carga, sin art_url o ante fallo. Fundido corto sin movimiento y sin animación con reduced motion. Al borrar o cambiar el código vuelve el mapa; 17404 conserva el mapa. Misma tarjeta y medidas." },
     ],
   },

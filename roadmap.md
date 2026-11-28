@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Aviso de cuenta de pueblo real en la hoja postal: ?state=real-town-account, cierre local sin salir, bloqueo accesible desde fieldset sin tocar TownChoiceList; 22 pruebas y flujo ca/es/en a 360 px aprobados, informe entregado; pausa para revisión.
+
 - [x] Recogida de premios físicos: selección de comercio en tres pasos, estados de recogida y código visible solo cuando está disponible; 320 pruebas, tipos, lint de archivos tocados y recorrido real a 360 px superados. Informe entregado; parado para revisión.
 
 - [x] Pantallas legales internas: contenido literal ca/es/en, rutas públicas superpuestas con retorno sin perder formularios, ancla de comercios, tablas apiladas, enlaces sin nueva pestaña, 309 pruebas, revisión real a 360/375 px e informe. Parado para revisión.
