@@ -75,6 +75,8 @@ export interface HomeContentProps {
   onOpenPointsHistory?: () => void;
   /** Present only when the scope groups several towns. */
   scope?: HomeScopeProps;
+  /** Showcase mark shown above the town name in Home's header. */
+  showcaseBadge?: boolean;
 }
 
 export interface HomeScopeProps {
@@ -99,6 +101,7 @@ const HomeContent = ({
   onRetryContent = () => {},
   cityName,
   townArtSrc,
+  showcaseBadge = false,
   hasAlerts,
   onToggleAlerts,
   points,
@@ -151,6 +154,7 @@ const HomeContent = ({
         onToggleAlerts={onToggleAlerts}
         showGreeting={false}
         onChangeTown={scope?.onChangeTown}
+        showcaseBadge={showcaseBadge}
       />
 
       <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col cursor-grab data-[dragging=true]:cursor-grabbing data-[dragging=true]:select-none">

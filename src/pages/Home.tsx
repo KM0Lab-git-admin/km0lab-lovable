@@ -10,6 +10,7 @@ import { useNotifications } from "@/hooks/useNotifications";
 import { useLang } from "@/contexts/LangContext";
 import { t } from "@/lib/i18n";
 import { usePreviewState, getContentPath } from "@/hooks/use-preview-state";
+import { useAppStore } from "@/stores/useAppStore";
 import HomeContent from "@/components/HomeContent";
 
 import NotificationsOverlay from "@/components/NotificationsOverlay";
@@ -44,6 +45,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
   const { summary: invitationSummary } = useInviteSummary();
   const { town: cityName } = useLocationContext();
   const { lang } = useLang();
+  const isShowcase = useAppStore(s => s.isShowcase);
   const navigate = useNavigate();
   const preview = usePreviewState(false, false, false);
   const contentPath = (path: string) => getContentPath(path, preview.isSample ? "sample" : "live");
@@ -173,6 +175,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
     onRetryContent: reloadContent,
     cityName,
     townArtSrc: territory.loading ? null : territory.homeTown?.artUrl,
+    showcaseBadge: isShowcase,
     hasAlerts: hasUnread,
     onToggleAlerts: openNotifications,
     greeting,
