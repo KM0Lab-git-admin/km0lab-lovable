@@ -243,7 +243,7 @@ const D = {
     es: "Maqueta isométrica de una plaza mediterránea con fuente, comercios y ayuntamiento",
     en: "Isometric model of a Mediterranean square with a fountain, shops and town hall",
   } as Dict,
-  "postal.placeholder": { ca: "08380", es: "08380", en: "08380" } as Dict,
+  "postal.placeholder": { ca: "00000", es: "00000", en: "00000" } as Dict,
   "postal.error_numeric": {
     ca: "Només es permeten números",
     es: "Solo se permiten números",
