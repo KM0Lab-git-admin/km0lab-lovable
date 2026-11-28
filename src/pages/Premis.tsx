@@ -136,7 +136,7 @@ const Premis = () => {
       </> : <div className="space-y-3"><p className="font-body text-xs text-km0-blue-800/60">{t("rewards.promos.info", lang)}</p>{promosLoading || promosError ? <ScreenStatus state={promosLoading ? "loading" : "error"} emptyKey="rewards.promos.empty" onRetry={reloadPromos} /> : promoRows.length ? promoRows.map((row, index) => <PromoCard key={`${row.shopId}-${row.id}`} row={row} index={index} />) : <p>{t("rewards.promos.empty", lang)}</p>}</div>}
     </div>
     <AccountBottomTabs activeTab={null} isAuthed={isAuthed} onLogin={access.open} onHome={() => navigate("/home")} onActions={() => navigate("/points-actions")} onPoints={() => navigate("/points-history")} onRewards={() => navigate("/redeemed-rewards")} onProfile={() => navigate("/profile")} />
-    {redeeming && (redeeming.category === "balance" ? <RedeemBalanceOverlay reward={redeeming} currentPoints={points} container={container} onClose={() => setRedeeming(null)} onConfirmed={() => redeemReward(redeeming)} /> : <RedeemMerchandiseOverlay reward={redeeming} currentPoints={points} container={container} onClose={() => setRedeeming(null)} onConfirmed={() => redeemReward(redeeming)} />)}
+    {redeeming && (redeeming.category === "balance" ? <RedeemBalanceOverlay reward={redeeming} currentPoints={points} container={container} onClose={() => setRedeeming(null)} onConfirmed={() => redeemReward(redeeming)} /> : <RedeemMerchandiseOverlay reward={redeeming} currentPoints={points} container={container} onClose={() => setRedeeming(null)} onConfirmed={pickupShop => redeemReward(redeeming, pickupShop)} />)}
   </div></>}</AccountAccessFlow>;
 };
 export default Premis;

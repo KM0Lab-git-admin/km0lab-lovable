@@ -7,7 +7,7 @@ import { useMockAccountStore } from "@/stores/useMockAccountStore";
 import { accountTotals, type MockAccount } from "@/types/mockAccount";
 import { t, type Lang } from "@/lib/i18n";
 import type { Reward } from "@/types/reward";
-import type { Redemption } from "@/types/redemption";
+import type { PickupShop, Redemption } from "@/types/redemption";
 
 /** Explicit sample account, never a real balance or a backend write. */
 export function createSampleAccount(): MockAccount {
@@ -39,17 +39,24 @@ export async function loadMockAccount(userId: string): Promise<MockAccount> {
 }
 
 /** Atomic local simulation: one deduction and one matching redemption. */
-export async function redeemMockReward(reward: Reward, code: string | null): Promise<Redemption> {
+export async function redeemMockReward(reward: Reward, code: string | null, pickupShop?: PickupShop): Promise<Redemption> {
   const userId = useAppStore.getState().session?.user.id;
   const account = userId ? useMockAccountStore.getState().accounts[userId] : null;
-  if (!userId || !account || reward.status !== "active" || reward.stock === 0 || accountTotals(account.transactions).balance < reward.costPoints) throw new Error("Cannot redeem");
+  if (!userId || !account || reward.status !== "active" || reward.stock === 0 || accountTotals(account.transactions).balance < reward.costPoints || (reward.category !== "balance" && !pickupShop)) throw new Error("Cannot redeem");
   const date = new Date().toISOString();
+  const pickupSnapshot: PickupShop | undefined = pickupShop ? {
+    id: pickupShop.id, name: pickupShop.name, address: pickupShop.address,
+    imageUrl: pickupShop.imageUrl, imageBackground: pickupShop.imageBackground,
+  } : undefined;
   const redemption: Redemption = {
     translations: reward.translations,
     id: crypto.randomUUID(), rewardId: reward.id, rewardTitle: reward.title, rewardDescription: reward.description,
     rewardCategory: reward.category, rewardKind: reward.kind, imageUrl: reward.imageUrl ?? null,
     hasImage: reward.hasImage ?? !!reward.imageUrl, isMock: true,
     costPoints: reward.costPoints, valueLabel: reward.valueLabel, status: "pending", code, redeemedAt: date,
+    shopName: reward.category === "balance" ? undefined : pickupSnapshot?.name,
+    pickupStatus: reward.category === "balance" ? undefined : "en_route",
+    pickupShop: reward.category === "balance" ? undefined : pickupSnapshot,
   };
   useMockAccountStore.getState().putAccount(userId, {
     redemptions: [redemption, ...account.redemptions],

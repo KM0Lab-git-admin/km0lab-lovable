@@ -47,7 +47,7 @@ describe("account seam", () => {
     const before = result.current.balance;
     const reward = REWARDS.find(item => item.id === "gorra-km0");
     if (!reward) throw new Error("Missing cap fixture");
-    await act(async () => { await redeemReward({ ...reward, translations: { ca: { title: "Cap CA", description: "CA" }, es: { title: "Cap ES", description: "ES" }, en: { title: "Cap EN", description: "EN" } } }); });
+    await act(async () => { await redeemReward({ ...reward, translations: { ca: { title: "Cap CA", description: "CA" }, es: { title: "Cap ES", description: "ES" }, en: { title: "Cap EN", description: "EN" } } }, { id: "forn-rovira", name: "Forn Rovira", address: "C. de Mar, 14" }); });
     expect(result.current.balance).toBe(before - 180);
     const redemptionId = result.current.redemptions[0].id;
     for (const lang of ["ca", "es", "en"] as const) {

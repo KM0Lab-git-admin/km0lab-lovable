@@ -5,6 +5,9 @@ import { useAppStore } from "@/stores/useAppStore";
 import { useMockAccountStore } from "@/stores/useMockAccountStore";
 import { accountTotals } from "@/types/mockAccount";
 import { REWARDS } from "@/data/rewards";
+import type { PickupShop } from "@/types/redemption";
+
+const PICKUP_SHOP: PickupShop = { id: "forn-rovira", name: "Forn Rovira", address: "C. de Mar, 14" };
 
 beforeEach(() => {
   useMockAccountStore.setState({ accounts: {} });
@@ -31,8 +34,20 @@ describe("redemption seam", () => {
     await loadMockAccount("redemption-test");
     const reward = REWARDS.find(item => item.id === id);
     if (!reward) throw new Error("Missing reward fixture");
-    const redemption = await redeemReward(reward);
+    const redemption = await redeemReward(reward, PICKUP_SHOP);
     expect(redemption.code).toBeNull();
-    expect(useMockAccountStore.getState().accounts["redemption-test"].redemptions[0].code).toBeNull();
+    expect(redemption.pickupStatus).toBe("en_route");
+    expect(redemption.pickupShop).toEqual(PICKUP_SHOP);
+    expect(useMockAccountStore.getState().accounts["redemption-test"].redemptions[0]).toMatchObject({ code: null, pickupStatus: "en_route", pickupShop: PICKUP_SHOP });
+  });
+
+  it("requires a pickup shop for a physical reward without deducting points", async () => {
+    const sample = await loadMockAccount("redemption-test");
+    const reward = REWARDS.find(item => item.id === "gorra-km0");
+    if (!reward) throw new Error("Missing reward fixture");
+    await expect(redeemReward(reward)).rejects.toThrow("Cannot redeem");
+    const account = useMockAccountStore.getState().accounts["redemption-test"];
+    expect(accountTotals(account.transactions).balance).toBe(accountTotals(sample.transactions).balance);
+    expect(account.redemptions).toHaveLength(sample.redemptions.length);
   });
 });

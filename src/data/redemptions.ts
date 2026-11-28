@@ -5,12 +5,7 @@ const REWARDS_HOST = "https://api.uat.km0lab.com";
 const rewardImg = (id: string, v: string) =>
   `${REWARDS_HOST}/api/v1/rewards/${id}/media?v=${v}`;
 
-/**
- * Dades fictícies de bescanvis per visualitzar tots els estats possibles.
- *
- * Inclou els exemples demanats: gorra, samarreta, entrada de cinema i val de 20€.
- */
-
+/** Dades fictícies de bescanvis per visualitzar tots els estats possibles. */
 const scenarioDate = (days: number) => {
   const date = new Date();
   date.setDate(date.getDate() + days);
@@ -46,8 +41,10 @@ export const REDEMPTIONS: Redemption[] = [
     costPoints: 200,
     valueLabel: "1 entrada",
     status: "ready",
-    code: null,
+    code: "61530",
     shopName: "Cinebaix Malgrat",
+    pickupStatus: "ready_for_pickup",
+    pickupShop: { id: "cinebaix-malgrat", name: "Cinebaix Malgrat", address: "Av. de la Costa, 18" },
     redeemedAt: scenarioDate(-3),
     expiresAt: scenarioDate(27),
   },
@@ -61,10 +58,13 @@ export const REDEMPTIONS: Redemption[] = [
     imageUrl: rewardImg("869c2bc2bbd6a0250aef5aa3d377572d", "1789768136"),
     costPoints: 180,
     valueLabel: "1 unitat",
-    status: "pending",
+    status: "redeemed",
     code: null,
     shopName: "Llibreria Lola",
-    redeemedAt: scenarioDate(-1),
+    pickupStatus: "picked_up",
+    pickupShop: { id: "llibreria-lola", name: "Llibreria Lola", address: "C. Major, 21" },
+    redeemedAt: scenarioDate(-30),
+    completedAt: scenarioDate(-29),
   },
   {
     id: "rdm-samarreta",
@@ -76,11 +76,29 @@ export const REDEMPTIONS: Redemption[] = [
     imageUrl: rewardImg("4ab8890c66736e1c017a0698ad73939d", "1789768136"),
     costPoints: 300,
     valueLabel: "1 unitat",
-    status: "redeemed",
+    status: "ready",
+    code: "48216",
+    shopName: "Cal Sastre",
+    pickupStatus: "ready_for_pickup",
+    pickupShop: { id: "cal-sastre", name: "Cal Sastre", address: "C. Girona, 22" },
+    redeemedAt: scenarioDate(-2),
+  },
+  {
+    id: "rdm-samarreta-camino",
+    rewardId: "samarreta-km0",
+    rewardTitle: "Samarreta KM0 LAB",
+    rewardDescription: "Samarreta oficial del programa KM0 LAB.",
+    rewardCategory: "merchandising",
+    rewardKind: "product",
+    imageUrl: rewardImg("4ab8890c66736e1c017a0698ad73939d", "1789768136"),
+    costPoints: 300,
+    valueLabel: "1 unitat",
+    status: "pending",
     code: null,
-    shopName: "Llibreria Lola",
-    redeemedAt: scenarioDate(-30),
-    completedAt: scenarioDate(-29),
+    shopName: "Forn Rovira",
+    pickupStatus: "en_route",
+    pickupShop: { id: "forn-rovira", name: "Forn Rovira", address: "C. de Mar, 14" },
+    redeemedAt: scenarioDate(-1),
   },
   {
     id: "rdm-val-5-expired",

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Recogida de premios físicos: selección de comercio en tres pasos, estados de recogida y código visible solo cuando está disponible; 320 pruebas, tipos, lint de archivos tocados y recorrido real a 360 px superados. Informe entregado; parado para revisión.
+
 - [x] Pantallas legales internas: contenido literal ca/es/en, rutas públicas superpuestas con retorno sin perder formularios, ancla de comercios, tablas apiladas, enlaces sin nueva pestaña, 309 pruebas, revisión real a 360/375 px e informe. Parado para revisión.
 
 - [x] Redes solo icono: fila de tres marcas (Google, Facebook, Apple) de 40px en la hoja «Crea el teu compte» y en el acceso inicial P1, con nombre accesible conservado; 286 pruebas, manifest y 360×690 comprobados sin scroll.

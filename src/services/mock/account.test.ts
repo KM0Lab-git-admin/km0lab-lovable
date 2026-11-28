@@ -27,8 +27,9 @@ describe("coherent frontend pilot account", () => {
   it("retains a signed negative balance rather than an absolute value", () => {
     expect(accountTotals([{ id: "test", type: "redeem", conceptKey: "points.history.type.redeem", date: "2026-11-19", points: -40 }]).balance).toBe(-40);
   });
-  it("pending includes delivery pending and ready for collection", () => {
-    expect(REDEMPTIONS.filter(isPendingRedemption).map(item => item.status).sort()).toEqual(["pending", "ready"]);
+  it("counts on-route and ready-for-pickup rewards as active", () => {
+    expect(REDEMPTIONS.filter(isPendingRedemption).map(item => item.status).sort()).toEqual(["pending", "ready", "ready"]);
+    expect(REDEMPTIONS.filter(isPendingRedemption).every(item => item.pickupStatus === "en_route" || item.pickupStatus === "ready_for_pickup")).toBe(true);
   });
   it("has exactly one signed transaction for each seeded redemption", () => {
     const sample = createSampleAccount();
