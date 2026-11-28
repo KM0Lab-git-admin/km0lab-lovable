@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Retoque acceso/legal: recurso oficial Google y Roboto; redes compartidas en hoja, nota de prototipo, consentimiento e invitación discreta; perfil sin nacimiento con teléfono optativo y pie legal; pruebas e informe, pausa para revisión.
+
 - [x] Cabeceras interiores: ScreenHeader único, variantes antiguas retiradas, 19 rutas medidas antes/después a 360/390, 91 comprobaciones de navegador y 255 pruebas aprobadas; informe entregado. Parado para revisión.
 
 - [x] Retoque de carga de ilustraciones: mapa hasta carga correcta y ante fallo; townsApi recuerda URL por código postal y hooks renuevan en segundo plano. 143 pruebas aprobadas, compilación correcta y flujo postal → principal → recarga verificado con UAT y descarga retenida, respuesta null y fallo de imagen. Parado para revisión.

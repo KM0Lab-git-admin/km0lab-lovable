@@ -68,7 +68,7 @@ describe("points and invitations data seams", () => {
     expect(result.current).toMatchObject({ loading: false, error: null });
   });
 
-  it("uses the pilot signup and scan rewards without birthday", () => {
+  it("uses only the pilot signup and scan rewards", () => {
     const { result } = renderHook(usePointsConfig);
     expect(result.current).toEqual({ signup: 50, scan: 100 });
   });

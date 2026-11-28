@@ -138,7 +138,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     label: "Login",
     path: "/login", headerNotes: "BrandedFrame conservado: logo centrado sin cambios, cabecera a 0px del borde interior y volver de 44px en la posición izquierda existente.",
     states: [
-      { id: "default", label: "Elegir puerta (P1)", src: "/login", notes: "Paso choose: título, casilla de alta obligatoria (enlaces LEGAL_ROUTES), «Continuar amb el correu», divisor «o», Google/Facebook/Apple en el orden de useAccessDoors, línea de datos de redes y enlace plegado «T'ha convidat algú?». Sin marcar la casilla las puertas avisan y no avanzan." },
+      { id: "default", label: "Elegir puerta (P1)", src: "/login", notes: "Paso choose: contenido arriba bajo la marca, casilla sin edad obligatoria (enlaces LEGAL_ROUTES), «Continuar amb el correu», divisor «o», Google/Facebook/Apple en el orden de useAccessDoors, línea de datos de redes y enlace plegado «T'ha convidat algú?». Sin marcar la casilla las puertas avisan y no avanzan. Redes de 40px, radio 4px: Google oficial 40×40 y Roboto 14px, Facebook 14px, Apple 17.2px (43% del alto). Invitación plegada opcional salvo ref; PrototypeNote separado con el código de los datos. Cabe sin scroll a 360×690 y 375×667." },
       { id: "iphone", label: "iPhone (correo + Apple)", src: "/login?platform=iphone", notes: "useAccessDoors da solo Apple." },
       { id: "one-provider", label: "Una red", src: "/login?providers=google", notes: "Subconjunto de redes por ?providers=." },
       { id: "no-providers", label: "Sin redes", src: "/login?providers=", notes: "Solo correo, sin divisor ni línea de datos." },
@@ -157,7 +157,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
         id: "default",
         label: "Por defecto",
         src: "/check-email?email=preview%40km0lab.com",
-        notes: "Sin ?email redirige a /login; el query param sustituye al state de navegación.",
+        notes: "Sin ?email redirige a /login; el query param sustituye al state de navegación. Código de prueba solo en PrototypeNote fuera del formulario; verificación intacta.",
       },
     ],
   },
@@ -216,7 +216,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     path: "/invite", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390. Descripción trasladada al primer párrafo del cuerpo; sin acciones de cabecera.",
     states: [
       { id: "guest", label: "Sin sesión", src: "/invite", notes: "Enlace público del municipio: aviso de que sin sesión no hay puntos, accesos a crear cuenta / iniciar sesión y canales WhatsApp · Correu · Facebook · Més opcions · Copia l'enllaç. Sin QR." },
-      { id: "account-profile", label: "Acceso a perfil sin sesión", src: "/invite?access=profile", notes: "Panel de cuenta compartido, contenido de invitación conservado al cerrar y retorno a perfil después del OTP." },
+      { id: "account-profile", label: "Acceso a perfil sin sesión", src: "/invite?access=profile", notes: "Panel de cuenta compartido: correo fijo al pie, cuerpo con scroll, redes del mismo orden de useAccessDoors, consentimiento único sin edad, invitación opcional y PrototypeNote. Estados sociales/piloto completo comunes; contenido conservado al cerrar y retorno a perfil después del OTP." },
       { id: "registered", label: "Con sesión", src: "/invite", seedSession: true, notes: "Solo invitación a amigos: tarjeta «Els teus amics premiats: X de N» con barra de N tramos, texto de cómo funciona con puntos y tope de useInviteRewards(), canales de envío y «El teu codi» con «Copiar». Sin negocios." },
       { id: "limit-1", label: "Tope 1 (alcanzado)", src: "/invite?limit=1", seedSession: true, notes: "X = N: «Has arribat al màxim…» y aviso de que los nuevos amigos ya no suman; canales disponibles." },
       { id: "limit-0", label: "Sin puntos por invitar", src: "/invite?limit=0", seedSession: true, notes: "friendLimit 0: aviso «sense punts», sin tarjeta ni barra ni «0 de 0»; canales y código disponibles." },
@@ -350,7 +350,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     label: "Profile",
     path: "/profile", headerNotes: "BrandedFrame conservado: logo centrado sin cambios, cabecera a 0px del borde interior y volver de 44px en la posición izquierda existente.",
     states: [
-      { id: "sign-in-methods", label: "Formas de entrar", src: "/profile?methods=conflict", notes: "SignInMethodsSection: fila de correo y una por red activa o enlazada, fecha de enlace, frase de origen (createdWith) e insignia «Primera vegada»; «Afegir» abre BubbleSheet. ?methods=loading|conflict|error|empty." },
+      { id: "sign-in-methods", label: "Formas de entrar", src: "/profile?methods=conflict", notes: "SignInMethodsSection: fila de correo y una por red activa o enlazada; fecha corta localizada DD/MM/YYYY en línea propia, sin elipsis; frase de origen (createdWith) e insignia «Primera vegada»; «Afegir» abre BubbleSheet. ?methods=loading|conflict|error|empty." },
       {
         id: "anonymous",
         label: "Sin sesión",
@@ -362,7 +362,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
         label: "Con sesión",
         src: "/profile",
         seedSession: true,
-        notes: "Formulario desde useProfile y escritura local mediante services/profile; fila El meu poble y TownPickerSheet. Invitados siguen detrás de RequireAuth, sin modificación del guard.",
+        notes: "Formulario sin fecha de nacimiento desde useProfile y escritura local mediante services/profile; contact_shared apagado por defecto, deshabilitado sin teléfono y guardado con el resto. Pie legal con dos enlaces de LEGAL_ROUTES y mailto de SUPPORT_EMAIL; fila El meu poble y TownPickerSheet. Invitados siguen detrás de RequireAuth, sin modificación del guard.",
       },
     ],
   },
@@ -395,7 +395,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
       { id: "grouped", label: "Comercios del ámbito", src: "/merchants", notes: "CP 17400: siete ejemplos vía listShops, Descobreix Breda con etiqueta solo en encabezado, vecinas con TownTag; búsqueda del ámbito y menús de categoría/población en la misma fila. Población seleccionada: lista única. CP 08380 conserva composición anterior." },
       { id: "sample", label: "Comercios de muestra", src: "/merchants?state=sample", notes: "Mismos ejemplos de listShops con aviso explícito de contenido de muestra." },
       { id: "registered", label: "Con sesión", src: "/merchants", seedSession: true },
-      { id: "account-points", label: "Acceso a puntos sin sesión", src: "/merchants?access=points", notes: "AccountBottomTabs compone AccountAccessFlow: el mismo panel de Home se abre sobre Comercios, conserva el destino tras OTP y mantiene la lista al cerrar." },
+      { id: "account-points", label: "Acceso a puntos sin sesión", src: "/merchants?access=points", notes: "AccountBottomTabs compone AccountAccessFlow: el mismo panel de Home con consentimiento, correo y redes se abre sobre Comercios, conserva el destino tras OTP y mantiene la lista al cerrar." },
       { id: "loading", label: "Carga", src: "/merchants?state=loading" },
       { id: "empty", label: "Vacío", src: "/merchants?state=empty" },
       { id: "error", label: "Error recuperable", src: "/merchants?state=error" },

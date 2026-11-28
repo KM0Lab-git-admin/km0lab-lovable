@@ -3,7 +3,9 @@ import { useNavigate, useLocation, useSearchParams, Navigate } from "react-route
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Mail } from "lucide-react";
-import { requestOtp, verifyOtp } from "@/services/mock/auth";
+import { requestOtp, verifyOtp } from "@/services/access";
+import PrototypeNote from "@/components/PrototypeNote";
+import { useAccessPreview } from "@/hooks/use-access-preview";
 import BrandedFrame from "@/components/BrandedFrame";
 import { useLang } from "@/contexts/LangContext";
 import { t } from "@/lib/i18n";
@@ -28,6 +30,7 @@ const CheckEmail = () => {
   const state = (location.state ?? {}) as LocationState;
   const email = state.email ?? searchParams.get("email") ?? undefined;
   const { lang } = useLang();
+  const previewNote = useAccessPreview(lang);
 
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""));
   const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
@@ -117,7 +120,7 @@ const CheckEmail = () => {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="min-h-full flex flex-col items-center justify-center gap-4"
+        className="min-h-0 flex-1 flex flex-col items-center justify-center gap-4"
       >
         <div className="w-14 h-14 rounded-full bg-km0-yellow-500/20 flex items-center justify-center mt-2">
           <Mail className="w-7 h-7 text-km0-blue-700" />
@@ -168,14 +171,8 @@ const CheckEmail = () => {
             : t("otp.resend", lang)}
         </button>
 
-        <p className="rounded-xl bg-km0-teal-100 px-3 py-2 font-ui text-xs font-bold text-km0-teal-700 text-center mx-4">
-          {t("otp.demo_hint", lang)}
-        </p>
-
-        <p className="font-body text-xs text-muted-foreground text-center px-4">
-          {t("otp.footer_hint", lang)}
-        </p>
       </motion.div>
+      <PrototypeNote text={previewNote} />
     </BrandedFrame>
   );
 };

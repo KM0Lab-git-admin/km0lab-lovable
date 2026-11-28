@@ -214,7 +214,8 @@ describe("profile sign-in methods", () => {
   it("shows the email linked since its date, origin email and Add for each network", async () => {
     openProfile();
     await until(() => text().includes("Entraste por primera vez con el correo"));
-    expect(text()).toContain("m***@example.test · Enlazado el 12 de mayo de 2026");
+    expect(text()).toContain("m***@example.test");
+    expect(text()).toContain("Enlazado el 12/05/2026");
     expect(text()).toContain("Primera vez");
     expect(buttons().filter((b) => b.getAttribute("aria-label")?.startsWith("Añadir ")).length).toBe(3);
     expect(text()).toContain("Ahora solo entras con el correo.");
@@ -232,6 +233,7 @@ describe("profile sign-in methods", () => {
     await until(() => text().includes("Enlaza Apple"));
     click(button("Continuar con Apple"));
     await until(() => text().includes("Apple enlazado."));
+    await until(() => buttons("Añadir Apple").length === 0);
     expect(buttons("Añadir Apple").length).toBe(0);
   });
   it("conflict", async () => {
@@ -248,6 +250,13 @@ describe("profile sign-in methods", () => {
   it("loading", () => {
     openProfile("?methods=loading");
     expect(text()).toContain("Cargando las formas de entrar…");
+  });
+  it("contact sharing starts off and cannot be switched on without a phone", () => {
+    useAppStore.getState().upsertProfile(session.user.id, { phone: null, contact_shared: false });
+    openProfile();
+    const toggle = document.querySelector<HTMLButtonElement>('[role="switch"]');
+    expect(toggle?.disabled).toBe(true);
+    expect(toggle?.getAttribute("aria-checked")).toBe("false");
   });
 });
 

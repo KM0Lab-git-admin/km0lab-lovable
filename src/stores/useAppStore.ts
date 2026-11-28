@@ -32,7 +32,7 @@ export interface AppProfile {
   last_name: string | null;
   email: string | null;
   phone: string | null;
-  birth_date: string | null;
+  contact_shared: boolean;
   postal_code: string | null;
   town: string | null;
   avatar_url: string | null;
@@ -82,7 +82,7 @@ const emptyProfile = (email: string | null = null): AppProfile => ({
   last_name: null,
   email,
   phone: null,
-  birth_date: null,
+  contact_shared: false,
   postal_code: null,
   town: null,
   avatar_url: null,
@@ -138,6 +138,16 @@ export const useAppStore = create<AppState>()(
     {
       name: "km0_app",
       version: 1,
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<AppState> | undefined;
+        const profiles = Object.fromEntries(Object.entries(saved?.profiles ?? {}).map(([id, profile]) => [id, {
+          first_name: profile.first_name ?? null, last_name: profile.last_name ?? null,
+          email: profile.email ?? null, phone: profile.phone ?? null,
+          contact_shared: profile.contact_shared === true,
+          postal_code: profile.postal_code ?? null, town: profile.town ?? null, avatar_url: profile.avatar_url ?? null,
+        }]));
+        return { ...current, ...saved, profiles };
+      },
       // No persistimos `pendingOtp` (es efímero del flujo OTP en curso).
       partialize: (s) => ({
         session: s.session,

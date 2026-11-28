@@ -231,7 +231,6 @@ describe("Points actions", () => {
     expect(screen.getByText("Primer registro en la app")).toBeInTheDocument();
     expect(screen.getAllByRole("listitem").find(item => item.textContent?.includes("Bonificación al escanear el QR de un comercio."))).toBeInTheDocument();
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
-    expect(screen.queryByText(/cumplea/i)).not.toBeInTheDocument();
     expect(within(invite).getByText("1 de 3")).toBeInTheDocument();
     fireEvent.click(invite);
     expect(location().path).toBe("/invite");
@@ -265,7 +264,7 @@ describe("Login invitation code and full pilot", () => {
   it("keeps the field folded without ref and sends no code", async () => {
     renderLogin();
     expect(screen.queryByLabelText("Código de invitación")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "¿Te ha invitado alguien?" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "¿Te ha invitado alguien? (opcional)" })).toBeInTheDocument();
     await submit();
     expect(location()).toMatchObject({ path: "/check-email", state: { referralReference: null } });
   });
@@ -294,7 +293,7 @@ describe("Login invitation code and full pilot", () => {
 
   it("sends a code typed after unfolding the field", async () => {
     renderLogin();
-    fireEvent.click(screen.getByRole("button", { name: "¿Te ha invitado alguien?" }));
+    fireEvent.click(screen.getByRole("button", { name: "¿Te ha invitado alguien? (opcional)" }));
     fireEvent.change(screen.getByLabelText("Código de invitación"), { target: { value: "FRIEND-1" } });
     await submit();
     expect(location().state).toMatchObject({ referralReference: "FRIEND-1" });

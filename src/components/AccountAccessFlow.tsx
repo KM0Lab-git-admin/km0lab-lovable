@@ -5,7 +5,8 @@ import type { AccountAccessTarget } from "@/types/accountAccess";
 import type { HomeTab } from "@/components/BottomTabs";
 import { useLang } from "@/contexts/LangContext";
 import { t } from "@/lib/i18n";
-import { requestOtp } from "@/services/mock/auth";
+import { requestOtp, loginWithProvider } from "@/services/access";
+import type { AccessError, AccessProvider } from "@/types/access";
 import { useAppStore } from "@/stores/useAppStore";
 
 const DESTINATIONS: Record<AccountAccessTarget, string> = {
@@ -18,7 +19,7 @@ export interface AccountAccessControls {
   error: string | null;
   open: (tab?: HomeTab) => void;
   close: () => void;
-  continueWithEmail: (email: string) => Promise<void>;
+  continueWithEmail: (email: string, referralReference?: string | null) => Promise<void>;
   login: () => void;
 }
 
@@ -39,13 +40,16 @@ const AccountAccessFlow = ({ isAuthed, container, children }: AccountAccessFlowP
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [busyProvider, setBusyProvider] = useState<AccessProvider | null>(null);
+  const [socialError, setSocialError] = useState<{ provider: AccessProvider; error: AccessError } | null>(null);
+  const [pilotFull, setPilotFull] = useState(false);
   const busy = useRef(false);
   const requestVersion = useRef(0);
 
   const close = () => {
     requestVersion.current += 1;
     busy.current = false;
-    setSubmitting(false); setError(null); setTarget(null);
+    setSubmitting(false); setError(null); setTarget(null); setBusyProvider(null); setSocialError(null); setPilotFull(false);
     if (searchParams.has("access")) {
       const next = new URLSearchParams(searchParams); next.delete("access"); setSearchParams(next, { replace: true });
     }
@@ -53,10 +57,10 @@ const AccountAccessFlow = ({ isAuthed, container, children }: AccountAccessFlowP
 
   const open = (tab?: HomeTab) => {
     if (tab !== "puntos" && tab !== "rewards" && tab !== "perfil") { navigate("/login"); return; }
-    setError(null); setTarget(tab === "puntos" ? "points" : tab === "perfil" ? "profile" : "rewards");
+    setError(null); setSocialError(null); setPilotFull(false); setTarget(tab === "puntos" ? "points" : tab === "perfil" ? "profile" : "rewards");
   };
 
-  const continueWithEmail = async (email: string) => {
+  const continueWithEmail = async (email: string, referralReference?: string | null) => {
     if (!target || isAuthed || busy.current) return;
     busy.current = true;
     const version = ++requestVersion.current;
@@ -66,8 +70,9 @@ const AccountAccessFlow = ({ isAuthed, container, children }: AccountAccessFlowP
       const { postalCode, town } = useAppStore.getState();
       const result = await requestOtp(email, { postal_code: postalCode ?? undefined, town: town ?? undefined });
       if (version !== requestVersion.current) return;
-      if (result.error) { setError(t("login.error_email", lang)); return; }
-      navigate("/check-email", { state: { email, mode: "signup", returnTo } });
+      if (result.error?.code === "pilot_full") { setPilotFull(true); return; }
+      if (result.error) { setError(t(result.error.code === "offline" ? "access.offline" : result.error.code === "ip_limited" ? "access.email.ip_limited" : "access.email.send_failed", lang)); return; }
+      navigate("/check-email", { state: { email, mode: "signup", returnTo, ...(referralReference ? { referralReference } : {}) } });
     } catch {
       if (version === requestVersion.current) setError(t("login.error_email", lang));
     } finally {
@@ -75,11 +80,30 @@ const AccountAccessFlow = ({ isAuthed, container, children }: AccountAccessFlowP
     }
   };
 
+  const continueWithProvider = async (provider: AccessProvider, referralReference: string | null) => {
+    if (!target || isAuthed || busy.current) return;
+    busy.current = true;
+    const version = ++requestVersion.current;
+    const destination = DESTINATIONS[target];
+    setBusyProvider(provider); setSocialError(null);
+    try {
+      const result = await loginWithProvider(provider, { referralReference });
+      if (version !== requestVersion.current || result.cancelled) return;
+      if (result.error?.code === "pilot_full") { setPilotFull(true); return; }
+      if (result.error) { setSocialError({ provider, error: result.error }); return; }
+      navigate(destination, { replace: true });
+    } catch {
+      if (version === requestVersion.current) setSocialError({ provider, error: { code: "provider_failed", message: "Provider unavailable" } });
+    } finally {
+      if (version === requestVersion.current) { busy.current = false; setBusyProvider(null); }
+    }
+  };
+
   const login = () => { if (target) navigate(`/login?returnTo=${encodeURIComponent(DESTINATIONS[target])}`); };
   const access = { target: isAuthed ? null : target, submitting, error, open, close, continueWithEmail, login };
   return <>
     {children(access)}
-    <AccountAccessSheet target={access.target} lang={lang} container={container} submitting={submitting} error={error} onClose={close} onContinue={continueWithEmail} onLogin={login} />
+    <AccountAccessSheet target={access.target} lang={lang} container={container} submitting={submitting} error={error} onClose={close} onContinue={continueWithEmail} onLogin={login} busyProvider={busyProvider} socialError={socialError} pilotFull={pilotFull} onProvider={continueWithProvider} onExplore={() => navigate("/home")} />
   </>;
 };
 

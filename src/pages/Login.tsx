@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { loginWithProvider, requestOtp } from "@/services/mock/auth";
+import { loginWithProvider, requestOtp } from "@/services/access";
 import { useAccessDoors } from "@/hooks/use-access-doors";
 import { useLocationContext } from "@/hooks/use-location-context";
 import { LEGAL_ROUTES } from "@/data/legalRoutes";
@@ -11,11 +11,14 @@ import AccessDoorChoice from "@/components/AccessDoorChoice";
 import AccessEmailForm, { type AccessEmailError } from "@/components/AccessEmailForm";
 import InviteCodeField from "@/components/InviteCodeField";
 import PilotFullNotice from "@/components/PilotFullNotice";
+import PrototypeNote from "@/components/PrototypeNote";
+import { useAccessPreview } from "@/hooks/use-access-preview";
+import { getAccessNotice } from "@/lib/accessNotice";
 import type { SocialNoticeValue } from "@/components/SocialSignInButton";
 import { useLang } from "@/contexts/LangContext";
 import { isEmailFormat } from "@/lib/email";
-import { networkName, t, tf } from "@/lib/i18n";
-import type { AccessError, AccessProvider } from "@/types/access";
+import { t } from "@/lib/i18n";
+import type { AccessProvider } from "@/types/access";
 
 type Step = "choose" | "email";
 
@@ -30,6 +33,7 @@ const Login = () => {
   const [searchParams] = useSearchParams();
   const { lang } = useLang();
   const { providers } = useAccessDoors();
+  const previewNote = useAccessPreview(lang);
   const urlReference = searchParams.get("ref");
 
   const [step, setStep] = useState<Step>("choose");
@@ -49,15 +53,6 @@ const Login = () => {
 
   const goToEmail = () => { setSocialNotice(null); setStep("email"); };
 
-  const providerNotice = (provider: AccessProvider, error: AccessError): SocialNoticeValue => {
-    const network = networkName(provider, lang);
-    if (error.code === "email_missing") {
-      return { tone: "error", message: tf("access.social.email_missing", lang, { network }), action: { label: t("access.social.email_missing_cta", lang), onClick: goToEmail } };
-    }
-    if (error.code === "offline") return { tone: "error", message: t("access.offline", lang) };
-    return { tone: "error", message: tf("access.social.failed", lang, { network }) };
-  };
-
   const handleProvider = async (provider: AccessProvider) => {
     setSocialNotice(null);
     setBusyProvider(provider);
@@ -65,7 +60,7 @@ const Login = () => {
     setBusyProvider(null);
     if (cancelled) return;
     if (error?.code === "pilot_full") { setPilotFull(true); return; }
-    if (error) { setSocialNotice(providerNotice(provider, error)); return; }
+    if (error) { setSocialNotice(getAccessNotice(provider, error, lang, goToEmail)); return; }
     const safeReturnTo = returnTo?.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/home?welcome=1";
     navigate(safeReturnTo, { replace: true });
   };
@@ -103,6 +98,7 @@ const Login = () => {
             onExplore={() => navigate("/home")}
             onBack={() => navigate(-1)}
           />
+          <PrototypeNote text={previewNote} />
         </div>
       </BrandedFrame>
     );
@@ -160,6 +156,7 @@ const Login = () => {
           />
         )}
       </motion.div>
+      <PrototypeNote text={previewNote} />
     </BrandedFrame>
   );
 };

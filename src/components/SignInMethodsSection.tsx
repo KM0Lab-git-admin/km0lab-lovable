@@ -19,7 +19,7 @@ export interface SignInMethodsSectionProps {
 
 const LOCALE: Record<Lang, string> = { ca: "ca-ES", es: "es-ES", en: "en-GB" };
 const formatDate = (iso: string, lang: Lang) =>
-  new Intl.DateTimeFormat(LOCALE[lang], { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
+  new Intl.DateTimeFormat(LOCALE[lang], { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso));
 
 const FirstBadge = ({ lang }: { lang: Lang }) => (
   <span className="rounded-full bg-km0-yellow-100 px-2 py-0.5 font-ui text-[10px] font-bold text-km0-blue-800">{t("access.methods.first", lang)}</span>
@@ -81,8 +81,9 @@ const SignInMethodsSection = ({ lang, methods, loading, error, onRetry, provider
                 {t("access.methods.email", lang)}
                 {methods.createdWith === "email" && <FirstBadge lang={lang} />}
               </p>
-              <p className="truncate font-body text-xs text-muted-foreground">
-                {methods.email.address} · {tf("access.methods.linked_on", lang, { date: formatDate(methods.email.linkedAt, lang) })}
+              <p className="break-all font-body text-xs text-muted-foreground">{methods.email.address}</p>
+              <p className="whitespace-normal font-body text-xs text-muted-foreground">
+                {tf("access.methods.linked_on", lang, { date: formatDate(methods.email.linkedAt, lang) })}
               </p>
             </div>
           </li>

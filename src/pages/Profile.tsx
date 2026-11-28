@@ -18,6 +18,9 @@ import { ChevronRight } from "lucide-react";
 import SignInMethodsSection from "@/components/SignInMethodsSection";
 import { useAccessDoors } from "@/hooks/use-access-doors";
 import { useSignInMethods } from "@/hooks/use-sign-in-methods";
+import { Switch } from "@/components/ui/switch";
+import { LEGAL_ROUTES } from "@/data/legalRoutes";
+import { SUPPORT_EMAIL } from "@/data/supportContact";
 
 /**
  * Profile — Edición y visualización del perfil del usuario.
@@ -32,7 +35,7 @@ type ProfileForm = {
   first_name: string;
   last_name: string;
   phone: string;
-  birth_date: string;
+  contact_shared: boolean;
 };
 
 const Profile = () => {
@@ -45,10 +48,8 @@ const Profile = () => {
     first_name: "",
     last_name: "",
     phone: "",
-    birth_date: "",
+    contact_shared: false,
   });
-
-  const todayIso = new Date().toISOString().slice(0, 10);
 
   const profileSchema = z.object({
     first_name: z.string().trim().max(100, t("profile.error_max", lang)).optional(),
@@ -58,11 +59,7 @@ const Profile = () => {
       .trim()
       .regex(/^[+\d][\d\s]{5,19}$|^$/, t("profile.error_phone", lang))
       .optional(),
-    birth_date: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$|^$/)
-      .refine((v) => !v || v <= todayIso, { message: t("profile.error_max", lang) })
-      .optional(),
+    contact_shared: z.boolean(),
   });
 
 
@@ -73,7 +70,7 @@ const Profile = () => {
           first_name: data.first_name ?? "",
           last_name: data.last_name ?? "",
           phone: data.phone ?? "",
-          birth_date: data.birth_date ?? "",
+          contact_shared: data.contact_shared ?? false,
         });
 
     }
@@ -98,7 +95,7 @@ const Profile = () => {
       first_name: form.first_name.trim() || null,
       last_name: form.last_name.trim() || null,
       phone: form.phone.trim() || null,
-      birth_date: form.birth_date.trim() || null,
+      contact_shared: form.contact_shared,
     });
 
 
@@ -192,16 +189,15 @@ const Profile = () => {
               />
             </Field>
 
-            <Field label={t("profile.birth_date", lang)}>
-              <input
-                type="date"
-                value={form.birth_date}
-                onChange={handleChange("birth_date")}
-                max={todayIso}
-                autoComplete="bday"
-                className={inputCls}
-              />
-            </Field>
+            <div className="flex flex-col gap-1">
+              <div className="flex min-h-11 items-center justify-between gap-3">
+                <label htmlFor="contact-shared" className="whitespace-normal font-ui text-sm text-km0-blue-800">{t("profile.legal.contact_label", lang)}</label>
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center">
+                  <Switch id="contact-shared" aria-describedby="contact-shared-help" className="relative before:absolute before:inset-x-0 before:-inset-y-2.5" checked={form.phone.trim() ? form.contact_shared : false} onCheckedChange={contact_shared => setForm(previous => ({ ...previous, contact_shared }))} disabled={!form.phone.trim() || saving} />
+                </div>
+              </div>
+              <p id="contact-shared-help" className="whitespace-normal font-body text-xs leading-snug text-km0-blue-800/70">{t("profile.legal.contact_help", lang)}</p>
+            </div>
 
 
             <Field label={t("territory.myTown", lang)}>
@@ -239,6 +235,10 @@ const Profile = () => {
               <LogOut size={16} />
               {t("profile.logout", lang)}
             </Button>
+            <footer className="whitespace-normal text-center font-body text-xs leading-5 text-km0-blue-800/70">
+              <p><a href={LEGAL_ROUTES.terms} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t("profile.legal.terms", lang)}</a>{t("profile.legal.separator", lang)}<a href={LEGAL_ROUTES.privacy} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t("profile.legal.privacy", lang)}</a></p>
+              <p>{t("profile.legal.delete", lang)}<a href={`mailto:${SUPPORT_EMAIL}`} className="underline underline-offset-2">{SUPPORT_EMAIL}</a>{t("profile.legal.period", lang)}</p>
+            </footer>
           </form>
         )}
       </motion.div>

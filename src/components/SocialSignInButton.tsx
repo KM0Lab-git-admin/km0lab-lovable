@@ -21,20 +21,20 @@ const BRAND: Record<AccessProvider, { logo: string; button: string; logoClass: s
   google: {
     logo: googleLogo,
     button: "border border-[hsl(var(--brand-google-border))] bg-[hsl(var(--brand-google-surface))] text-[hsl(var(--brand-google-text))]",
-    logoClass: "left-3 h-[18px] w-[18px]",
-    text: "text-sm",
+    logoClass: "-left-px h-10 w-10",
+    text: "font-[family-name:var(--brand-google-font)] text-sm leading-5",
   },
   facebook: {
     logo: facebookLogo,
-    button: "bg-[hsl(var(--brand-facebook))] text-primary-foreground",
-    logoClass: "left-1 h-10 w-10",
-    text: "text-sm",
+    button: "bg-[hsl(var(--brand-facebook))] text-[hsl(var(--brand-network-text))]",
+    logoClass: "left-1 h-8 w-8",
+    text: "text-sm leading-5",
   },
   apple: {
     logo: appleLogo,
-    button: "bg-[hsl(var(--brand-apple))] text-primary-foreground",
+    button: "bg-[hsl(var(--brand-apple))] text-[hsl(var(--brand-network-text))]",
     logoClass: "left-0 h-full w-auto",
-    text: "text-[1.2rem] leading-none",
+    text: "text-[length:var(--brand-apple-font-size)] leading-5",
   },
 };
 
@@ -50,7 +50,7 @@ const SocialSignInButton = ({ provider, label, loading, disabled, ariaDisabled =
       aria-busy={loading || undefined}
       data-provider={provider}
       className={cn(
-        "relative h-12 w-full overflow-hidden rounded-xl px-12 font-ui font-medium disabled:opacity-60",
+        "relative h-10 w-full shrink-0 overflow-hidden rounded-[var(--brand-signin-radius)] px-11 font-ui font-medium disabled:opacity-60",
         brand.button,
         brand.text,
         ariaDisabled && "opacity-50",

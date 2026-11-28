@@ -23,6 +23,15 @@ export const formatScreenDate = (date: Date, lang: Lang): string => {
 type Dict = Record<Lang, string>;
 
 const D = {
+  "access.preview.note": { ca: "Vista prèvia de disseny · codi {code}", es: "Vista previa de diseño · código {code}", en: "Design preview · code {code}" } as Dict,
+  "profile.legal.contact_label": { ca: "Compartir el meu telèfon de contacte", es: "Compartir mi teléfono de contacto", en: "Share my contact phone number" } as Dict,
+  "profile.legal.contact_help": { ca: "Compartir el meu telèfon amb l’entitat que impulsa el pilot, perquè em pugui trucar per alguna cosa del programa. Ho pots desactivar quan vulguis.", es: "Compartir mi teléfono con la entidad que impulsa el piloto, para que pueda llamarme por algo del programa. Puedes desactivarlo cuando quieras.", en: "Share my phone number with the organisation promoting the pilot, so it can call me about the programme. You can turn this off at any time." } as Dict,
+  "profile.legal.terms": { ca: "Condicions del pilot", es: "Condiciones del piloto", en: "Pilot terms" } as Dict,
+  "profile.legal.privacy": { ca: "Política de privacitat", es: "Política de privacidad", en: "Privacy policy" } as Dict,
+  "profile.legal.delete": { ca: "Per esborrar el teu compte, escriu a ", es: "Para borrar tu cuenta, escribe a ", en: "To delete your account, write to " } as Dict,
+  "profile.legal.separator": { ca: " · ", es: " · ", en: " · " } as Dict,
+  "profile.legal.period": { ca: ".", es: ".", en: "." } as Dict,
+
   "merchants.header.title": { ca: "Comerços", es: "Comercios", en: "Shops" } as Dict,
   "scanner.header.title": { ca: "Escaneja", es: "Escanea", en: "Scan" } as Dict,
   "catalog.error": { ca: "No s’han pogut carregar els premis.", es: "No se han podido cargar los premios.", en: "Rewards could not be loaded." } as Dict,
@@ -57,7 +66,6 @@ const D = {
   "account.sheet.email": { ca: "Correu electrònic", es: "Correo electrónico", en: "Email address" } as Dict,
   "account.sheet.continue": { ca: "Continuar", es: "Continuar", en: "Continue" } as Dict,
   "account.sheet.login": { ca: "Ja tinc compte: inicia sessió", es: "Ya tengo cuenta: iniciar sesión", en: "Already have an account? Sign in" } as Dict,
-  "account.sheet.demo": { ca: "Prototip: no s’envien correus. Fes servir el codi 123456.", es: "Prototipo: no se envían correos. Usa el código 123456.", en: "Prototype: no emails are sent. Use code 123456." } as Dict,
   "navigation.main": { ca: "Navegació principal", es: "Navegación principal", en: "Main navigation" } as Dict,
   "notifications.unread": { ca: "Tens notificacions noves", es: "Tienes notificaciones nuevas", en: "You have new notifications" } as Dict,
   "notifications.none": { ca: "Sense notificacions", es: "Sin notificaciones", en: "No notifications" } as Dict,
@@ -270,7 +278,6 @@ const D = {
     es: "Entra o regístrate",
     en: "Sign in or sign up",
   } as Dict,
-  "login.subtitle": { ca: "Prototip: entra amb qualsevol correu i el codi 123456.", es: "Prototipo: entra con cualquier correo y el código 123456.", en: "Prototype: use any email and code 123456." } as Dict,
   "login.email_placeholder": { ca: "Correu electrònic", es: "Email", en: "Email" } as Dict,
   "login.submit": { ca: "Continuar", es: "Continuar", en: "Continue" } as Dict,
   "login.submitting": { ca: "Preparant accés…", es: "Preparando acceso…", en: "Preparing access…" } as Dict,
@@ -290,10 +297,9 @@ const D = {
   "access.social.email_missing": { ca: "{network} no ens ha donat el teu correu. Per entrar necessitem un correu: entra amb el correu.", es: "{network} no nos ha dado tu correo. Para entrar necesitamos un correo: entra con el correo.", en: "{network} did not give us your email. We need an email for you to sign in: use your email." } as Dict,
   "access.social.email_missing_cta": { ca: "Entrar amb el correu", es: "Entrar con el correo", en: "Sign in with email" } as Dict,
   "access.offline": { ca: "Sense connexió. Comprova la teva xarxa i torna-ho a provar.", es: "Sin conexión. Comprueba tu red e inténtalo de nuevo.", en: "No connection. Check your network and try again." } as Dict,
-  "access.terms.before": { ca: "Tinc 18 anys o més i accepto les ", es: "Tengo 18 años o más y acepto las ", en: "I am 18 or older and I accept the " } as Dict,
+  "access.terms.checkbox": { ca: "Accepto les {terms}.", es: "Acepto las {terms}.", en: "I accept the {terms}." } as Dict,
   "access.terms.link": { ca: "condicions del pilot", es: "condiciones del piloto", en: "pilot terms" } as Dict,
-  "access.terms.after": { ca: ".", es: ".", en: "." } as Dict,
-  "access.terms.privacy_before": { ca: "KM0 LAB tracta les teves dades per gestionar el teu compte i els teus punts. L’entitat que impulsa el pilot les veu per gestionar-lo. Pots consultar-les, corregir-les o esborrar-les quan vulguis. Més informació a la ", es: "KM0 LAB trata tus datos para gestionar tu cuenta y tus puntos. La entidad que impulsa el piloto los ve para gestionarlo. Puedes consultarlos, corregirlos o borrarlos cuando quieras. Más información en la ", en: "KM0 LAB processes your data to manage your account and your points. The organisation promoting the pilot can see it to manage the pilot. You can access, correct or delete it at any time. More information in the " } as Dict,
+  "access.terms.small": { ca: "KM0 LAB tracta les teves dades per gestionar el teu compte i els teus punts. L’entitat que impulsa el pilot les veu per gestionar-lo. Pots consultar-les, corregir-les o esborrar-les quan vulguis. Més informació a la ", es: "KM0 LAB trata tus datos para gestionar tu cuenta y tus puntos. La entidad que impulsa el piloto los ve para gestionarlo. Puedes consultarlos, corregirlos o borrarlos cuando quieras. Más información en la ", en: "KM0 LAB processes your data to manage your account and your points. The organisation promoting the pilot can see it to manage the pilot. You can access, correct or delete it at any time. More information in the " } as Dict,
   "access.terms.privacy_link": { ca: "política de privacitat", es: "política de privacidad", en: "privacy policy" } as Dict,
   "access.terms.privacy_after": { ca: ".", es: ".", en: "." } as Dict,
   "access.terms.error": { ca: "Has d’acceptar les condicions per continuar.", es: "Tienes que aceptar las condiciones para continuar.", en: "You need to accept the terms to continue." } as Dict,
@@ -377,12 +383,6 @@ const D = {
     ca: "Benvingut/da!",
     es: "¡Bienvenido!",
     en: "Welcome!",
-  } as Dict,
-  "otp.footer_hint": { ca: "Fes servir 123456. No s’envia cap correu.", es: "Usa 123456. No se envía ningún correo.", en: "Use 123456. No email is sent." } as Dict,
-  "otp.demo_hint": {
-    ca: "Prototip: encara no s'envien correus. Fes servir el codi 123456.",
-    es: "Prototipo: aún no se envían correos. Usa el código 123456.",
-    en: "Prototype: emails aren't sent yet. Use the code 123456.",
   } as Dict,
 
   // ── Home ─────────────────────────────────────────────────
@@ -900,7 +900,6 @@ const D = {
   "profile.email": { ca: "Correu", es: "Email", en: "Email" } as Dict,
  "profile.phone": { ca: "Telèfon", es: "Teléfono", en: "Phone" } as Dict,
  "profile.phone_ph": { ca: "+34 600 000 000", es: "+34 600 000 000", en: "+34 600 000 000" } as Dict,
- "profile.birth_date": { ca: "Data de naixement", es: "Fecha de nacimiento", en: "Birth date" } as Dict,
 
   "profile.error_phone": {
     ca: "Telèfon no vàlid",
@@ -1429,7 +1428,7 @@ const D = {
   "pilot.full.title": { ca: "El pilot està complet", es: "El piloto está completo", en: "The pilot is full" } as Dict,
   "pilot.full.description": { ca: "Ara mateix no admetem més comptes. Pots seguir mirant l’app sense compte.", es: "Ahora mismo no admitimos más cuentas. Puedes seguir mirando la App sin cuenta.", en: "We’re not accepting more accounts right now. You can keep browsing the app without an account." } as Dict,
   "pilot.full.explore": { ca: "Explorar l’app", es: "Explorar la App", en: "Explore the app" } as Dict,
-  "login.invite.toggle": { ca: "T’ha convidat algú?", es: "¿Te ha invitado alguien?", en: "Did someone invite you?" } as Dict,
+  "login.invite.toggle": { ca: "T’ha convidat algú? (opcional)", es: "¿Te ha invitado alguien? (opcional)", en: "Did someone invite you? (optional)" } as Dict,
   "login.invite.label": { ca: "Codi d’invitació", es: "Código de invitación", en: "Invitation code" } as Dict,
 } as const;
 

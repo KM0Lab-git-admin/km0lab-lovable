@@ -49,7 +49,6 @@ const AccessEmailForm = ({
         <div className="my-auto flex flex-col gap-3 py-1">
         <div className="space-y-1 text-center">
           <h1 className="font-brand text-xl text-km0-blue-700">{t("access.email.title", lang)}</h1>
-          <p className="font-body text-sm text-muted-foreground">{t("login.subtitle", lang)}</p>
         </div>
         <input
           type="email"

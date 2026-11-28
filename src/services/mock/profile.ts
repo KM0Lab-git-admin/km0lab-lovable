@@ -23,6 +23,9 @@ export const updateProfile = async (
   patch: Partial<MockProfile>,
 ): Promise<{ error: { message: string } | null }> => {
   await new Promise((r) => setTimeout(r, 100));
-  useAppStore.getState().upsertProfile(userId, patch);
+  const current = useAppStore.getState().profiles[userId];
+  const phone = patch.phone === undefined ? current?.phone : patch.phone;
+  const contact_shared = Boolean(phone?.trim()) && (patch.contact_shared ?? current?.contact_shared ?? false);
+  useAppStore.getState().upsertProfile(userId, { ...patch, contact_shared });
   return { error: null };
 };

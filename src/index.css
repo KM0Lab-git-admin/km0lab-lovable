@@ -1,5 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
+/* Google button text only: Roboto Medium, hosted as a project asset. */
+@font-face {
+  font-family: 'Roboto';
+  src: url('/__l5e/assets-v1/2aa214da-a8ca-4478-a46f-e6cb48dc3bf0/roboto-medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ── Antique Olive @font-face ──────────────────────────── */
 @font-face {
   font-family: 'Antique Olive';
@@ -78,8 +87,12 @@
   :root {
     /* Third-party sign-in brand colours (only allowed brand exceptions). */
     --brand-google-surface: 0 0% 100%;
-    --brand-google-border: 150 1% 46%;
-    --brand-google-text: 0 0% 12%;
+    --brand-google-border: 140 1.276596% 46.078431%;
+    --brand-google-text: 0 0% 12.156863%;
+    --brand-google-font: Roboto, sans-serif;
+    --brand-signin-radius: 4px;
+    --brand-apple-font-size: 17.2px;
+    --brand-network-text: 0 0% 100%;
     --brand-facebook: 214 89% 52%;
     --brand-apple: 0 0% 0%;
     --shadow-bubble: 0 10px 30px -18px hsl(var(--km0-blue-800) / 0.35);
