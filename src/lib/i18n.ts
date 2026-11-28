@@ -23,7 +23,6 @@ export const formatScreenDate = (date: Date, lang: Lang): string => {
 type Dict = Record<Lang, string>;
 
 const D = {
-  "access.preview.note": { ca: "Vista prèvia de disseny · codi {code}", es: "Vista previa de diseño · código {code}", en: "Design preview · code {code}" } as Dict,
   "profile.legal.contact_label": { ca: "Compartir el meu telèfon de contacte", es: "Compartir mi teléfono de contacto", en: "Share my contact phone number" } as Dict,
   "profile.legal.contact_help": { ca: "Compartir el meu telèfon amb l’entitat que impulsa el pilot, perquè em pugui trucar per alguna cosa del programa. Ho pots desactivar quan vulguis.", es: "Compartir mi teléfono con la entidad que impulsa el piloto, para que pueda llamarme por algo del programa. Puedes desactivarlo cuando quieras.", en: "Share my phone number with the organisation promoting the pilot, so it can call me about the programme. You can turn this off at any time." } as Dict,
   "profile.legal.terms": { ca: "Condicions del pilot", es: "Condiciones del piloto", en: "Pilot terms" } as Dict,

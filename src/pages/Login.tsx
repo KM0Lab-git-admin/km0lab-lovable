@@ -13,8 +13,6 @@ import EmailRequestStep from "@/components/EmailRequestStep";
 import { Button } from "@/components/ui/button";
 import InviteCodeField from "@/components/InviteCodeField";
 import PilotFullNotice from "@/components/PilotFullNotice";
-import PrototypeNote from "@/components/PrototypeNote";
-import { useAccessPreview } from "@/hooks/use-access-preview";
 import { getAccessNotice } from "@/lib/accessNotice";
 import type { SocialNoticeValue } from "@/components/SocialSignInButton";
 import { useLang } from "@/contexts/LangContext";
@@ -36,7 +34,6 @@ const Login = () => {
   const [searchParams] = useSearchParams();
   const { lang } = useLang();
   const { providers } = useAccessDoors();
-  const previewNote = useAccessPreview(lang);
   const urlReference = searchParams.get("ref");
 
   const [step, setStep] = useState<Step>("choose");
@@ -103,7 +100,6 @@ const Login = () => {
             onExplore={() => navigate("/home")}
             onBack={() => navigate(-1)}
           />
-          <PrototypeNote text={previewNote} />
         </div>
       </BrandedFrame>
     );
@@ -167,7 +163,6 @@ const Login = () => {
           />
         )}
       </motion.div>
-      <PrototypeNote text={previewNote} />
     </BrandedFrame>
   );
 };

@@ -4,8 +4,6 @@ import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Mail } from "lucide-react";
 import { requestOtp, verifyOtp } from "@/services/access";
-import PrototypeNote from "@/components/PrototypeNote";
-import { useAccessPreview } from "@/hooks/use-access-preview";
 import BrandedFrame from "@/components/BrandedFrame";
 import { useLang } from "@/contexts/LangContext";
 import { t } from "@/lib/i18n";
@@ -30,7 +28,6 @@ const CheckEmail = () => {
   const state = (location.state ?? {}) as LocationState;
   const email = state.email ?? searchParams.get("email") ?? undefined;
   const { lang } = useLang();
-  const previewNote = useAccessPreview(lang);
 
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""));
   const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
@@ -172,7 +169,6 @@ const CheckEmail = () => {
         </button>
 
       </motion.div>
-      <PrototypeNote text={previewNote} />
     </BrandedFrame>
   );
 };

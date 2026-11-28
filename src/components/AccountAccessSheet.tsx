@@ -6,14 +6,12 @@ import AccessConsent from "@/components/AccessConsent";
 import AccessProviderDoors from "@/components/AccessProviderDoors";
 import InviteCodeField from "@/components/InviteCodeField";
 import PilotFullNotice from "@/components/PilotFullNotice";
-import PrototypeNote from "@/components/PrototypeNote";
 import EmailRequestStep from "@/components/EmailRequestStep";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAccessDoors } from "@/hooks/use-access-doors";
 import { useAccessConsent } from "@/hooks/use-access-consent";
-import { useAccessPreview } from "@/hooks/use-access-preview";
 import { LEGAL_ROUTES } from "@/data/legalRoutes";
 import { getAccessNotice } from "@/lib/accessNotice";
 import { isEmailFormat } from "@/lib/email";
@@ -51,7 +49,6 @@ const AccountAccessSheet = ({ target, lang, container, submitting, error, busyPr
   const consent = useAccessConsent(termsAccepted);
   const emailRef = useRef<HTMLInputElement>(null);
   const formId = useId();
-  const previewNote = useAccessPreview(lang);
   const busy = submitting || busyProvider !== null;
   const referralReference = inviteCode.trim() || reference;
   const showEmail = () => { emailRef.current?.scrollIntoView({ block: "center" }); emailRef.current?.focus(); };
@@ -65,7 +62,6 @@ const AccountAccessSheet = ({ target, lang, container, submitting, error, busyPr
   };
   return <BubbleSheet open={target !== null} onClose={onClose} title={t("account.sheet.title", lang)} lang={lang} container={container} footer={<>
     {!pilotFull && <Button form={formId} variant="bubblePrimary" type="submit" disabled={busy} aria-disabled={!termsAccepted || undefined} className={cn("h-12 min-h-12 w-full")}>{submitting && <Loader2 aria-hidden className="animate-spin" />}{t(submitting ? "login.submitting" : emailRequestProvider ? "login.submit" : "access.email.cta", lang)}</Button>}
-    <PrototypeNote text={previewNote} />
   </>}>
     {pilotFull ? <PilotFullNotice title={t("pilot.full.title", lang)} description={t("pilot.full.description", lang)} exploreLabel={t("pilot.full.explore", lang)} backLabel={t("common.back", lang)} onExplore={onExplore} onBack={onClose} /> : emailRequestProvider ? <EmailRequestStep formId={formId} title={t("access.email_request.title", lang)} reason={tf("access.email_request.reason", lang, { network: networkName(emailRequestProvider, lang) })} emailLabel={t("account.sheet.email", lang)} placeholder={t("login.email_placeholder", lang)} backLabel={t("access.email_request.back", lang)} email={email} error={error ?? emailError} submitting={submitting} onEmailChange={value => { setEmail(value); setEmailError(null); }} onSubmit={submitEmail} onBack={() => { setEmailError(null); onBackToDoors(); }} /> : <div className="flex flex-col gap-2">
       <p className="flex items-center gap-2 font-ui text-xs font-bold leading-5 text-km0-teal-800"><Lock aria-hidden className="h-4 w-4 shrink-0" />{t(target === "profile" ? "account.sheet.profile" : target === "rewards" ? "account.sheet.rewards" : "account.sheet.points", lang)}</p>
