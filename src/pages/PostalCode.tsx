@@ -120,7 +120,8 @@ const PostalCode = () => {
       {/* Maqueta ÚNICA portrait, centrada verticalmente en el marco. */}
       <div className="w-full max-w-[390px] mx-auto flex flex-col gap-6 vertical-mobile:gap-7 min-h-full justify-center py-4">
         <motion.div
-          className="relative aspect-square w-full max-w-[320px] mx-auto shrink-0 rounded-3xl overflow-hidden shadow-lg"
+          layout
+          className={`relative w-full mx-auto shrink-0 rounded-3xl overflow-hidden shadow-lg transition-[max-width] duration-300 ${isArtReady ? "aspect-[4/3] max-w-[240px]" : "aspect-square max-w-[320px]"}`}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.45, delay: 0.15 }}
@@ -136,7 +137,7 @@ const PostalCode = () => {
               <motion.div
                 key={townArtSrc}
                 aria-hidden={!isArtReady}
-                className="absolute inset-0 flex items-center justify-center bg-km0-yellow-500 px-6"
+                className="absolute inset-0 flex items-center justify-center bg-km0-yellow-500 p-3"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: isArtReady ? 1 : 0 }}
                 exit={{ opacity: 0 }}
