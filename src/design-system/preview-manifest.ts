@@ -96,7 +96,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
       id: "default",
       label: "Por defecto",
       src: "/",
-      notes: "Ilustración centrada a todo el ancho del marco que absorbe la altura sobrante. Hoja beige ajustada a su contenido, título en los tres idiomas y tres tarjetas compactas de 60px mínimos, sin elevación ni saltos. Validar sin scroll en 375×667, 390×844 y 412×915; logo, imágenes, colores y navegación a 300ms conservados.",
+      notes: "Sin marca de demostración aunque haya selección recordada. Ilustración centrada a todo el ancho del marco que absorbe la altura sobrante. Hoja beige ajustada a su contenido, título en los tres idiomas y tres tarjetas compactas de 60px mínimos, sin elevación ni saltos. Validar sin scroll en 375×667, 390×844 y 412×915; logo, imágenes, colores y navegación a 300ms conservados.",
     }],
   },
   {
@@ -107,7 +107,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
       id: "default",
       label: "Por defecto",
       src: "/onboarding",
-      notes: "Carrusel centrado a ancho completo con imágenes enteras próximas a la cabecera, sin filtros ni recortes, sobre fondo blanco.",
+      notes: "Sin marca de demostración aunque haya selección recordada. Carrusel centrado a ancho completo con imágenes enteras próximas a la cabecera, sin filtros ni recortes, sobre fondo blanco.",
     }],
   },
   {
@@ -118,7 +118,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
       id: "default",
       label: "Por defecto",
       src: "/how-it-works",
-      notes: "Carrusel de 5 pasos («Com funciona?»): cabecera con logo, claim bajo el logo y botón volver; los cinco pasos muestran su ilustración completa (asset CDN) sobre el panel de color. Tarjeta de texto con badge «PAS n» y botón derecho a /login.",
+      notes: "Sin marca de demostración aunque haya selección recordada. Carrusel de 5 pasos («Com funciona?»): cabecera con logo, claim bajo el logo y botón volver; los cinco pasos muestran su ilustración completa (asset CDN) sobre el panel de color. Tarjeta de texto con badge «PAS n» y botón derecho a /login.",
     }],
   },
   {
@@ -127,7 +127,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     label: "PostalCode",
     path: "/postal-code",
     states: [
-      { id: "default", label: "Por defecto", src: "/postal-code", notes: "Mapa isométrico a ancho completo y sin recortes. Tarjeta cuadrada de dimensiones estables." },
+      { id: "default", label: "Por defecto", src: "/postal-code", notes: "Sin marca de demostración aunque haya selección recordada; se conserva la selección y la marca reaparece en Home. Mapa isométrico a ancho completo y sin recortes. Tarjeta cuadrada de dimensiones estables." },
       { id: "town-art", label: "Pueblo con ilustración", src: "/postal-code", notes: "Introducir 17400, 17450, 08380 o 17300: ilustración decorativa desde towns/public de UAT sobre amarillo KM0; mapa durante carga, sin art_url o ante fallo. Fundido corto sin movimiento y sin animación con reduced motion. Al borrar o cambiar el código vuelve el mapa; 17404 conserva el mapa. Misma tarjeta y medidas." },
     ],
   },

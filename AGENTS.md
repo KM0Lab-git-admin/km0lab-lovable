@@ -11,6 +11,7 @@
 - Keep the simulated ledger and redemptions per user in useMockAccountStore behind services/mock/account; every local redemption must atomically add its matching signed transaction.
 - Use useLocationContext for municipality-aware views and municipalListings for complete, validated pagination; never modify the verified API contracts to fix callers.
 - Compose Lovable-only DeviceShell in App, never product pages; product pages own a height-constrained portrait column supplied by the host.
+- Keep route-based showcase badge visibility in lib/showcaseVisibility, separate from persisted selection, so entry screens can hide the mark without clearing the territory.
 - Keep pilot point examples in mockPointsConfig; production reward amounts and expiry decisions remain backend-owned.
 
 - Preserve API-provided reward translations in local redemption snapshots, so changing language never rewrites the redeemed item or its cost.

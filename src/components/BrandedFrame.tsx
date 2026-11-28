@@ -7,6 +7,8 @@ import { ChevronLeft } from 'lucide-react';
 import Km0Logo from '@/components/Km0Logo';
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/stores/useAppStore';
+import { useLocation } from 'react-router-dom';
+import { shouldShowShowcaseBadge } from '@/lib/showcaseVisibility';
 
 import type { ReactNode } from 'react';
 
@@ -61,6 +63,7 @@ const BrandedFrame = ({
 }: BrandedFrameProps) => {
   const { lang } = useLang()
   const isShowcase = useAppStore(s => s.isShowcase)
+  const { pathname } = useLocation()
   const scrollRef = useDragScroll("vertical")
   const renderBackButton = (sizeClasses: string, iconSize: number) => {
     if (!onBack) return null
@@ -93,7 +96,7 @@ const BrandedFrame = ({
         )}
 
       >
-        {isShowcase && <span className="pointer-events-none absolute left-1/2 top-1 z-30 -translate-x-1/2 rounded-full bg-muted/90 px-2 py-0.5 font-ui text-[10px] font-semibold leading-none text-muted-foreground">{t("demo.badge", lang)}</span>}
+        {shouldShowShowcaseBadge(isShowcase, pathname) && <span className="pointer-events-none absolute left-1/2 top-1 z-30 -translate-x-1/2 rounded-full bg-muted/90 px-2 py-0.5 font-ui text-[10px] font-semibold leading-none text-muted-foreground">{t("demo.badge", lang)}</span>}
         {!hideHeader && (
           <header className="relative shrink-0 flex items-center justify-center pt-5 pb-4 px-16">
             {renderBackButton('left-4 w-10 h-10', 20)}
