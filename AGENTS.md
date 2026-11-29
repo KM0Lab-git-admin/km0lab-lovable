@@ -47,3 +47,4 @@
 - Keep town-choice account gating and local sign-out behind useTownChoiceAccess/services/townChoiceAccess; hydrate preview access synchronously so the sheet never flashes enabled, and disable the protected town list from its host fieldset.
 
 - Keep HomeHero compact: fit TownArt in an absolute box below the bell and beside the identity, with edge clearance and bottom-right containment, so artwork ratios never change the header height.
+- Demo QR: screens use useDemoQrShops/useDemoVideo over services/demoQr; `?demo=` forces states; scans write the ledger so /scanner stays untouched.

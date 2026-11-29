@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Demo guiada: hoja de vídeo «Com funciona la demo» una sola vez, tarjeta en Inicio y ruta /demo-qr con 10 negocios, escaneo simulado, QR grande y estados ?demo=; pruebas y recorrido 360/390 px. Parado para revisión.
+
 - [x] Cabecera de Inicio: caja común de ilustración de 58 px de alto, ancho 141,64/154,84 px a 360/390, márgenes de 5 px y separación izquierda de 11,92 px; cuatro pueblos con Demostració verificados, altura y resto de cabecera intactos, 28 pruebas aprobadas e informe entregado; pausa para revisión.
 
 - [x] Aviso de cuenta de pueblo real en la hoja postal: ?state=real-town-account, cierre local sin salir, bloqueo accesible desde fieldset sin tocar TownChoiceList; 22 pruebas y flujo ca/es/en a 360 px aprobados, informe entregado; pausa para revisión.

@@ -29,6 +29,9 @@ import { useInviteSummary } from "@/hooks/use-invite-summary";
 import { useSetHomeTown, useTerritory } from "@/hooks/use-territory";
 import { useScopeNews } from "@/hooks/use-scope-news";
 import TownPickerSheet from "@/components/TownPickerSheet";
+import DemoQrHomeCard from "@/components/DemoQrHomeCard";
+import DemoVideoSheet from "@/components/DemoVideoSheet";
+import { useDemoQrShops, useDemoVideo } from "@/hooks/use-demo-qr";
 import type { HomeScopeProps } from "@/components/HomeContent";
 
 type HomeProps = {
@@ -47,6 +50,8 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
   const { lang } = useLang();
   const isShowcase = useAppStore(s => s.isShowcase);
   const navigate = useNavigate();
+  const demoQr = useDemoQrShops();
+  const demoVideo = useDemoVideo(isShowcase);
   const preview = usePreviewState(false, false, false);
   const contentPath = (path: string) => getContentPath(path, preview.isSample ? "sample" : "live");
 
@@ -176,6 +181,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
     cityName,
     townArtSrc: territory.loading ? null : territory.homeTown?.artUrl,
     showcaseBadge: isShowcase,
+    demoCard: isShowcase && demoQr.data ? <DemoQrHomeCard scanned={demoQr.data.scannedCount} total={demoQr.data.total} lang={lang} onOpen={() => navigate("/demo-qr")} /> : null,
     hasAlerts: hasUnread,
     onToggleAlerts: openNotifications,
     greeting,
@@ -236,6 +242,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
               container={sheetContainer}
             />
           )}
+          <DemoVideoSheet open={isShowcase && demoVideo.open} lang={lang} container={sheetContainer} onStart={demoVideo.close} onSkip={demoVideo.close} />
           <NotificationsOverlay
             open={notifOpen}
             items={notifications}

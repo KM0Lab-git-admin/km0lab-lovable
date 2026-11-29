@@ -204,6 +204,19 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     ],
   },
   {
+    id: "demo-qr",
+    label: "QR de demostració",
+    path: "/demo-qr",
+    dynamicContent: false,
+    states: [
+      { id: "default", label: "Con sesión, 3 de 10", src: "/demo-qr", seedSession: true, notes: "Solo en modo demo (isShowcase); sin demo redirige a /home. ScreenHeader, progreso con barra, 10 negocios (7 comercios, 3 servicios) con inicial, categoría y «Escanejar» (→ /scanner/success) + «Veure el QR» (hoja con QR grande). Escaneados con visto y sin botón principal. Enlace «Tornar a veure el vídeo»." },
+      { id: "guest", label: "Sin sesión", src: "/demo-qr?demo=guest", notes: "Aviso «Registra't per escanejar» con «Crear compte» (hoja de cuenta existente); sin botones «Escanejar»." },
+      { id: "loading", label: "Carga", src: "/demo-qr?demo=loading", seedSession: true },
+      { id: "error", label: "Error", src: "/demo-qr?demo=error", seedSession: true, notes: "Reintento quita el parámetro y recarga." },
+      { id: "all-scanned", label: "Todos escaneados", src: "/demo-qr?demo=all-scanned", seedSession: true },
+    ],
+  },
+  {
     id: "home",
     label: "Home",
     path: "/home",
@@ -229,6 +242,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
         src: "/home?notifs=open",
         notes: "Panel de noticias municipales abierto dentro del marco de Home, con cierre accesible y estados loading/empty/error/ready; no sustituye datos por avisos ficticios.",
       },
+      { id: "demo-video-first", label: "Demo: vídeo primera vez", src: "/home?demo=video-first", notes: "Con demo activa: hoja «Com funciona la demo» (marcador 9:16, 0:25, tres pasos, Començar/Saltar), solo la primera vez. Tarjeta «QR de demostració · N de 10» bajo la cabecera, solo en demo." },
       { id: "sample", label: "Contenido de muestra", src: "/home?state=sample", notes: "Muestra explícita de noticias y eventos del ámbito; aviso visible. No sustituye APIs vacías automáticamente." },
       { id: "loading", label: "Carga", src: "/home?state=loading" },
       { id: "empty", label: "Vacío", src: "/home?state=empty" },

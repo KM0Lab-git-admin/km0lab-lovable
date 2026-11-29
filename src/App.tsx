@@ -20,6 +20,7 @@ import Noticias from "@/pages/Noticias";
 import Comercos from "@/pages/Comercos";
 import ComercDetall from "@/pages/ComercDetall";
 import Scanner from "@/pages/Scanner";
+import DemoQr from "@/pages/DemoQr";
 import ScannerSuccess from "@/pages/ScannerSuccess";
 import Login from "@/pages/Login";
 import CheckEmail from "@/pages/CheckEmail";
@@ -74,6 +75,7 @@ export const AppRoutes = () => {
       <Route path="/news" element={<DeviceShell><Noticias /></DeviceShell>} />
       <Route path="/merchants" element={<DeviceShell><Comercos /></DeviceShell>} />
       <Route path="/merchants/:id" element={<DeviceShell><ComercDetall /></DeviceShell>} />
+      <Route path="/demo-qr" element={<DeviceShell><DemoQr /></DeviceShell>} />
       <Route path="/scanner" element={<Scanner />} />
       <Route path="/scanner/success" element={<ScannerSuccess />} />
       <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
