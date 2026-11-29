@@ -207,7 +207,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     id: "home",
     label: "Home",
     path: "/home",
-    headerNotes: "HomeHero compacto restaurado: distribución original con Demostració encima del nombre y logo de 30px debajo, pueblo a la derecha de 86px de alto y campana arriba a la derecha. Solo 10px más de altura respecto a la cabecera anterior; la ilustración empieza después del 56% más 10px, separada de la identidad. Sin fila adicional de campana ni gran hueco amarillo.",
+    headerNotes: "HomeHero compacto: altura, Demostració, nombre, logo de 30px y campana intactos. TownArt ocupa la misma caja de 58px de alto en los cuatro pueblos con Demostració: izquierda 56% + 10px, derecha y abajo 5px. max-height calc(100% - 62px) garantiza al menos 5px bajo la campana de 44px situada a 8px también sin marca. Imagen completa con object-contain abajo a la derecha, sin fila adicional ni gran hueco amarillo. Validar Blanes, Breda, Hostalric y Malgrat a 360/390px con Demostració visible.",
     dynamicContent: false,
     states: [
       {
