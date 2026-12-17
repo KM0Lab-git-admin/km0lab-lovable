@@ -22,6 +22,7 @@ export type Database = {
           town: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           postal_code: string
@@ -52,6 +53,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           birth_date?: string | null
