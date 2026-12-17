@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import AccountAccessFlow from "@/components/AccountAccessFlow";
 import BubbleSheet from "@/components/BubbleSheet";
+import ChallengeShopsSheet from "@/components/ChallengeShopsSheet";
 import ChallengeStepRow from "@/components/ChallengeStepRow";
 import DemoQrProgress from "@/components/DemoQrProgress";
 import ListStateGate from "@/components/ListStateGate";
@@ -47,7 +48,7 @@ const Challenge = () => {
       : { label: t("challenge.share", lang), onClick: shareWithFriend, primary: true };
     if (step.id === "business") return { label: t("challenge.share", lang), onClick: shareWithBusiness, primary: true };
     const target: ChallengeSheet = step.id;
-    return { label: t("challenge.open", lang), onClick: () => setSheet(target), primary: true };
+    return { label: t(step.id === "survey" ? "challenge.survey.answer" : challenge.variant === "a" ? "challenge.shops.write" : "demo.qr.scan", lang), onClick: () => setSheet(target), primary: true };
   };
 
   return <div ref={setContainer} data-variant={challenge.variant} className="relative flex h-full w-full flex-col overflow-hidden bg-km0-beige-50">
@@ -62,7 +63,8 @@ const Challenge = () => {
         </div>}
         <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-7 pt-4">
           <ListStateGate loading={challenge.loading} error={challenge.error} errorText={t("challenge.error", lang)} retryLabel={t("merchants.error.retry", lang)} onRetry={challenge.reload} loadingTestId="challenge-loading">
-            {data && <div className="space-y-4">
+            {data?.steps.length === 0 && <p role="status" className="rounded-3xl bg-card p-4 font-ui text-sm text-km0-blue-900">{t("challenge.shops.upcoming", lang)}</p>}
+            {data && data.steps.length > 0 && <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-brand text-xl font-black text-km0-blue-800">{tf("challenge.max_points", lang, { points: data.maxPoints })}</p>
                 <Button type="button" variant="bubbleLink" onClick={() => setSheet("rules")} className="px-3 text-sm underline">{t("challenge.rules", lang)}</Button>
@@ -87,7 +89,8 @@ const Challenge = () => {
         </div>
       </div>
     )}</AccountAccessFlow>
-    <BubbleSheet open={!!sheet} onClose={() => setSheet(null)} title={sheet ? t(SHEET_TITLE[sheet], lang) : ""} lang={lang} container={container}>{null}</BubbleSheet>
+    <ChallengeShopsSheet open={sheet === "shops"} onClose={() => setSheet(null)} lang={lang} container={container} variant={challenge.variant} data={data} isAuthed={challenge.isAuthed} onSubmit={challenge.submitShops} onScan={challenge.scanShop} />
+    <BubbleSheet open={!!sheet && sheet !== "shops"} onClose={() => setSheet(null)} title={sheet ? t(SHEET_TITLE[sheet], lang) : ""} lang={lang} container={container}>{null}</BubbleSheet>
   </div>;
 };
 

@@ -209,7 +209,12 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     path: "/repte",
     dynamicContent: false,
     states: [
-      { id: "default", label: "Con sesión", src: "/repte", seedSession: true, notes: "Solo en pueblo real (en demo redirige a /home). ScreenHeader; aviso fijo de las 25 samarretes sobre la lista; «Fins a 650 punts» + enlace «Bases» (hoja vacía); progreso con barra; cinco pasos con puntos, visto y acción. Pasos 4 y 5 abren hojas vacías. ?variant=a|b (por defecto b) queda en data-variant." },
+      { id: "shops-a", label: "Tres comercios propuestos", src: "/repte?variant=a", seedSession: true },
+      { id: "shops-0", label: "Sin escaneos", src: "/repte?variant=b&state=shops-0", seedSession: true },
+      { id: "shops-1", label: "Un escaneo", src: "/repte?variant=b&state=shops-1", seedSession: true },
+      { id: "shops-3", label: "Tres escaneos, paso hecho", src: "/repte?variant=b&state=shops-3", seedSession: true },
+      { id: "empty", label: "Vacío", src: "/repte?state=empty", seedSession: true },
+      { id: "default", label: "Con sesión", src: "/repte", seedSession: true, notes: "Solo en pueblo real (en demo redirige a /home). ScreenHeader; aviso fijo de las 25 samarretes sobre la lista; «Fins a 650 punts» + enlace «Bases» (hoja vacía); progreso con barra; cinco pasos con puntos, visto y acción. Paso 4 abre lista de cinco comercios (B) o formulario de tres nombres (A); paso 5 Respondre abre hoja vacía. ?variant=a|b (por defecto b) queda en data-variant." },
       { id: "guest", label: "Sin sesión", src: "/repte?state=guest", notes: "Paso 1 con «Crear compte»; pasos 2 a 5 desactivados con «Registra't primer»." },
       { id: "loading", label: "Carga", src: "/repte?state=loading", seedSession: true },
       { id: "error", label: "Error", src: "/repte?state=error", seedSession: true, notes: "Reintento quita el parámetro y recarga." },
@@ -454,6 +459,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     label: "Comercos",
     path: "/merchants", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390. Título Comerços; subtítulo de población/nombre del comercio; campana.",
     states: [
+      { id: "upcoming", label: "Próximos comercios (A)", src: "/merchants?variant=a", notes: "Mensaje vacío Aviat, els comerços del teu poble." },
       { id: "guest", label: "Sin sesión", src: "/merchants" },
       { id: "grouped", label: "Comercios del ámbito", src: "/merchants", notes: "CP 17400: siete ejemplos vía listShops, Descobreix Breda con etiqueta solo en encabezado, vecinas con TownTag; búsqueda del ámbito y menús de categoría/población en la misma fila. Población seleccionada: lista única. CP 08380 conserva composición anterior." },
       { id: "sample", label: "Comercios de muestra", src: "/merchants?state=sample", notes: "Mismos ejemplos de listShops con aviso explícito de contenido de muestra." },

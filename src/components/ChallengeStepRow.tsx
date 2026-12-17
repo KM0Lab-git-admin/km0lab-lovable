@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +27,7 @@ const ChallengeStepRow = ({ stepId, order, title, pointsLabel, done, doneLabel, 
         <p className="font-body text-xs text-muted-foreground">{pointsLabel}</p>
       </div>
     </div>
-    {hint && <p role="status" className="mt-2 font-body text-xs text-km0-blue-800">{hint}</p>}
+    {hint && <p role="status" className="mt-3 flex items-start gap-2 font-ui text-sm font-medium text-km0-blue-900"><Clock aria-hidden className="mt-0.5 h-5 w-5 shrink-0" /><span>{hint}</span></p>}
     {lockedLabel
       ? <p className="mt-2 font-ui text-xs font-bold text-muted-foreground">{lockedLabel}</p>
       : action && <div className="mt-3 flex justify-end">

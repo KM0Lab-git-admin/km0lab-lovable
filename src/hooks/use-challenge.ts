@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useInviteLink } from "@/hooks/use-invite-link";
 import { useAuth } from "@/hooks/useAuth";
 import { getCanonicalWebLink } from "@/lib/shareUrl";
-import { getChallenge, markChallengeBusinessInvited, markChallengeFriendInvited, parseChallengeState, parseChallengeVariant } from "@/services/challenge";
+import { getChallenge, scanChallengeShop, submitChallengeShops, markChallengeBusinessInvited, markChallengeFriendInvited, parseChallengeState, parseChallengeVariant } from "@/services/challenge";
 import { useAppStore } from "@/stores/useAppStore";
 import { useChallengeStore } from "@/stores/useChallengeStore";
-import type { Challenge } from "@/types/challenge";
 
 /** Town challenge with loading/error/reload; `?state=` forces preview states and `?variant=` picks a|b. */
 export function useChallenge(forcedAuthed?: boolean) {
@@ -14,27 +14,23 @@ export function useChallenge(forcedAuthed?: boolean) {
   const state = parseChallengeState(params.get("state"));
   const variant = parseChallengeVariant(params.get("variant"));
   const { user } = useAuth();
+  const userId = user?.id ?? null;
   const isAuthed = (forcedAuthed ?? !!user) && state !== "guest";
   const friendInvited = useChallengeStore(store => store.friendInvited);
   const businessInvited = useChallengeStore(store => store.businessInvited);
-  const [data, setData] = useState<Challenge | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true); setError(false);
-    getChallenge(state, isAuthed).then(result => { if (active) { setData(result); setLoading(false); } }, () => { if (active) { setError(true); setLoading(false); } });
-    return () => { active = false; };
-  }, [state, isAuthed, friendInvited, businessInvited, version]);
+  const shopSuggestions = useChallengeStore(store => store.shopSuggestions);
+  const scannedShops = useChallengeStore(store => store.scannedShops);
+  const client = useQueryClient();
+  const query = useQuery({ queryKey: ["challenge", userId, state, variant, isAuthed, friendInvited, businessInvited, shopSuggestions, scannedShops], queryFn: () => getChallenge(state, isAuthed, variant), retry: false });
 
   const reload = useCallback(() => {
     if (state === "error" || state === "loading") { const next = new URLSearchParams(params); next.delete("state"); setParams(next, { replace: true }); }
-    setVersion(value => value + 1);
-  }, [state, params, setParams]);
+    void query.refetch();
+  }, [state, params, setParams, query]);
 
-  return { data, loading, error, reload, isAuthed, variant, markFriendInvited: markChallengeFriendInvited, markBusinessInvited: markChallengeBusinessInvited };
+  return { data: query.data ?? null, loading: query.isLoading, error: query.isError, reload,
+    submitShops: async (names: string[]) => { await submitChallengeShops(names); await client.invalidateQueries({ queryKey: ["challenge"] }); },
+    scanShop: async (id: string) => { const result = await scanChallengeShop(id, state); await client.invalidateQueries({ queryKey: ["challenge"] }); return result; }, isAuthed, variant, markFriendInvited: markChallengeFriendInvited, markBusinessInvited: markChallengeBusinessInvited };
 }
 
 /** Links shared from the challenge: the friend referral and the business sign-up. */

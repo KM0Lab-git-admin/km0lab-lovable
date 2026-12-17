@@ -1,5 +1,6 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HomeContentProps } from "@/components/HomeContent";
@@ -26,12 +27,13 @@ vi.mock("@/hooks/use-scope-news", () => ({ useScopeNews: () => ({ home: [], near
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let root: Root | null = null;
+const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const container = document.createElement("div");
 function renderHome() {
   root ??= createRoot(container);
-  act(() => root?.render(<MemoryRouter><Home /></MemoryRouter>));
+  act(() => root?.render(<QueryClientProvider client={client}><MemoryRouter><Home /></MemoryRouter></QueryClientProvider>));
 }
-afterEach(() => { act(() => root?.unmount()); root = null; });
+afterEach(() => { act(() => root?.unmount()); root = null; client.clear(); });
 describe("Home reference town artwork", () => {
   it("passes the reference artwork to the existing header and updates with the reference town", () => {
     const reference = { id: "reference", name: "Reference town", postalCodes: ["12345"], artUrl: "/reference.webp" };

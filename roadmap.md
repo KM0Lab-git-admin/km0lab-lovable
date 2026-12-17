@@ -1,3 +1,4 @@
+- [x] Completar Comerços del reto: A tres nombres distintos y envío, B tres escaneos de cinco con +100 hasta 300; reloj del amigo y Respondre; 349 pruebas, navegador 360/390 y ca/es/en, compilación y lint correctos; informe y pausa para revisión.
 - [x] Reto de pueblo real: tarjeta de Inicio y pantalla «El teu repte» (/repte) con aviso de samarretes, cinco pasos y estados por parámetro. Parado para revisión.
 
 # Roadmap

@@ -50,6 +50,12 @@ describe("merchant data seams", () => {
     await waitFor(() => expect(result.current.shops).toHaveLength(8));
     expect(result.current.error).toBeNull();
   });
+  it("shows no shops in variant A without waiting for a list", () => {
+    const result = renderHook(useShops, "/merchants?variant=a");
+    expect(result.current.shops).toEqual([]);
+    expect(result.current.loading).toBe(false);
+    expect(result.current.error).toBeNull();
+  });
   it("supports empty and forced loading list previews", () => {
     const empty = renderHook(useShops, "/merchants?state=empty");
     const loading = renderHook(useShops, "/merchants?state=loading");

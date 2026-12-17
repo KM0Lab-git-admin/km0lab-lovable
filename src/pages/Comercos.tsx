@@ -5,7 +5,7 @@ import { useLocationContext } from "@/hooks/use-location-context";
 import { useDragScroll } from "@/hooks/use-drag-scroll";
 import { usePointsConfig } from "@/hooks/use-points-config";
 import { useMemo, useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import SectionHeader from "@/components/SectionHeader";
 import { TownTag } from "@/components/TownTag";
@@ -142,6 +142,8 @@ const CardSkeleton = () => (
 
 /* ─── Pàgina ────────────────────────────────────────────────── */
 const Comercos = () => {
+  const [params] = useSearchParams();
+  const upcoming = params.get("variant") === "a";
   const pointsConfig = usePointsConfig();
   const navigate = useNavigate();
   const { lang } = useLang();
@@ -305,16 +307,16 @@ const Comercos = () => {
                   >
                     <p className="text-3xl mb-2" aria-hidden>🏪</p>
                     <p className="font-brand text-sm text-km0-blue-900 mb-3">
-                      {t("merchants.empty.title", lang)}
+                      {t(upcoming ? "challenge.shops.upcoming" : "merchants.empty.title", lang)}
                     </p>
-                    <Button variant="bubbleSurface"
+                    {!upcoming && <Button variant="bubbleSurface"
                       type="button"
                       onClick={() => { setSelected("totes"); setSelectedTown(null); setSearch(""); retry(reload); }}
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-km0-blue-700 text-primary-foreground font-ui text-xs font-bold active:scale-95 transition-transform"
                     >
                       <X size={12} />
                       {t("merchants.empty.clear", lang)}
-                    </Button>
+                    </Button>}
                   </motion.div>
                 ) : (
                   <motion.div
