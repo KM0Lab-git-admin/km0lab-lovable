@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import AccountAccessFlow from "@/components/AccountAccessFlow";
-import BubbleSheet from "@/components/BubbleSheet";
+import ChallengeGiftSheet from "@/components/ChallengeGiftSheet";
+import ChallengeLegalSheet from "@/components/ChallengeLegalSheet";
 import ChallengeSurveySheet from "@/components/ChallengeSurveySheet";
 import ChallengeShopsSheet from "@/components/ChallengeShopsSheet";
 import ChallengeStepRow from "@/components/ChallengeStepRow";
@@ -11,18 +12,19 @@ import ScreenHeader from "@/components/ScreenHeader";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/contexts/LangContext";
 import { useChallenge, useChallengeLinks } from "@/hooks/use-challenge";
+import { useGift } from "@/hooks/use-gift";
 import { useSurvey } from "@/hooks/use-survey";
 import { useDragScroll } from "@/hooks/use-drag-scroll";
 import { useShareLink } from "@/hooks/useShareLink";
 import { t, tf, type TKey } from "@/lib/i18n";
 import { useAppStore } from "@/stores/useAppStore";
+import type { LegalDocumentId } from "@/types/legal";
 import type { ChallengeStep, ChallengeStepId } from "@/types/challenge";
 
 type ChallengeSheet = "rules" | "shops" | "survey";
 const STEP_TITLE: Record<ChallengeStepId, TKey> = {
   register: "challenge.step.register", friend: "challenge.step.friend", business: "challenge.step.business", shops: "challenge.step.shops", survey: "challenge.step.survey",
 };
-const SHEET_TITLE: Record<ChallengeSheet, TKey> = { rules: "challenge.rules", shops: "challenge.step.shops", survey: "challenge.step.survey" };
 
 const Challenge = () => {
   const { lang } = useLang();
@@ -31,10 +33,13 @@ const Challenge = () => {
   const challenge = useChallenge();
   const links = useChallengeLinks();
   const survey = useSurvey();
+  const gift = useGift(challenge.data);
   const friendShare = useShareLink({ link: links.friendLink ?? "", text: tf("invite.share.person_text", lang, { link: links.friendLink ?? "" }), title: t("share.title", lang) });
   const businessShare = useShareLink({ link: links.businessLink ?? "", text: tf("challenge.business_share_text", lang, { link: links.businessLink ?? "" }), title: t("share.title", lang) });
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const [sheet, setSheet] = useState<ChallengeSheet | null>(null);
+  const [giftOpen, setGiftOpen] = useState(false);
+  const [legalDocument, setLegalDocument] = useState<LegalDocumentId | null>(null);
   const scrollRef = useDragScroll("vertical");
 
   if (isShowcase) return <Navigate to="/home" replace />;
@@ -70,7 +75,7 @@ const Challenge = () => {
             {data && data.steps.length > 0 && <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-brand text-xl font-black text-km0-blue-800">{tf("challenge.max_points", lang, { points: data.maxPoints })}</p>
-                <Button type="button" variant="bubbleLink" onClick={() => setSheet("rules")} className="px-3 text-sm underline">{t("challenge.rules", lang)}</Button>
+                <Button type="button" variant="bubbleLink" onClick={() => setLegalDocument("challenge-rules")} className="px-3 text-sm underline">{t("challenge.rules", lang)}</Button>
               </div>
               <DemoQrProgress scanned={data.doneCount} total={data.total} lang={lang} />
               <ol className="space-y-3">
@@ -87,6 +92,7 @@ const Challenge = () => {
                   action={actionFor(step, () => access.open("puntos"))}
                 />)}
               </ol>
+              {gift.data?.canClaim && <Button type="button" variant="bubblePrimary" onClick={() => setGiftOpen(true)} className="min-h-12 w-full whitespace-normal">{t("challenge.gift.claim", lang)}</Button>}
             </div>}
           </ListStateGate>
         </div>
@@ -94,7 +100,8 @@ const Challenge = () => {
     )}</AccountAccessFlow>
     <ChallengeShopsSheet open={sheet === "shops"} onClose={() => setSheet(null)} lang={lang} container={container} variant={challenge.variant} data={data} isAuthed={challenge.isAuthed} onSubmit={challenge.submitShops} onScan={challenge.scanShop} />
     <ChallengeSurveySheet open={sheet === "survey" || survey.previewOpen} onClose={() => { setSheet(null); survey.dismissPreview(); }} lang={lang} container={container} sent={survey.sent} loading={survey.loading} error={survey.error} submitting={survey.submitting} onRetry={survey.reload} onSubmit={survey.submit} />
-    <BubbleSheet open={sheet === "rules"} onClose={() => setSheet(null)} title={sheet ? t(SHEET_TITLE[sheet], lang) : ""} lang={lang} container={container}>{null}</BubbleSheet>
+    <ChallengeGiftSheet open={giftOpen || gift.previewOpen} onClose={() => { setGiftOpen(false); gift.dismissPreview(); }} lang={lang} container={container} data={gift.data} loading={gift.loading} error={gift.error} submitting={gift.submitting} onRetry={gift.reload} onSubmit={gift.submit} onRules={() => setLegalDocument("challenge-rules")} onPrivacy={() => setLegalDocument("privacy")} />
+    <ChallengeLegalSheet documentId={legalDocument} onClose={() => setLegalDocument(null)} onPrivacy={() => setLegalDocument("privacy")} lang={lang} container={container} />
   </div>;
 };
 

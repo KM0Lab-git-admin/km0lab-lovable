@@ -1,4 +1,4 @@
-export type LegalDocumentId = "conditions" | "privacy";
+export type LegalDocumentId = "conditions" | "privacy" | "challenge-rules";
 
 export type LegalBlock =
   | { type: "paragraph"; text: string }

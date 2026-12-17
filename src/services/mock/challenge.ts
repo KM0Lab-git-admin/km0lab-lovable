@@ -11,7 +11,7 @@ import { useChallengeStore } from "@/stores/useChallengeStore";
 import type { Challenge, ChallengePreviewState, ChallengeStepId, ChallengeStepStatus, ChallengeVariant } from "@/types/challenge";
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-const STATES: ChallengePreviewState[] = ["survey-sent", "survey-loading", "survey-error", "shops-0", "shops-1", "shops-3", "empty", "guest", "loading", "error", "all-done", "friend-pending", "friend-registered", "shirts-out"];
+const STATES: ChallengePreviewState[] = ["gift-form", "gift-sent", "gift-error", "gift-soldout", "survey-sent", "survey-loading", "survey-error", "shops-0", "shops-1", "shops-3", "empty", "guest", "loading", "error", "all-done", "friend-pending", "friend-registered", "shirts-out"];
 
 export const parseChallengeState = (value: string | null): ChallengePreviewState =>
   STATES.find(state => state === value) ?? "default";
@@ -50,7 +50,7 @@ export async function getChallenge(state: ChallengePreviewState, isAuthed: boole
     total: steps.length,
     maxPoints: steps.reduce((sum, step) => sum + step.points, 0),
     shirtsTotal: CHALLENGE_SHIRTS.total,
-    shirtsLeft: state === "shirts-out" ? 0 : CHALLENGE_SHIRTS.left,
+    shirtsLeft: (state === "shirts-out" || state === "gift-soldout") ? 0 : CHALLENGE_SHIRTS.left,
   };
 }
 

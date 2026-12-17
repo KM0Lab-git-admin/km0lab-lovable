@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ScreenHeader from "@/components/ScreenHeader";
 import LegalDocumentView from "@/components/LegalDocumentView";
@@ -13,21 +13,24 @@ import type { Location } from "react-router-dom";
 
 interface LegalDocumentProps {
   documentId: LegalDocumentId;
+  onBack?: () => void;
+  footer?: ReactNode;
 }
 
 interface LegalLocationState {
   backgroundLocation?: Location;
 }
 
-const LegalDocument = ({ documentId }: LegalDocumentProps) => {
+const LegalDocument = ({ documentId, onBack, footer }: LegalDocumentProps) => {
   const { lang } = useLang();
   const navigate = useNavigate();
   const location = useLocation();
   const { document, loading, error } = useLegalDocument(documentId);
   const scrollRef = useDragScroll("vertical");
-  const title = t(documentId === "conditions" ? "legal.conditions.title" : "legal.privacy.title", lang);
+  const title = t(documentId === "conditions" ? "legal.conditions.title" : documentId === "privacy" ? "legal.privacy.title" : "challenge.gift.rules.title", lang);
   const hasBackground = Boolean((location.state as LegalLocationState | null)?.backgroundLocation);
   const back = () => {
+    if (onBack) { onBack(); return; }
     if (hasBackground || (window.history.state?.idx ?? 0) > 0) navigate(-1);
     else navigate("/login");
   };
@@ -52,7 +55,7 @@ const LegalDocument = ({ documentId }: LegalDocumentProps) => {
       </div> : error || !document || document.sections.length === 0 ? <div role={error ? "alert" : "status"} className="flex min-h-full flex-col items-center justify-center gap-4 px-6 py-10 text-center">
         <p className="font-body text-sm leading-6 text-km0-blue-800">{t(error ? "legal.error" : "legal.empty", lang)}</p>
         <Button variant="bubblePrimary" onClick={back}>{t("common.back", lang)}</Button>
-      </div> : <LegalDocumentView content={document} showPlatformNotice={documentId === "privacy"} />}
+      </div> : <><LegalDocumentView content={document} showPlatformNotice={documentId === "privacy"} />{footer}</>}
     </div>
   </div>;
 };
