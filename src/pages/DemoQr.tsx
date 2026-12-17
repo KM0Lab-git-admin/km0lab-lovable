@@ -4,6 +4,7 @@ import AccountAccessFlow from "@/components/AccountAccessFlow";
 import DemoQrCodeSheet from "@/components/DemoQrCodeSheet";
 import DemoQrProgress from "@/components/DemoQrProgress";
 import DemoQrShopRow from "@/components/DemoQrShopRow";
+import ListStateGate from "@/components/ListStateGate";
 import DemoVideoSheet from "@/components/DemoVideoSheet";
 import ScreenHeader from "@/components/ScreenHeader";
 import { Button } from "@/components/ui/button";
@@ -47,15 +48,8 @@ const DemoQr = () => {
     <ScreenHeader title={t("demo.qr.title", lang)} onBack={() => navigate("/home")} backAriaLabel={t("common.back", lang)} />
     <AccountAccessFlow isAuthed={isAuthed} container={container}>{access => (
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-7 pt-4">
-        {demo.loading && <div aria-busy data-testid="demo-qr-loading" className="space-y-3">
-          <div className="h-10 animate-pulse rounded-2xl bg-muted" />
-          {Array.from({ length: 4 }, (_, index) => <div key={index} className="h-24 animate-pulse rounded-3xl bg-muted" />)}
-        </div>}
-        {!demo.loading && demo.error && <div role="alert" className="space-y-2 rounded-3xl bg-card p-4 text-center">
-          <p className="font-body text-sm text-destructive">{t("demo.qr.error", lang)}</p>
-          <Button type="button" variant="bubbleLink" onClick={demo.reload}>{t("merchants.error.retry", lang)}</Button>
-        </div>}
-        {!demo.loading && !demo.error && demo.data && <div className="space-y-4">
+        <ListStateGate loading={demo.loading} error={demo.error} errorText={t("demo.qr.error", lang)} retryLabel={t("merchants.error.retry", lang)} onRetry={demo.reload} loadingTestId="demo-qr-loading">
+        {demo.data && <div className="space-y-4">
           <DemoQrProgress scanned={demo.data.scannedCount} total={demo.data.total} lang={lang} />
           {!isAuthed && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-km0-yellow-500 p-4">
             <p className="font-ui text-sm font-extrabold text-km0-blue-900">{t("demo.qr.guest", lang)}</p>
@@ -67,6 +61,7 @@ const DemoQr = () => {
           </ul>
           <div className="flex justify-center"><Button type="button" variant="bubbleLink" onClick={video.replay}>{t("demo.video.replay", lang)}</Button></div>
         </div>}
+        </ListStateGate>
       </div>
     )}</AccountAccessFlow>
     <DemoQrCodeSheet shop={qrShop} lang={lang} container={container} onClose={() => setQrShop(null)} />

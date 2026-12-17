@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useLang } from "@/contexts/LangContext";
-import { t } from "@/lib/i18n";
+import { t, tf } from "@/lib/i18n";
 import { usePreviewState, getContentPath } from "@/hooks/use-preview-state";
 import { useAppStore } from "@/stores/useAppStore";
 import HomeContent from "@/components/HomeContent";
@@ -32,6 +32,8 @@ import TownPickerSheet from "@/components/TownPickerSheet";
 import DemoQrHomeCard from "@/components/DemoQrHomeCard";
 import DemoVideoSheet from "@/components/DemoVideoSheet";
 import { useDemoQrShops, useDemoVideo } from "@/hooks/use-demo-qr";
+import { useChallenge } from "@/hooks/use-challenge";
+import { Trophy } from "lucide-react";
 import type { HomeScopeProps } from "@/components/HomeContent";
 
 type HomeProps = {
@@ -59,6 +61,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
   // puntos / acceso a perfil. Con user → al revés.
   // Las rutas de preview pueden forzar el estado con `forceAuthState`.
   const isAuthed = forceAuthState ? forceAuthState === "authed" : !!user;
+  const challenge = useChallenge(isAuthed);
   const showLogin = !isAuthed;
   const showProfile = isAuthed;
   const showPoints = isAuthed;
@@ -181,7 +184,9 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
     cityName,
     townArtSrc: territory.loading ? null : territory.homeTown?.artUrl,
     showcaseBadge: isShowcase,
-    demoCard: isShowcase && demoQr.data ? <DemoQrHomeCard scanned={demoQr.data.scannedCount} total={demoQr.data.total} lang={lang} onOpen={() => navigate("/demo-qr")} /> : null,
+    demoCard: isShowcase
+      ? demoQr.data ? <DemoQrHomeCard scanned={demoQr.data.scannedCount} total={demoQr.data.total} lang={lang} onOpen={() => navigate("/demo-qr")} /> : null
+      : challenge.data ? <DemoQrHomeCard scanned={challenge.data.doneCount} total={challenge.data.total} lang={lang} onOpen={() => navigate("/repte")} title={t("challenge.title", lang)} icon={Trophy} showBar note={challenge.data.shirtsLeft > 0 ? tf("challenge.shirts_left", lang, { n: challenge.data.shirtsLeft, total: challenge.data.shirtsTotal }) : t("challenge.shirts_out", lang)} /> : null,
     hasAlerts: hasUnread,
     onToggleAlerts: openNotifications,
     greeting,

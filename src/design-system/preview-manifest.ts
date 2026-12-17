@@ -204,6 +204,22 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     ],
   },
   {
+    id: "challenge",
+    label: "El teu repte",
+    path: "/repte",
+    dynamicContent: false,
+    states: [
+      { id: "default", label: "Con sesión", src: "/repte", seedSession: true, notes: "Solo en pueblo real (en demo redirige a /home). ScreenHeader; aviso fijo de las 25 samarretes sobre la lista; «Fins a 650 punts» + enlace «Bases» (hoja vacía); progreso con barra; cinco pasos con puntos, visto y acción. Pasos 4 y 5 abren hojas vacías. ?variant=a|b (por defecto b) queda en data-variant." },
+      { id: "guest", label: "Sin sesión", src: "/repte?state=guest", notes: "Paso 1 con «Crear compte»; pasos 2 a 5 desactivados con «Registra't primer»." },
+      { id: "loading", label: "Carga", src: "/repte?state=loading", seedSession: true },
+      { id: "error", label: "Error", src: "/repte?state=error", seedSession: true, notes: "Reintento quita el parámetro y recarga." },
+      { id: "all-done", label: "Todo hecho", src: "/repte?state=all-done", seedSession: true },
+      { id: "friend-pending", label: "Amigo invitado", src: "/repte?state=friend-pending", seedSession: true, notes: "«Convidat: esperant que el teu amic es registri» con «Tornar a compartir»." },
+      { id: "friend-registered", label: "Amigo registrado", src: "/repte?state=friend-registered", seedSession: true, notes: "Paso 2 con visto." },
+      { id: "shirts-out", label: "Sin samarretes", src: "/repte?state=shirts-out", seedSession: true, notes: "Aviso «S'han acabat les samarretes…»; pasos y puntos intactos. La tarjeta de Inicio dice lo mismo con /home?state=shirts-out." },
+    ],
+  },
+  {
     id: "demo-qr",
     label: "QR de demostració",
     path: "/demo-qr",

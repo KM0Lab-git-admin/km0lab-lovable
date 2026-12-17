@@ -1,3 +1,5 @@
+- [x] Reto de pueblo real: tarjeta de Inicio y pantalla «El teu repte» (/repte) con aviso de samarretes, cinco pasos y estados por parámetro. Parado para revisión.
+
 # Roadmap
 
 - [x] Demo guiada: hoja de vídeo «Com funciona la demo» una sola vez, tarjeta en Inicio y ruta /demo-qr con 10 negocios, escaneo simulado, QR grande y estados ?demo=; pruebas y recorrido 360/390 px. Parado para revisión.
