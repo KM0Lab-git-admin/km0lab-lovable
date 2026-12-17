@@ -222,6 +222,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
       { id: "shops-3", label: "Tres escaneos, paso hecho", src: "/repte?variant=b&state=shops-3", seedSession: true },
       { id: "empty", label: "Vacío", src: "/repte?state=empty", seedSession: true },
       { id: "default", label: "Con sesión", src: "/repte", seedSession: true, notes: "Solo en pueblo real (en demo redirige a /home). ScreenHeader; aviso fijo de las 25 samarretes sobre la lista; «Fins a 650 punts» + enlace «Bases» (lector legal a pantalla completa); progreso con barra; cinco pasos con puntos, visto y acción. Paso 4 abre lista de cinco comercios (B) o formulario de tres nombres (A); paso 5 Respondre abre cuestionario de seis preguntas a pantalla completa. ?variant=a|b (por defecto b) queda en data-variant." },
+      { id: "shirt", label: "Cómo es la samarreta", src: "/home", seedSession: true, notes: "En Inicio (pueblo real), enlace «Com és la samarreta?» bajo la tarjeta del reto: hoja a pantalla completa con dibujo orientativo, contador real y condiciones. El contador baja con cada petición local (gift-sent cuenta una)." },
       { id: "guest", label: "Sin sesión", src: "/repte?state=guest", notes: "Paso 1 con «Crear compte»; pasos 2 a 5 desactivados con «Registra't primer»." },
       { id: "loading", label: "Carga", src: "/repte?state=loading", seedSession: true },
       { id: "error", label: "Error", src: "/repte?state=error", seedSession: true, notes: "Reintento quita el parámetro y recarga." },

@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { getCanonicalWebLink } from "@/lib/shareUrl";
 import { getChallenge, scanChallengeShop, submitChallengeShops, markChallengeBusinessInvited, markChallengeFriendInvited, parseChallengeState, parseChallengeVariant } from "@/services/challenge";
 import { useAppStore } from "@/stores/useAppStore";
+import { useGiftStore } from "@/stores/useGiftStore";
 import { useChallengeStore } from "@/stores/useChallengeStore";
 
 /** Town challenge with loading/error/reload; `?state=` forces preview states and `?variant=` picks a|b. */
@@ -22,8 +23,9 @@ export function useChallenge(forcedAuthed?: boolean) {
   const shopSuggestions = useChallengeStore(store => store.shopSuggestions);
   const scannedShops = useChallengeStore(store => store.scannedShops);
   const surveyRecord = useSurveyStore(store => userId ? store.records[userId] : undefined);
+  const giftRequests = useGiftStore(store => Object.keys(store.requests).length);
   const client = useQueryClient();
-  const query = useQuery({ queryKey: ["challenge", userId, state, variant, isAuthed, friendInvited, businessInvited, shopSuggestions, scannedShops, surveyRecord], queryFn: () => getChallenge(state, isAuthed, variant), retry: false });
+  const query = useQuery({ queryKey: ["challenge", userId, state, variant, isAuthed, friendInvited, businessInvited, shopSuggestions, scannedShops, surveyRecord, giftRequests], queryFn: () => getChallenge(state, isAuthed, variant), retry: false });
 
   const reload = useCallback(() => {
     if (state === "error" || state === "loading") { const next = new URLSearchParams(params); next.delete("state"); setParams(next, { replace: true }); }

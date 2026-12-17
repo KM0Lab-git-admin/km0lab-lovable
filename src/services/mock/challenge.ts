@@ -6,6 +6,7 @@ import { useAppStore } from "@/stores/useAppStore";
 import { useMockAccountStore } from "@/stores/useMockAccountStore";
 import { accountTotals } from "@/types/mockAccount";
 import type { DemoQrScanResult } from "@/types/demoQr";
+import { useGiftStore } from "@/stores/useGiftStore";
 import { CHALLENGE_SHIRTS, CHALLENGE_STEPS, CHALLENGE_SHOPS, CHALLENGE_SHOPS_TARGET, CHALLENGE_SHOP_POINTS } from "@/data/challenge";
 import { useChallengeStore } from "@/stores/useChallengeStore";
 import type { Challenge, ChallengePreviewState, ChallengeStepId, ChallengeStepStatus, ChallengeVariant } from "@/types/challenge";
@@ -32,6 +33,14 @@ function stepStatus(id: ChallengeStepId, state: ChallengePreviewState, isAuthed:
   return "pending";
 }
 
+/** Stock left after every local request; a forced `gift-sent` preview counts its own example request. */
+function shirtsLeft(state: ChallengePreviewState): number {
+  const requests = useGiftStore.getState().requests;
+  const userId = useAppStore.getState().session?.user.id;
+  const previewRequest = state === "gift-sent" && !(userId && requests[userId]) ? 1 : 0;
+  return Math.max(0, CHALLENGE_SHIRTS.left - Object.keys(requests).length - previewRequest);
+}
+
 /** Example challenge; `loading` never resolves and `error` rejects so each screen state can be reviewed. */
 export async function getChallenge(state: ChallengePreviewState, isAuthed: boolean, variant: ChallengeVariant = "b"): Promise<Challenge> {
   if (state === "loading") return new Promise<Challenge>(() => undefined);
@@ -50,7 +59,7 @@ export async function getChallenge(state: ChallengePreviewState, isAuthed: boole
     total: steps.length,
     maxPoints: steps.reduce((sum, step) => sum + step.points, 0),
     shirtsTotal: CHALLENGE_SHIRTS.total,
-    shirtsLeft: (state === "shirts-out" || state === "gift-soldout") ? 0 : CHALLENGE_SHIRTS.left,
+    shirtsLeft: (state === "shirts-out" || state === "gift-soldout") ? 0 : shirtsLeft(state),
   };
 }
 

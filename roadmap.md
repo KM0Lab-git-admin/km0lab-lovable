@@ -1,3 +1,4 @@
+- [x] Contador real de samarretes (baja con cada petición) y hoja «Com és la samarreta?» desde Inicio; pendiente la foto real de la samarreta (ahora dibujo orientativo).
 - [x] Final del reto: petición de samarreta y Bases en hojas completas con reutilización de mercancía y lector legal; cuatro estados, enlaces conservan formulario, navegador 360/390 y ca/es/en, 369 pruebas y compilación/revisión correctas; informe y pausa para revisión.
 - [x] Cuestionario del paso 5: hoja completa con seis preguntas, consentimiento opcional y una entrega por cuenta con +200 locales; estados survey-loading/error/sent, navegador 360/390 y ca/es/en, 361 pruebas, compilación y revisión sin incidencias; informe y pausa para revisión.
 - [x] Completar Comerços del reto: A tres nombres distintos y envío, B tres escaneos de cinco con +100 hasta 300; reloj del amigo y Respondre; 349 pruebas, navegador 360/390 y ca/es/en, compilación y lint correctos; informe y pausa para revisión.

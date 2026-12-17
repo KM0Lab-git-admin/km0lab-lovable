@@ -29,6 +29,8 @@ import { useInviteSummary } from "@/hooks/use-invite-summary";
 import { useSetHomeTown, useTerritory } from "@/hooks/use-territory";
 import { useScopeNews } from "@/hooks/use-scope-news";
 import TownPickerSheet from "@/components/TownPickerSheet";
+import ChallengeShirtSheet from "@/components/ChallengeShirtSheet";
+import { Button } from "@/components/ui/button";
 import DemoQrHomeCard from "@/components/DemoQrHomeCard";
 import DemoVideoSheet from "@/components/DemoVideoSheet";
 import { useDemoQrShops, useDemoVideo } from "@/hooks/use-demo-qr";
@@ -89,6 +91,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
   const scopeNews = useScopeNews();
   const setHomeTown = useSetHomeTown();
   const [townPickerOpen, setTownPickerOpen] = useState(false);
+  const [shirtOpen, setShirtOpen] = useState(false);
   const scope: HomeScopeProps | undefined = territory.isGrouped && territory.homeTown ? {
     homeTownName: territory.homeTown.name,
     nearbyTownNames: territory.nearbyTowns.map(town => town.name),
@@ -186,7 +189,10 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
     showcaseBadge: isShowcase,
     demoCard: isShowcase
       ? demoQr.data ? <DemoQrHomeCard scanned={demoQr.data.scannedCount} total={demoQr.data.total} lang={lang} onOpen={() => navigate("/demo-qr")} /> : null
-      : challenge.data ? <DemoQrHomeCard scanned={challenge.data.doneCount} total={challenge.data.total} lang={lang} onOpen={() => navigate("/repte")} title={t("challenge.title", lang)} icon={Trophy} showBar note={challenge.data.shirtsLeft > 0 ? tf("challenge.shirts_left", lang, { n: challenge.data.shirtsLeft, total: challenge.data.shirtsTotal }) : t("challenge.shirts_out", lang)} /> : null,
+      : challenge.data ? <div className="space-y-1">
+          <DemoQrHomeCard scanned={challenge.data.doneCount} total={challenge.data.total} lang={lang} onOpen={() => navigate("/repte")} title={t("challenge.title", lang)} icon={Trophy} showBar note={challenge.data.shirtsLeft > 0 ? tf("challenge.shirts_left", lang, { n: challenge.data.shirtsLeft, total: challenge.data.shirtsTotal }) : t("challenge.shirts_out", lang)} />
+          <Button type="button" variant="bubbleLink" onClick={() => setShirtOpen(true)} className="px-3 text-sm underline">{t("challenge.shirt.link", lang)}</Button>
+        </div> : null,
     hasAlerts: hasUnread,
     onToggleAlerts: openNotifications,
     greeting,
@@ -247,6 +253,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
               container={sheetContainer}
             />
           )}
+          {!isShowcase && challenge.data && <ChallengeShirtSheet open={shirtOpen} onClose={() => setShirtOpen(false)} lang={lang} container={sheetContainer} shirtsLeft={challenge.data.shirtsLeft} shirtsTotal={challenge.data.shirtsTotal} />}
           <DemoVideoSheet open={isShowcase && demoVideo.open} lang={lang} container={sheetContainer} onStart={demoVideo.close} onSkip={demoVideo.close} />
           <NotificationsOverlay
             open={notifOpen}

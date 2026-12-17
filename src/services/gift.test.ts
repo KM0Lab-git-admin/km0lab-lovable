@@ -51,4 +51,17 @@ describe("challenge T-shirt request", () => {
       for (const placeholder of ["[adreça]", "[data inici]", "[data fi]", "info@km0lab.com", "Albert Malleu Poch"]) expect(text).toContain(placeholder);
     }
   });
+  it("counts down the T-shirts left with every request and never below zero", async () => {
+    expect((await getChallenge("default", true)).shirtsLeft).toBe(25);
+    await submitGiftRequest(request, context);
+    expect((await getChallenge("default", true)).shirtsLeft).toBe(24);
+    useAppStore.setState({ session: { user: { id: "gift-other", email: "other@example.test" }, createdAt: "2026-12-17" } });
+    await submitGiftRequest(request, context);
+    expect((await getChallenge("default", true)).shirtsLeft).toBe(23);
+    useGiftStore.setState({ requests: Object.fromEntries(Array.from({ length: 30 }, (_, index) => [`u${index}`, request])) });
+    expect((await getChallenge("default", true)).shirtsLeft).toBe(0);
+  });
+  it("counts the example request of the forced sent preview", async () => {
+    expect((await getChallenge("gift-sent", true)).shirtsLeft).toBe(24);
+  });
 });
