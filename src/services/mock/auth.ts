@@ -95,12 +95,14 @@ export const loginWithProvider = async (
     user: { id: `mock-${provider}-${account.subject}`, email: account.email },
     createdAt: new Date().toISOString(),
   };
+  const registrationWelcome = !store.profiles[session.user.id] && !store.isShowcase &&
+    store.postalCode === "08380";
   store.setSession(session);
   ensureProfileSeed(session.user, { postal_code: store.postalCode ?? undefined, town: store.town ?? undefined });
   if (!readMethods(session.user.id)) {
     writeMethods(session.user.id, { createdWith: provider, emailLinkedAt: session.createdAt, providers: [{ provider, linkedAt: session.createdAt }], referralReference: meta?.referralReference ?? null });
   }
-  return { error: null };
+  return { error: null, registrationWelcome };
 };
 
 /** Sign-in methods of the signed-in user; `?methods=` drives preview states. */
@@ -152,7 +154,7 @@ export const requestOtp = async (
 export const verifyOtp = async (
   email: string,
   code: string,
-): Promise<{ error: { message: string } | null }> => {
+): Promise<AccessResult> => {
   // Prototipo: no se envían correos reales. Cualquier email entra con el
   // código de demostración DEMO_OTP_CODE.
   if (code !== DEMO_OTP_CODE) return { error: { message: "Código no válido" } };
@@ -169,13 +171,15 @@ export const verifyOtp = async (
     createdAt: new Date().toISOString(),
   };
 
+  const registrationWelcome = !store.profiles[session.user.id] && !store.isShowcase &&
+    (store.pendingOtp?.postal_code ?? store.postalCode) === "08380";
   store.setSession(session);
   store.setPendingOtp(null);
   ensureProfileSeed(session.user, {
     postal_code: pending?.postal_code ?? store.postalCode ?? undefined,
     town: pending?.town ?? store.town ?? undefined,
   });
-  return { error: null };
+  return { error: null, registrationWelcome };
 };
 
 export const signOut = async (): Promise<void> => {

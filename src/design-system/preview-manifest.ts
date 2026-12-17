@@ -143,6 +143,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     path: "/login", headerNotes: "BrandedFrame conservado: logo centrado sin cambios, cabecera a 0px del borde interior y volver de 44px en la posición izquierda existente.",
     states: [
       { id: "default", label: "Elegir puerta (P1)", src: "/login", notes: "Paso choose: contenido arriba bajo la marca, casilla sin edad obligatoria (enlaces LEGAL_ROUTES), «Continuar amb el correu», divisor «o», fila de tres iconos de red de 40px en el orden de useAccessDoors con nombre accesible «Continuar amb …», y enlace plegado «T'ha convidat algú?». Sin marcar la casilla las puertas avisan y no avanzan. Iconos de 40px, radio 4px: Google oficial 40×40 sin tocar, Facebook y Apple sobre su color de marca. Invitación plegada opcional salvo ref; sin aviso de código de prueba. Cabe sin scroll a 360×690 y 375×667." },
+      { id: "registration-welcome", label: "Bienvenida Malgrat", src: "/login", notes: "Seleccionar Malgrat 08380, sin cuenta previa, aceptar y registrarse por Google/Apple: ventana de agradecimiento. Continuar conserva el destino. No aparece al volver a entrar ni en otros pueblos." },
       { id: "iphone", label: "iPhone (correo + Apple)", src: "/login?platform=iphone", notes: "useAccessDoors da solo Apple." },
       { id: "one-provider", label: "Una red", src: "/login?providers=google", notes: "Subconjunto de redes por ?providers=." },
       { id: "no-providers", label: "Sin redes", src: "/login?providers=", notes: "Solo correo, sin divisor ni línea de datos." },
@@ -163,7 +164,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
         id: "default",
         label: "Por defecto",
         src: "/check-email?email=preview%40km0lab.com",
-        notes: "Sin ?email redirige a /login; el query param sustituye al state de navegación. Sin aviso de código de prueba; verificación intacta.",
+        notes: "Sin ?email redirige a /login; el query param sustituye al state de navegación. Sin aviso de código de prueba. Primera alta con Malgrat 08380 y código 123456: bienvenida de agradecimiento antes del destino; otros pueblos y cuentas existentes no la muestran.",
       },
     ],
   },

@@ -1,3 +1,5 @@
+import RegistrationWelcome from "@/components/RegistrationWelcome";
+import { useRegistrationWelcome } from "@/hooks/use-registration-welcome";
 import { useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -29,6 +31,7 @@ const EMAIL_ERROR_KEYS = { required: "login.error_email", invalid: "access.email
  */
 const Login = () => {
   const navigate = useNavigate();
+  const welcome = useRegistrationWelcome();
   const location = useLocation();
   const { postalCode, town } = useLocationContext();
   const [searchParams] = useSearchParams();
@@ -57,14 +60,14 @@ const Login = () => {
   const handleProvider = async (provider: AccessProvider) => {
     setSocialNotice(null);
     setBusyProvider(provider);
-    const { error, cancelled } = await loginWithProvider(provider, { referralReference });
+    const { error, cancelled, registrationWelcome } = await loginWithProvider(provider, { referralReference });
     setBusyProvider(null);
     if (cancelled) return;
     if (error?.code === "pilot_full") { setPilotFull(true); return; }
     if (error?.code === "email_missing") { setEmailError(null); setEmailRequestProvider(provider); setStep("email-request"); return; }
     if (error) { setSocialNotice(getAccessNotice(provider, error, lang)); return; }
     const safeReturnTo = returnTo?.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/home?welcome=1";
-    navigate(safeReturnTo, { replace: true });
+    welcome.complete(safeReturnTo, registrationWelcome);
   };
 
   const handleEmailSubmit = async () => {
@@ -107,6 +110,7 @@ const Login = () => {
 
   return (
     <BrandedFrame onBack={back} backAriaLabel={t("common.back", lang)}>
+      <RegistrationWelcome open={welcome.open} onContinue={welcome.continueToDestination} lang={lang} />
       <motion.div
         key={step}
         initial={{ opacity: 0, y: 12 }}

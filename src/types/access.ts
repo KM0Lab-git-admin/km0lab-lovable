@@ -16,6 +16,8 @@ export interface AccessError {
 }
 
 export interface AccessResult {
+  /** First local registration in the Malgrat pilot, never a returning sign-in. */
+  registrationWelcome?: boolean;
   error: AccessError | null;
   cancelled?: boolean;
 }

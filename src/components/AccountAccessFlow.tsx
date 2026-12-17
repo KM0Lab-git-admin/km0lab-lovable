@@ -1,3 +1,5 @@
+import RegistrationWelcome from "@/components/RegistrationWelcome";
+import { useRegistrationWelcome } from "@/hooks/use-registration-welcome";
 import { useRef, useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AccountAccessSheet from "@/components/AccountAccessSheet";
@@ -33,6 +35,7 @@ interface AccountAccessFlowProps {
 /** Presentation-owned account flow, shared by locked tabs and reward CTAs. */
 const AccountAccessFlow = ({ isAuthed, container, children }: AccountAccessFlowProps) => {
   const navigate = useNavigate();
+  const welcome = useRegistrationWelcome();
   const [searchParams, setSearchParams] = useSearchParams();
   const { lang } = useLang();
   const [target, setTarget] = useState<AccountAccessTarget | null>(() => {
@@ -96,7 +99,7 @@ const AccountAccessFlow = ({ isAuthed, container, children }: AccountAccessFlowP
       if (result.error?.code === "pilot_full") { setPilotFull(true); return; }
       if (result.error?.code === "email_missing") { setError(null); setEmailRequestProvider(provider); return; }
       if (result.error) { setSocialError({ provider, error: result.error }); return; }
-      navigate(destination, { replace: true });
+      welcome.complete(destination, result.registrationWelcome);
     } catch {
       if (version === requestVersion.current) setSocialError({ provider, error: { code: "provider_failed", message: "Provider unavailable" } });
     } finally {
@@ -108,6 +111,7 @@ const AccountAccessFlow = ({ isAuthed, container, children }: AccountAccessFlowP
   const access = { target: isAuthed ? null : target, submitting, error, open, close, continueWithEmail, login };
   return <>
     {children(access)}
+    <RegistrationWelcome open={welcome.open} onContinue={welcome.continueToDestination} lang={lang} container={container} />
     <AccountAccessSheet target={access.target} lang={lang} container={container} submitting={submitting} error={error} onClose={close} onContinue={continueWithEmail} onLogin={login} busyProvider={busyProvider} socialError={socialError} pilotFull={pilotFull} emailRequestProvider={emailRequestProvider} onBackToDoors={() => { setEmailRequestProvider(null); setError(null); }} onProvider={continueWithProvider} onExplore={() => navigate("/home")} />
   </>;
 };

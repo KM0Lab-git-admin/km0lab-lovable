@@ -1,3 +1,5 @@
+import RegistrationWelcome from "@/components/RegistrationWelcome";
+import { useRegistrationWelcome } from "@/hooks/use-registration-welcome";
 import { useState, useEffect, useRef, KeyboardEvent, ClipboardEvent } from "react";
 import { useNavigate, useLocation, useSearchParams, Navigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -23,6 +25,7 @@ interface LocationState {
  */
 const CheckEmail = () => {
   const navigate = useNavigate();
+  const welcome = useRegistrationWelcome();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const state = (location.state ?? {}) as LocationState;
@@ -52,7 +55,7 @@ const CheckEmail = () => {
   const verify = async (code: string) => {
     if (verifying) return;
     setVerifying(true);
-    const { error } = await verifyOtp(email, code);
+    const { error, registrationWelcome } = await verifyOtp(email, code);
     if (error) {
       toast.error(t("otp.toast_wrong", lang));
       setDigits(Array(CODE_LENGTH).fill(""));
@@ -64,7 +67,7 @@ const CheckEmail = () => {
     const safeReturnTo = state.returnTo?.startsWith("/") && !state.returnTo.startsWith("//")
       ? state.returnTo
       : "/home?welcome=1";
-    navigate(safeReturnTo, { replace: true });
+    welcome.complete(safeReturnTo, registrationWelcome);
   };
 
   const handleChange = (idx: number, value: string) => {
@@ -113,6 +116,7 @@ const CheckEmail = () => {
 
   return (
     <BrandedFrame onBack={() => navigate(-1)} backAriaLabel={t("common.back", lang)}>
+      <RegistrationWelcome open={welcome.open} onContinue={welcome.continueToDestination} lang={lang} />
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
