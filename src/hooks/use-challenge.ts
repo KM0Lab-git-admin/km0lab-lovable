@@ -1,3 +1,4 @@
+import { useSurveyStore } from "@/stores/useSurveyStore";
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
@@ -20,8 +21,9 @@ export function useChallenge(forcedAuthed?: boolean) {
   const businessInvited = useChallengeStore(store => store.businessInvited);
   const shopSuggestions = useChallengeStore(store => store.shopSuggestions);
   const scannedShops = useChallengeStore(store => store.scannedShops);
+  const surveyRecord = useSurveyStore(store => userId ? store.records[userId] : undefined);
   const client = useQueryClient();
-  const query = useQuery({ queryKey: ["challenge", userId, state, variant, isAuthed, friendInvited, businessInvited, shopSuggestions, scannedShops], queryFn: () => getChallenge(state, isAuthed, variant), retry: false });
+  const query = useQuery({ queryKey: ["challenge", userId, state, variant, isAuthed, friendInvited, businessInvited, shopSuggestions, scannedShops, surveyRecord], queryFn: () => getChallenge(state, isAuthed, variant), retry: false });
 
   const reload = useCallback(() => {
     if (state === "error" || state === "loading") { const next = new URLSearchParams(params); next.delete("state"); setParams(next, { replace: true }); }

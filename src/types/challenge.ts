@@ -27,5 +27,5 @@ export interface Challenge {
 }
 
 /** Preview-only overrides read from `?state=` and `?variant=`. */
-export type ChallengePreviewState = "shops-0" | "shops-1" | "shops-3" | "empty" | "default" | "guest" | "loading" | "error" | "all-done" | "friend-pending" | "friend-registered" | "shirts-out";
+export type ChallengePreviewState = "survey-sent" | "survey-loading" | "survey-error" | "shops-0" | "shops-1" | "shops-3" | "empty" | "default" | "guest" | "loading" | "error" | "all-done" | "friend-pending" | "friend-registered" | "shirts-out";
 export type ChallengeVariant = "a" | "b";

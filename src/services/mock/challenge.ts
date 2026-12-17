@@ -1,3 +1,4 @@
+import { useSurveyStore } from "@/stores/useSurveyStore";
 import { z } from "zod";
 import { CATEGORIES_ADHERITS } from "@/data/comerciosAdheridos";
 import { loadMockAccount } from "@/services/mock/account";
@@ -10,7 +11,7 @@ import { useChallengeStore } from "@/stores/useChallengeStore";
 import type { Challenge, ChallengePreviewState, ChallengeStepId, ChallengeStepStatus, ChallengeVariant } from "@/types/challenge";
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-const STATES: ChallengePreviewState[] = ["shops-0", "shops-1", "shops-3", "empty", "guest", "loading", "error", "all-done", "friend-pending", "friend-registered", "shirts-out"];
+const STATES: ChallengePreviewState[] = ["survey-sent", "survey-loading", "survey-error", "shops-0", "shops-1", "shops-3", "empty", "guest", "loading", "error", "all-done", "friend-pending", "friend-registered", "shirts-out"];
 
 export const parseChallengeState = (value: string | null): ChallengePreviewState =>
   STATES.find(state => state === value) ?? "default";
@@ -25,6 +26,7 @@ function stepStatus(id: ChallengeStepId, state: ChallengePreviewState, isAuthed:
     if (state === "friend-registered") return "done";
     return state === "friend-pending" || friendInvited ? "invited" : "pending";
   }
+  if (id === "survey") return state === "survey-sent" || !!useSurveyStore.getState().records[useAppStore.getState().session?.user.id ?? ""] ? "done" : "pending";
   if (id === "shops") return shopsDone ? "done" : "pending";
   if (id === "business") return businessInvited ? "done" : "pending";
   return "pending";
