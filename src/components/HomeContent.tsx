@@ -10,7 +10,7 @@ import EarnPointsCard from "@/components/EarnPointsCard";
 import RewardsPreview from "@/components/RewardsPreview";
 import MerchantPromosPreview from "@/components/MerchantPromosPreview";
 import InviteHomeCard from "@/components/InviteHomeCard";
-import BottomTabs from "@/components/AccountBottomTabs";
+import BottomTabs from "@/components/BottomTabs";
 import type { HomeTab } from "@/components/BottomTabs";
 import { Button } from "@/components/ui/button";
 import SectionHeader from "@/components/SectionHeader";
@@ -56,6 +56,7 @@ export interface HomeContentProps {
   activeTab: HomeTab;
   isAuthed: boolean;
   onLogin: (tab?: HomeTab) => void;
+  onTabAccess: (tab?: HomeTab) => void;
   onHowItWorks: () => void;
   onHome: () => void;
   onProfile: () => void;
@@ -128,6 +129,7 @@ const HomeContent = ({
   activeTab,
   isAuthed,
   onLogin,
+  onTabAccess,
   onHowItWorks,
   onHome,
   onProfile,
@@ -218,7 +220,7 @@ const HomeContent = ({
       <BottomTabs
         activeTab={activeTab}
         isAuthed={isAuthed}
-        onLogin={onLogin}
+        onLogin={onTabAccess}
         onHome={onHome}
         onProfile={onProfile}
         onPoints={onPoints}

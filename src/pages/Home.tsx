@@ -12,6 +12,7 @@ import { t, tf } from "@/lib/i18n";
 import { usePreviewState, getContentPath } from "@/hooks/use-preview-state";
 import { useAppStore } from "@/stores/useAppStore";
 import HomeContent from "@/components/HomeContent";
+import AccountAccessFlow from "@/components/AccountAccessFlow";
 
 import NotificationsOverlay from "@/components/NotificationsOverlay";
 import PointsRewardOverlay from "@/components/PointsRewardOverlay";
@@ -196,6 +197,16 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
   const nextReward = rewards.find(reward => reward.costPoints > points)?.title;
 
   const reloadContent = () => preview.retry(() => { reloadEvents(); scopeNews.reload(); reloadRewards(); });
+  const buildDemoRoute = (onStart: () => void) => !isShowcase ? undefined
+    : challenge.loading && !routeData ? <div aria-busy data-testid="demo-route-loading" className="h-72 animate-pulse rounded-3xl bg-muted" />
+    : challenge.error ? <div role="alert" className="rounded-3xl bg-card p-4 shadow-[var(--shadow-bubble)]"><p className="font-body text-sm text-destructive">{t("challenge.error", lang)}</p><Button variant="bubbleLink" onClick={challenge.reload}>{t("merchants.error.retry", lang)}</Button></div>
+    : routeData && routeData.total > 0 ? <DemoRouteCard challenge={routeData} isAuthed={challenge.isAuthed} lang={lang}
+        onVideo={demoVideo.replay} onStart={onStart} onLogin={goToLogin} onScan={() => navigate("/demo-qr")}
+        onInviteFriend={() => { void friendShare.share().then(challenge.markFriendInvited); }}
+        onInviteBusiness={() => { void businessShare.share().then(challenge.markBusinessInvited); }}
+        onFinish={() => setEndOpen(true)} />
+    : <p role="status" className="rounded-3xl bg-card p-4 font-ui text-sm text-km0-blue-900">{t("challenge.shops.upcoming", lang)}</p>;
+
   const sharedProps = {
     contentState: preview.state,
     isSample: preview.isSample,
@@ -205,15 +216,6 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
     showcaseBadge: isShowcase,
     // Demo only (town chosen after typing 00000): a real town never shows the poster, the route or the QR card.
     demoExplore: isShowcase ? <DemoExploreGrid townName={cityName} lang={lang} onOpen={id => modulesWithHandlers.find(module => module.id === id)?.onClick?.()} /> : undefined,
-    demoRoute: !isShowcase ? undefined
-      : challenge.loading && !routeData ? <div aria-busy data-testid="demo-route-loading" className="h-72 animate-pulse rounded-3xl bg-muted" />
-      : challenge.error ? <div role="alert" className="rounded-3xl bg-card p-4 shadow-[var(--shadow-bubble)]"><p className="font-body text-sm text-destructive">{t("challenge.error", lang)}</p><Button variant="bubbleLink" onClick={challenge.reload}>{t("merchants.error.retry", lang)}</Button></div>
-      : routeData && routeData.total > 0 ? <DemoRouteCard challenge={routeData} isAuthed={challenge.isAuthed} lang={lang}
-          onVideo={demoVideo.replay} onStart={goToLogin} onLogin={goToLogin} onScan={() => navigate("/demo-qr")}
-          onInviteFriend={() => { void friendShare.share().then(challenge.markFriendInvited); }}
-          onInviteBusiness={() => { void businessShare.share().then(challenge.markBusinessInvited); }}
-          onFinish={() => setEndOpen(true)} />
-      : <p role="status" className="rounded-3xl bg-card p-4 font-ui text-sm text-km0-blue-900">{t("challenge.shops.upcoming", lang)}</p>,
     hasAlerts: hasUnread,
     onToggleAlerts: openNotifications,
     greeting,
@@ -259,10 +261,11 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
 
 
   return (
+    <AccountAccessFlow isAuthed={isAuthed} container={sheetContainer}>{access => (
     <>
       <div className="w-full h-full bg-km0-beige-50 overflow-hidden flex justify-center">
         <div ref={setSheetContainer} className="relative w-full max-w-[430px] h-full flex flex-col overflow-hidden bg-km0-beige-50">
-          <HomeContent {...sharedProps} />
+          <HomeContent {...sharedProps} demoRoute={buildDemoRoute(() => access.open("puntos"))} onTabAccess={access.open} />
           {territory.territory && territory.isGrouped && (
             <TownPickerSheet
               open={townPickerOpen}
@@ -274,7 +277,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
               container={sheetContainer}
             />
           )}
-          <DemoVideoSheet open={isShowcase && demoVideo.open} lang={lang} container={sheetContainer} challenge={routeData} isAuthed={challenge.isAuthed} onStart={() => { demoVideo.close(); goToLogin(); }} onClose={demoVideo.close} />
+          <DemoVideoSheet open={isShowcase && demoVideo.open} lang={lang} container={sheetContainer} challenge={routeData} isAuthed={challenge.isAuthed} onStart={() => { demoVideo.close(); access.open("puntos"); }} onClose={demoVideo.close} />
           <DemoEndSheet open={isShowcase && endOpen} onClose={() => setEndOpen(false)} onAction={() => setEndOpen(false)} lang={lang} container={sheetContainer} />
           <NotificationsOverlay
             open={notifOpen}
@@ -304,6 +307,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
         </div>
       </div>
     </>
+    )}</AccountAccessFlow>
   );
 };
 
