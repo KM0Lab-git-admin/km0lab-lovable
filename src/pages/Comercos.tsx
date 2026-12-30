@@ -214,7 +214,7 @@ const Comercos = () => {
           <section className="relative flex-1 min-h-0 flex flex-col px-4 pt-3 pb-2 overflow-hidden">
             {/* Títol + subtítol */}
             <header className="shrink-0 mb-3">
-              <p className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-km0-coral-500 text-primary-foreground text-[11px] font-ui font-bold">
+              <p className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-km0-coral-400 text-primary-foreground text-[11px] font-ui font-bold">
                 <QrCode size={12} strokeWidth={2.4} />
                 {interpolate(t("merchants.points_notice", lang), { n: pointsConfig.scan })}
               </p>
