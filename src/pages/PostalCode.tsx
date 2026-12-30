@@ -16,6 +16,7 @@ import BubbleSheet from "@/components/BubbleSheet";
 import TownChoiceList from "@/components/TownChoiceList";
 import { useTownChoices } from "@/hooks/use-town-choices";
 import { useTownChoiceAccess } from "@/hooks/use-town-choice-access";
+import { useDemoMode } from "@/hooks/use-demo-mode";
 import { forgetTownChoice, rememberTownChoice } from "@/services/territory";
 import type { TownChoice } from "@/types/territory";
 
@@ -38,6 +39,7 @@ const PostalCode = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const townChoices = useTownChoices();
   const choiceAccess = useTownChoiceAccess();
+  const demoMode = useDemoMode();
 
   const isNumeric = /^\d*$/.test(value);
   const isChoiceCode = value === CHOICE_CODE;
@@ -124,7 +126,7 @@ const PostalCode = () => {
       <div className="w-full max-w-[390px] mx-auto flex flex-col gap-6 vertical-mobile:gap-7 min-h-full justify-center py-4">
         <motion.div
           layout
-          className={`relative w-full mx-auto shrink-0 rounded-3xl overflow-hidden shadow-lg transition-[max-width] duration-300 ${isArtReady ? "aspect-[4/3] max-w-[240px]" : "aspect-square max-w-[320px]"}`}
+          className={`relative w-full mx-auto shrink-0 rounded-3xl overflow-hidden shadow-lg transition-[max-width] duration-300 ${isArtReady ? "aspect-[4/3] max-w-[240px]" : demoMode ? "aspect-square max-w-[272px]" : "aspect-square max-w-[320px]"}`}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.45, delay: 0.15 }}
@@ -153,7 +155,7 @@ const PostalCode = () => {
         </motion.div>
 
         <motion.div
-          className="text-center px-2 min-h-[52px] flex items-center justify-center"
+          className={`text-center px-2 min-h-[52px] flex items-center justify-center ${demoMode ? "shrink-0" : ""}`}
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.25 }}
@@ -175,7 +177,9 @@ const PostalCode = () => {
           ) : (
             <motion.div key="default" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
               <h1 className="font-brand font-bold text-2xl text-primary leading-tight mb-2 vertical-mobile:mb-3">{t("postal.title", lang)}</h1>
-              <p className="font-body text-sm text-muted-foreground leading-relaxed">{t("postal.subtitle", lang)}</p>
+              {demoMode
+                ? <p role="note" data-testid="demo-postal-notice" className="font-ui text-sm font-bold leading-snug text-km0-blue-800 underline decoration-km0-yellow-500 decoration-2 underline-offset-4">{t("demo.postal_notice", lang)}</p>
+                : <p className="font-body text-sm text-muted-foreground leading-relaxed">{t("postal.subtitle", lang)}</p>}
             </motion.div>
           )}
         </motion.div>

@@ -16,9 +16,9 @@ const STEPS = ["demo.video.step1", "demo.video.step2", "demo.video.step3"] as co
 /** Intro to the demo; the 9:16 frame is a placeholder ready for a muted real video. */
 const DemoVideoSheet = ({ open, lang, container, onStart, onSkip }: DemoVideoSheetProps) => (
   <BubbleSheet open={open} onClose={onSkip} title={t("demo.video.title", lang)} lang={lang} container={container}
-    footer={<div className="flex flex-col items-center gap-1">
+    footer={<div className="flex flex-col items-center gap-2">
       <Button type="button" variant="bubblePrimary" className="w-full" onClick={onStart}>{t("demo.video.start", lang)}</Button>
-      <Button type="button" variant="bubbleLink" onClick={onSkip}>{t("demo.video.skip", lang)}</Button>
+      <Button type="button" variant="bubbleLink" onClick={onSkip} className="min-h-12 w-full rounded-full border-2 border-km0-blue-800 text-base text-km0-blue-900 underline underline-offset-4">{t("demo.video.skip", lang)}</Button>
     </div>}>
     <div className="flex flex-col items-center gap-4">
       <div data-testid="demo-video" className="relative aspect-[9/16] h-[min(46dvh,360px)] overflow-hidden rounded-3xl bg-km0-blue-800 shadow-[var(--shadow-bubble)]">

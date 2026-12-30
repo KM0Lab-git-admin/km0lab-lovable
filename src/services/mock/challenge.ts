@@ -1,4 +1,3 @@
-import { useSurveyStore } from "@/stores/useSurveyStore";
 import { z } from "zod";
 import { CATEGORIES_ADHERITS } from "@/data/comerciosAdheridos";
 import { loadMockAccount } from "@/services/mock/account";
@@ -6,13 +5,12 @@ import { useAppStore } from "@/stores/useAppStore";
 import { useMockAccountStore } from "@/stores/useMockAccountStore";
 import { accountTotals } from "@/types/mockAccount";
 import type { DemoQrScanResult } from "@/types/demoQr";
-import { useGiftStore } from "@/stores/useGiftStore";
-import { CHALLENGE_SHIRTS, CHALLENGE_STEPS, CHALLENGE_SHOPS, CHALLENGE_SHOPS_TARGET, CHALLENGE_SHOP_POINTS } from "@/data/challenge";
+import { CHALLENGE_STEPS, CHALLENGE_SHOPS, CHALLENGE_SHOPS_TARGET, CHALLENGE_SHOP_POINTS } from "@/data/challenge";
 import { useChallengeStore } from "@/stores/useChallengeStore";
 import type { Challenge, ChallengePreviewState, ChallengeStepId, ChallengeStepStatus, ChallengeVariant } from "@/types/challenge";
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-const STATES: ChallengePreviewState[] = ["gift-form", "gift-sent", "gift-error", "gift-soldout", "survey-sent", "survey-loading", "survey-error", "shops-0", "shops-1", "shops-3", "empty", "guest", "loading", "error", "all-done", "friend-pending", "friend-registered", "shirts-out"];
+const STATES: ChallengePreviewState[] = ["shops-0", "shops-1", "shops-3", "empty", "guest", "loading", "error", "all-done", "friend-pending", "friend-registered"];
 
 export const parseChallengeState = (value: string | null): ChallengePreviewState =>
   STATES.find(state => state === value) ?? "default";
@@ -21,24 +19,16 @@ export const parseChallengeVariant = (value: string | null): ChallengeVariant =>
 function stepStatus(id: ChallengeStepId, state: ChallengePreviewState, isAuthed: boolean, shopsDone: boolean): ChallengeStepStatus {
   if (!isAuthed) return "pending";
   if (id === "register" || state === "all-done") return "done";
-  const { friendInvited, businessInvited } = useChallengeStore.getState();
+  const { friendInvited, friendRegistered, businessInvited } = useChallengeStore.getState();
   if (id === "friend") {
     // The friend step is only done once the friend signs up, never by sharing.
-    if (state === "friend-registered") return "done";
-    return state === "friend-pending" || friendInvited ? "invited" : "pending";
+    if (state === "friend-pending") return "invited";
+    if (state === "friend-registered" || friendRegistered) return "done";
+    return friendInvited ? "invited" : "pending";
   }
-  if (id === "survey") return state === "survey-sent" || !!useSurveyStore.getState().records[useAppStore.getState().session?.user.id ?? ""] ? "done" : "pending";
   if (id === "shops") return shopsDone ? "done" : "pending";
   if (id === "business") return businessInvited ? "done" : "pending";
   return "pending";
-}
-
-/** Stock left after every local request; a forced `gift-sent` preview counts its own example request. */
-function shirtsLeft(state: ChallengePreviewState): number {
-  const requests = useGiftStore.getState().requests;
-  const userId = useAppStore.getState().session?.user.id;
-  const previewRequest = state === "gift-sent" && !(userId && requests[userId]) ? 1 : 0;
-  return Math.max(0, CHALLENGE_SHIRTS.left - Object.keys(requests).length - previewRequest);
 }
 
 /** Example challenge; `loading` never resolves and `error` rejects so each screen state can be reviewed. */
@@ -58,12 +48,12 @@ export async function getChallenge(state: ChallengePreviewState, isAuthed: boole
     doneCount: steps.filter(step => step.status === "done").length,
     total: steps.length,
     maxPoints: steps.reduce((sum, step) => sum + step.points, 0),
-    shirtsTotal: CHALLENGE_SHIRTS.total,
-    shirtsLeft: (state === "shirts-out" || state === "gift-soldout") ? 0 : shirtsLeft(state),
   };
 }
 
 export const markChallengeFriendInvited = (): void => useChallengeStore.getState().markFriendInvited();
+/** Example only: stands in for the invited friend finishing their sign-up. */
+export const markChallengeFriendRegistered = (): void => useChallengeStore.getState().markFriendRegistered();
 /** Inviting a business counts once, when the neighbour comes back from sharing. */
 export const markChallengeBusinessInvited = (): void => useChallengeStore.getState().markBusinessInvited();
 
@@ -85,8 +75,11 @@ export async function submitChallengeShops(names: string[]): Promise<void> {
   useChallengeStore.getState().submitShops(userId, parsed);
 }
 
+/** The route starts with no scans; only explicit preview states pre-scan businesses. */
+const seededScans = (state: ChallengePreviewState): number => state === "shops-1" ? 1 : state === "shops-3" || state === "all-done" ? 3 : 0;
+
 function challengeShops(state: ChallengePreviewState) {
-  const seedCount = state === "shops-0" ? 0 : state === "shops-3" || state === "all-done" ? 3 : 1;
+  const seedCount = seededScans(state);
   const scanned = new Set([...CHALLENGE_SHOPS.slice(0, seedCount).map(shop => shop.id), ...(useChallengeStore.getState().scannedShops?.[useAppStore.getState().session?.user.id ?? ""]?.[state] ?? [])]);
   return (state === "empty" ? [] : CHALLENGE_SHOPS).map((shop, index) => ({ ...shop, order: index + 1, kind: "shop" as const, categoryEmoji: CATEGORIES_ADHERITS.find(category => category.slug === shop.categorySlug)?.emoji ?? "🏷️", qrPayload: `KM0-CHALLENGE:${shop.id}`, scanned: scanned.has(shop.id) }));
 }
@@ -118,7 +111,7 @@ async function seedShopCredits(state: ChallengePreviewState): Promise<void> {
   const userId = useAppStore.getState().session?.user.id;
   if (!userId || state === "guest" || state === "empty") return;
   await loadMockAccount(userId);
-  const count = state === "shops-0" ? 0 : state === "shops-3" || state === "all-done" ? 3 : 1;
+  const count = seededScans(state);
   const account = useMockAccountStore.getState().accounts[userId];
   const seeds = CHALLENGE_SHOPS.slice(0, count).filter(shop => !account.transactions.some(tx => tx.id === `challenge-scan-${state}-${shop.id}`)).map(shop => ({
     id: `challenge-scan-${state}-${shop.id}`, type: "scan" as const, conceptKey: "points.history.type.scan" as const, place: shop.name, date: new Date().toISOString(), points: CHALLENGE_SHOP_POINTS,

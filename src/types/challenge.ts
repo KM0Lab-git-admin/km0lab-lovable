@@ -1,6 +1,6 @@
 import type { DemoQrShop } from "@/types/demoQr";
-/** Town challenge: five steps, points per step and a limited T-shirt promotion. */
-export type ChallengeStepId = "register" | "friend" | "business" | "shops" | "survey";
+/** Four-step route with points per step. */
+export type ChallengeStepId = "register" | "shops" | "friend" | "business";
 /** `invited` only applies to the friend step: shared, waiting for the friend to sign up. */
 export type ChallengeStepStatus = "pending" | "invited" | "done";
 
@@ -22,10 +22,8 @@ export interface Challenge {
   doneCount: number;
   total: number;
   maxPoints: number;
-  shirtsTotal: number;
-  shirtsLeft: number;
 }
 
 /** Preview-only overrides read from `?state=` and `?variant=`. */
-export type ChallengePreviewState = "gift-form" | "gift-sent" | "gift-error" | "gift-soldout" | "survey-sent" | "survey-loading" | "survey-error" | "shops-0" | "shops-1" | "shops-3" | "empty" | "default" | "guest" | "loading" | "error" | "all-done" | "friend-pending" | "friend-registered" | "shirts-out";
+export type ChallengePreviewState = "shops-0" | "shops-1" | "shops-3" | "empty" | "default" | "guest" | "loading" | "error" | "all-done" | "friend-pending" | "friend-registered";
 export type ChallengeVariant = "a" | "b";

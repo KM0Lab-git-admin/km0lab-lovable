@@ -27,7 +27,7 @@ const ChallengeShopsSheet = ({ open, onClose, container, lang, variant, data, is
     finally { setScanningId(null); }
   };
   return <>
-    <BubbleSheet open={open && !qrShop} onClose={onClose} container={container} lang={lang} title={t(variant === "a" ? "challenge.shops.title" : "challenge.step.shops", lang)}>
+    <BubbleSheet open={open && !qrShop} onClose={onClose} container={container} lang={lang} title={t(variant === "a" ? "challenge.shops.title" : "challenge.step.shops_scan", lang)}>
       {variant === "a" ? <ChallengeShopSuggestions lang={lang} submitted={data?.shopsSubmitted ?? false} onSubmit={onSubmit} /> : data && <div className="space-y-4">
         <DemoQrProgress scanned={data.shopsScanned} total={data.shopsTarget} lang={lang} />
         {error && <p role="alert" className="font-ui text-sm text-destructive">{t("demo.qr.scan_error", lang)}</p>}

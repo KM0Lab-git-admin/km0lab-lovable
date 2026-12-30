@@ -29,11 +29,10 @@ import { useInviteSummary } from "@/hooks/use-invite-summary";
 import { useSetHomeTown, useTerritory } from "@/hooks/use-territory";
 import { useScopeNews } from "@/hooks/use-scope-news";
 import TownPickerSheet from "@/components/TownPickerSheet";
-import ChallengeShirtSheet from "@/components/ChallengeShirtSheet";
-import { Button } from "@/components/ui/button";
 import DemoQrHomeCard from "@/components/DemoQrHomeCard";
 import DemoVideoSheet from "@/components/DemoVideoSheet";
-import { useDemoQrShops, useDemoVideo } from "@/hooks/use-demo-qr";
+import { useDemoVideo } from "@/hooks/use-demo-qr";
+import { useDemoTown } from "@/hooks/use-demo-mode";
 import { useChallenge } from "@/hooks/use-challenge";
 import { Trophy } from "lucide-react";
 import type { HomeScopeProps } from "@/components/HomeContent";
@@ -54,8 +53,8 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
   const { lang } = useLang();
   const isShowcase = useAppStore(s => s.isShowcase);
   const navigate = useNavigate();
-  const demoQr = useDemoQrShops();
   const demoVideo = useDemoVideo(isShowcase);
+  const demoTown = useDemoTown();
   const preview = usePreviewState(false, false, false);
   const contentPath = (path: string) => getContentPath(path, preview.isSample ? "sample" : "live");
 
@@ -91,7 +90,6 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
   const scopeNews = useScopeNews();
   const setHomeTown = useSetHomeTown();
   const [townPickerOpen, setTownPickerOpen] = useState(false);
-  const [shirtOpen, setShirtOpen] = useState(false);
   const scope: HomeScopeProps | undefined = territory.isGrouped && territory.homeTown ? {
     homeTownName: territory.homeTown.name,
     nearbyTownNames: territory.nearbyTowns.map(town => town.name),
@@ -187,12 +185,10 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
     cityName,
     townArtSrc: territory.loading ? null : territory.homeTown?.artUrl,
     showcaseBadge: isShowcase,
-    demoCard: isShowcase
-      ? demoQr.data ? <DemoQrHomeCard scanned={demoQr.data.scannedCount} total={demoQr.data.total} lang={lang} onOpen={() => navigate("/demo-qr")} /> : null
-      : challenge.data ? <div className="space-y-1">
-          <DemoQrHomeCard scanned={challenge.data.doneCount} total={challenge.data.total} lang={lang} onOpen={() => navigate("/repte")} title={t("challenge.title", lang)} icon={Trophy} showBar note={challenge.data.shirtsLeft > 0 ? tf("challenge.shirts_left", lang, { n: challenge.data.shirtsLeft, total: challenge.data.shirtsTotal }) : t("challenge.shirts_out", lang)} />
-          <Button type="button" variant="bubbleLink" onClick={() => setShirtOpen(true)} className="px-3 text-sm underline">{t("challenge.shirt.link", lang)}</Button>
-        </div> : null,
+    demoCard: isShowcase || challenge.data ? <div className="space-y-2">
+        {isShowcase && <p role="note" data-testid="demo-poster" className="text-center font-body text-xs text-muted-foreground">{tf("demo.poster", lang, { poble: demoTown })}</p>}
+        {challenge.data && challenge.data.total > 0 && <DemoQrHomeCard scanned={challenge.data.doneCount} total={challenge.data.total} lang={lang} onOpen={() => navigate("/repte")} title={t("challenge.title", lang)} icon={Trophy} showBar note={tf("challenge.max_points", lang, { points: challenge.data.maxPoints })} />}
+      </div> : null,
     hasAlerts: hasUnread,
     onToggleAlerts: openNotifications,
     greeting,
@@ -253,7 +249,6 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
               container={sheetContainer}
             />
           )}
-          {!isShowcase && challenge.data && <ChallengeShirtSheet open={shirtOpen} onClose={() => setShirtOpen(false)} lang={lang} container={sheetContainer} shirtsLeft={challenge.data.shirtsLeft} shirtsTotal={challenge.data.shirtsTotal} />}
           <DemoVideoSheet open={isShowcase && demoVideo.open} lang={lang} container={sheetContainer} onStart={demoVideo.close} onSkip={demoVideo.close} />
           <NotificationsOverlay
             open={notifOpen}

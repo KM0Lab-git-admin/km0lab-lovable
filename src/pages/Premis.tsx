@@ -13,6 +13,8 @@ import AccountBottomTabs from "@/components/AccountBottomTabs";
 import AccountAccessFlow from "@/components/AccountAccessFlow";
 import RedeemBalanceOverlay from "@/components/RedeemBalanceOverlay";
 import RedeemMerchandiseOverlay from "@/components/RedeemMerchandiseOverlay";
+import DemoEndSheet from "@/components/DemoEndSheet";
+import { useAppStore } from "@/stores/useAppStore";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useDragScroll } from "@/hooks/use-drag-scroll";
@@ -104,6 +106,8 @@ const Premis = () => {
   const account = useAccount();
   const points = account.balance;
   const [redeeming, setRedeeming] = useState<Reward | null>(null);
+  const isShowcase = useAppStore(state => state.isShowcase);
+  const [demoEndOpen, setDemoEndOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const [topTab, setTopTab] = useState<TopTab>(searchParams.get("tab") === "promos" ? "promos" : "rewards");
   const [filter, setFilter] = useState<"all" | RewardCategory>("all");
@@ -124,19 +128,21 @@ const Premis = () => {
         {preview.state !== "ready" ? <ScreenStatus state={preview.state} emptyKey="rewards.empty" onRetry={() => preview.retry(reload)} />
           : <div className="flex flex-col gap-4">{filtered.map(reward => {
             const available = reward.status === "active" && reward.stock !== 0;
-            const missing = Math.max(0, reward.costPoints - points);
+            // In the demo nothing is redeemed: the button always leads to the end of the demo.
+            const missing = isShowcase ? 0 : Math.max(0, reward.costPoints - points);
             const label = !available ? "rewards.status.sold_out" : !isAuthed ? "rewards.cta.locked_guest" : missing ? "rewards.status.missing_points" : "rewards.cta.redeem";
             return <RewardCardFrame key={reward.id} title={reward.title} description={reward.description} kind={reward.kind} imageUrl={reward.imageUrl} points={reward.costPoints}
               badge={<span className="rounded-full bg-card px-3 py-1 font-ui text-[10px] font-bold text-km0-blue-800">{t(available ? "rewards.status.active" : "rewards.status.sold_out", lang)}</span>}>
               <div className="grid grid-cols-2 gap-3 font-ui text-xs text-km0-blue-800"><div><p className="text-km0-blue-800/60">{t("rewards.value", lang)}</p><p className="mt-1 font-bold">{reward.valueLabel}</p></div><div><p className="text-km0-blue-800/60">{t("rewards.stock", lang)}</p><p className="mt-1 flex items-center gap-1 font-bold"><Package size={12} />{reward.stock === null ? t("rewards.stock_unlimited", lang) : t("rewards.stock_units", lang).replace("{n}", String(reward.stock))}</p></div></div>
               <p className="font-body text-xs text-km0-blue-800/60">{reward.scope}</p>
-              <Button variant="bubblePrimary" disabled={!available || (isAuthed && (missing > 0 || account.loading || !!account.error))} onClick={() => isAuthed ? setRedeeming(reward) : access.open("rewards")} className="h-auto min-h-11 whitespace-normal">{t(label, lang).replace("{n}", fmt(missing))}</Button>
+              <Button variant="bubblePrimary" disabled={!available || (isAuthed && !isShowcase && (missing > 0 || account.loading || !!account.error))} onClick={() => !isAuthed ? access.open("rewards") : isShowcase ? setDemoEndOpen(true) : setRedeeming(reward)} className="h-auto min-h-11 whitespace-normal">{t(label, lang).replace("{n}", fmt(missing))}</Button>
             </RewardCardFrame>;
           })}</div>}
       </> : <div className="space-y-3"><p className="font-body text-xs text-km0-blue-800/60">{t("rewards.promos.info", lang)}</p>{promosLoading || promosError ? <ScreenStatus state={promosLoading ? "loading" : "error"} emptyKey="rewards.promos.empty" onRetry={reloadPromos} /> : promoRows.length ? promoRows.map((row, index) => <PromoCard key={`${row.shopId}-${row.id}`} row={row} index={index} />) : <p>{t("rewards.promos.empty", lang)}</p>}</div>}
     </div>
     <AccountBottomTabs activeTab={null} isAuthed={isAuthed} onLogin={access.open} onHome={() => navigate("/home")} onActions={() => navigate("/points-actions")} onPoints={() => navigate("/points-history")} onRewards={() => navigate("/redeemed-rewards")} onProfile={() => navigate("/profile")} />
     {redeeming && (redeeming.category === "balance" ? <RedeemBalanceOverlay reward={redeeming} currentPoints={points} container={container} onClose={() => setRedeeming(null)} onConfirmed={() => redeemReward(redeeming)} /> : <RedeemMerchandiseOverlay reward={redeeming} currentPoints={points} container={container} onClose={() => setRedeeming(null)} onConfirmed={pickupShop => redeemReward(redeeming, pickupShop)} />)}
+    <DemoEndSheet open={demoEndOpen} onClose={() => setDemoEndOpen(false)} onAction={() => navigate("/home")} lang={lang} container={container} />
   </div></>}</AccountAccessFlow>;
 };
 export default Premis;
