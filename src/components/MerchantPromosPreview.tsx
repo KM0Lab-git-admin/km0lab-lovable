@@ -4,11 +4,11 @@ import { ArrowRight, Tag, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/contexts/LangContext";
 import { t } from "@/lib/i18n";
-import { useShopPromotions } from "@/hooks/use-shop-promotions";
+import { useHomePromotions } from "@/hooks/use-home-promotions";
 import ScreenStatus from "@/components/ScreenStatus";
 
 /**
- * MerchantPromosPreview — sección Home con las primeras promocions de
+ * MerchantPromosPreview — sección Home con hasta dos promociones de distintos
  * comerços adherits. Reutiliza el estilo de la tab "promos" de `/rewards`
  * en versión compacta. Cuando `locked`, aplica overlay + CTA de registro.
  */
@@ -24,8 +24,7 @@ const MerchantPromosPreview = ({ onSeeAll, locked = false, onLogin, className }:
   const l = lang === "en" ? "es" : lang;
   const handleSeeAll = locked ? onLogin : onSeeAll;
 
-  const { promotions, loading, error, reload } = useShopPromotions();
-  const rows = promotions.slice(0, 4);
+  const { promotions: rows, loading, error, reload } = useHomePromotions();
 
   return (
     <motion.section
