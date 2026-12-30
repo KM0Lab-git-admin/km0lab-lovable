@@ -9,6 +9,7 @@ import { Eye, Gift, Package, Store, Tag } from "lucide-react";
 import ScreenHeader from "@/components/ScreenHeader";
 import RewardCardFrame from "@/components/RewardCardFrame";
 import FilterChip from "@/components/FilterChip";
+import CategoryFilterMenu from "@/components/CategoryFilterMenu";
 import AccountBottomTabs from "@/components/AccountBottomTabs";
 import AccountAccessFlow from "@/components/AccountAccessFlow";
 import RedeemBalanceOverlay from "@/components/RedeemBalanceOverlay";
@@ -121,7 +122,6 @@ const Premis = () => {
   const { promotions: promoRows, loading: promosLoading, error: promosError, reload: reloadPromos } = useShopPromotions();
   const scrollRef = useDragScroll("vertical");
   const rewardFiltersRef = useDragScroll("horizontal");
-  const promotionFiltersRef = useDragScroll("horizontal");
   const categories = REWARD_FILTER_ORDER.filter(category => rewards.some(reward => reward.category === category));
   const filtered = rewards.filter(reward => filter === "all" || reward.category === filter);
   const availablePromotionTypes = PROMOTION_FILTER_ORDER.filter(type => promoRows.some(promotion => promotion.type === type));
@@ -218,9 +218,17 @@ const Premis = () => {
           <strong className="font-bold text-km0-blue-900">{t("rewards.promos.info_title", lang)}</strong>{" "}
           {t("rewards.promos.info", lang)}
         </p>
-        <div ref={promotionFiltersRef} data-testid="promotion-filters" className="mb-4 flex gap-2 overflow-x-auto pb-1 touch-pan-x">
-          <div className="shrink-0"><FilterChip tone="teal" active={offerFilter === "all"} onClick={() => updateParam("offer", null)} label={t("rewards.promos.filter.all", lang)} className="whitespace-nowrap" /></div>
-          {availablePromotionTypes.map(type => <div key={type} className="shrink-0"><FilterChip tone="teal" active={offerFilter === type} onClick={() => updateParam("offer", type)} label={t(PROMOTION_FILTER_KEY[type], lang)} className="whitespace-nowrap" /></div>)}
+        <div data-testid="promotion-filters" className="mb-4">
+          <CategoryFilterMenu
+            title={t("rewards.promos.filter.title", lang)}
+            allOption={{ key: "all", label: t("rewards.promos.filter.all", lang), icon: <Tag size={18} aria-hidden /> }}
+            options={availablePromotionTypes.map(type => ({ key: type, label: t(PROMOTION_FILTER_KEY[type], lang), icon: <Tag size={18} aria-hidden /> }))}
+            selected={offerFilter === "all" ? [] : [offerFilter]}
+            onToggle={type => updateParam("offer", type)}
+            onClear={() => updateParam("offer", null)}
+            showSummary
+            separateAll
+          />
         </div>
         {promotionPreview.state !== "ready" ? <ScreenStatus state={promotionPreview.state} emptyKey="rewards.promos.empty" onRetry={() => promotionPreview.retry(reloadPromos)} />
           : <div className="flex flex-col gap-4">{filteredPromotions.map((row, index) => <PromoCard key={`${row.shopId}-${row.id}`} row={row} index={index} />)}</div>}

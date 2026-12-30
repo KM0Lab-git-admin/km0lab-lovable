@@ -887,6 +887,7 @@ const D = {
     en: "They cost no points: show the offer in the shop.",
   } as Dict,
   "rewards.promos.filter.all": { ca: "Totes", es: "Todas", en: "All" } as Dict,
+  "rewards.promos.filter.title": { ca: "Tipus d’oferta", es: "Tipo de oferta", en: "Offer type" } as Dict,
   "rewards.promos.filter.discount": { ca: "Descompte", es: "Descuento", en: "Discount" } as Dict,
   "rewards.promos.filter.two_for_one": { ca: "2×1", es: "2×1", en: "2×1" } as Dict,
   "rewards.promos.filter.gift": { ca: "Regal", es: "Regalo", en: "Gift" } as Dict,

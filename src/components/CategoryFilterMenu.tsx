@@ -25,6 +25,8 @@ interface CategoryFilterMenuProps {
   onClear: () => void;
   className?: string;
   icon?: ReactNode;
+  showSummary?: boolean;
+  separateAll?: boolean;
 }
 
 /**
@@ -41,6 +43,8 @@ const CategoryFilterMenu = ({
   onClear,
   className,
   icon,
+  showSummary = false,
+  separateAll = false,
 }: CategoryFilterMenuProps) => {
   const { lang } = useLang();
   const [open, setOpen] = useState(false);
@@ -72,7 +76,7 @@ const CategoryFilterMenu = ({
   };
 
   const renderOption = (o: CategoryFilterOption, active: boolean, key: string | null) => (
-    <li key={o.key}>
+    <li key={o.key} className={cn(separateAll && key === null && "mb-1 border-b border-km0-blue-100 pb-1")}>
       <Button variant="bubbleSurface"
         type="button"
         role="menuitemcheckbox"
@@ -89,7 +93,7 @@ const CategoryFilterMenu = ({
         )} aria-hidden>
           {o.icon}
         </span>
-        <span className={cn("min-w-0 flex-1 truncate", (active || o.isHome) && "font-bold", o.isHome && !active && "text-km0-yellow-800")}>
+        <span className={cn("min-w-0 flex-1", showSummary ? "break-words whitespace-normal" : "truncate", (active || o.isHome) && "font-bold", o.isHome && !active && "text-km0-yellow-800")}>
           {o.label}
         </span>
         {o.isHome && <TownTag townName={o.label} isHome lang={lang} />}
@@ -121,12 +125,14 @@ const CategoryFilterMenu = ({
         aria-label={`${title}: ${summary}`}
         className={cn(
           "relative h-11 gap-0.5 rounded-2xl border-km0-blue-700/20 bg-km0-beige-50 px-2.5 text-km0-blue-700 hover:bg-km0-beige-100 hover:text-km0-blue-900",
+          showSummary && "h-auto min-h-11 w-full justify-start gap-2.5 whitespace-normal py-2.5 text-left",
           selected.length > 0 && "border-km0-yellow-400 bg-km0-yellow-400 text-km0-blue-900 hover:bg-km0-yellow-500",
         )}
       >
         {icon ?? <SlidersHorizontal aria-hidden className="!h-4 !w-4" />}
+        {showSummary && <span className="min-w-0 flex-1 break-words font-ui text-sm">{summary}</span>}
         <ChevronDown aria-hidden className={cn("!h-4 !w-4 transition-transform", open && "rotate-180")} />
-        {selected.length > 0 && (
+        {selected.length > 0 && !showSummary && (
           <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-km0-blue-600 px-1 font-ui text-[10px] font-bold text-km0-yellow-400">
             {selected.length}
           </span>
@@ -138,7 +144,7 @@ const CategoryFilterMenu = ({
           id={panelId}
           role="menu"
           aria-label={title}
-          className="absolute right-0 top-full z-30 mt-2 flex max-h-80 w-72 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-km0-blue-100 bg-card shadow-lg"
+          className={cn("absolute right-0 top-full z-30 mt-2 flex max-h-80 w-72 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-km0-blue-100 bg-card shadow-lg", showSummary && "w-full")}
         >
           <p className="shrink-0 border-b border-km0-blue-100 px-3 py-2 font-ui text-[10px] font-bold uppercase tracking-[0.14em] text-km0-blue-500">
             {title}
