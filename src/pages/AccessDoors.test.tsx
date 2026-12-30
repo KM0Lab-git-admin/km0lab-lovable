@@ -11,6 +11,9 @@ import Profile from "@/pages/Profile";
 import { useAppStore } from "@/stores/useAppStore";
 import { resolveAccessDoors } from "@/hooks/use-access-doors";
 import { LEGAL_ROUTES } from "@/data/legalRoutes";
+import { requestOtp } from "@/services/accessApi";
+
+vi.mock("@/services/accessApi", () => ({ requestOtp: vi.fn(), verifyOtp: vi.fn() }));
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -60,6 +63,15 @@ const providerOrder = () => Array.from(document.querySelectorAll("[data-provider
 beforeEach(() => {
   localStorage.clear();
   useAppStore.setState({ lang: "es", session: null });
+  vi.mocked(requestOtp).mockImplementation(async (email, metadata) => {
+    const state = new URLSearchParams(window.location.search).get("state");
+    if (state === "pilot-full") return { error: { message: "Pilot full", code: "pilot_full" as const } };
+    if (state === "ip-limited") return { error: { message: "Too many attempts", code: "ip_limited" as const } };
+    if (state === "send-failed") return { error: { message: "Send failed", code: "send_failed" as const } };
+    if (state === "offline") return { error: { message: "Offline", code: "offline" as const } };
+    useAppStore.getState().setPendingOtp({ email: email.trim(), ...metadata });
+    return { error: null };
+  });
 });
 afterEach(() => {
   for (const { root, container } of mounted.splice(0)) { act(() => root.unmount()); container.remove(); }

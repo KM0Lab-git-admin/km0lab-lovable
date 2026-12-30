@@ -28,6 +28,13 @@ describe("coherent frontend pilot account", () => {
     expect(real).toEqual(createSampleAccount());
     expect(useMockAccountStore.getState().accounts[userId]).toEqual(real);
   });
+  it("starts a newly verified real account with the balance returned by UAT", async () => {
+    const userId = "api-account";
+    useAppStore.setState({ isShowcase: false, session: { user: { id: userId, email: "api@example.test", name: "Aina", points: 275 }, createdAt: "2026-12-30T10:00:00.000Z" } });
+    const account = await loadMockAccount(userId);
+    expect(accountTotals(account.transactions).balance).toBe(275);
+    expect(account.redemptions).toEqual([]);
+  });
   it("uses 100 sample scan points", () => expect(POINTS_ACTIONS.find(action => action.id === "scan")?.points).toBe(100));
   it("uses 50 sample invite-a-friend points", () => expect(POINTS_ACTIONS.find(action => action.id === "invite_friend")?.points).toBe(50));
   it("retains a signed negative balance rather than an absolute value", () => {

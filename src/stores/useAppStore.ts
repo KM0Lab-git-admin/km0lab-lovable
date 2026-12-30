@@ -20,11 +20,18 @@ import { LANGS, type Lang } from "@/lib/i18n";
 export interface AppUser {
   id: string;
   email: string;
+  name?: string | null;
+  /** Initial balance returned by verify-otp; later movements stay local. */
+  points?: number;
 }
 
 export interface AppSession {
   user: AppUser;
   createdAt: string;
+  /** Used only by the authorized OTP exchange; never sent to other routes. */
+  accessToken?: string;
+  /** Server-owned welcome amount, when verify-otp returns one. */
+  pointsAwarded?: number;
 }
 
 export interface AppProfile {
@@ -51,7 +58,7 @@ interface AppState {
   town: string | null;
 
   // pending OTP (entre `requestOtp` y `verifyOtp`)
-  pendingOtp: { email: string; postal_code?: string; town?: string } | null;
+  pendingOtp: { email: string; postal_code?: string; town?: string; invite_code?: string } | null;
 
   // Notificaciones: timestamp ISO de la última vez que el usuario abrió
   // el panel de notificaciones. Se usa para comparar contra

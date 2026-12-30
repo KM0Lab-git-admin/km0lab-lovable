@@ -10,15 +10,12 @@ import PointsActions from "@/pages/PointsActions";
 import Login from "@/pages/Login";
 import InviteHomeCard from "@/components/InviteHomeCard";
 import { useAppStore } from "@/stores/useAppStore";
-import { requestOtp } from "@/services/mock/auth";
+import { requestOtp } from "@/services/accessApi";
 import { getReferralReferenceForUser } from "@/data/inviteConfig";
 import type { InvitationsSummary } from "@/types/invitation";
 
 vi.mock("@/components/AccountBottomTabs", () => ({ default: () => null }));
-vi.mock("@/services/mock/auth", async (original) => ({
-  ...(await original<typeof import("@/services/mock/auth")>()),
-  requestOtp: vi.fn(),
-}));
+vi.mock("@/services/accessApi", () => ({ requestOtp: vi.fn(), verifyOtp: vi.fn() }));
 
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

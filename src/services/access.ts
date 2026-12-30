@@ -1,2 +1,3 @@
-/** Stable access boundary; all operations remain local prototype implementations. */
-export { requestOtp, verifyOtp, loginWithProvider, logoutEverywhere } from "@/services/mock/auth";
+/** Stable access boundary; only requestOtp and verifyOtp use the UAT API. */
+export { requestOtp, verifyOtp } from "@/services/accessApi";
+export { loginWithProvider, logoutEverywhere } from "@/services/mock/auth";

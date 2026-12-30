@@ -8,7 +8,9 @@ export type AccessErrorCode =
   | "provider_failed"
   | "email_missing"
   | "offline"
-  | "identifier_taken";
+  | "identifier_taken"
+  | "invalid_code"
+  | "send_failed";
 
 export interface AccessError {
   message: string;
@@ -18,6 +20,8 @@ export interface AccessError {
 export interface AccessResult {
   /** First local registration in the Malgrat pilot, never a returning sign-in. */
   registrationWelcome?: boolean;
+  /** Exact points_awarded returned by UAT, when present. */
+  pointsAwarded?: number;
   error: AccessError | null;
   cancelled?: boolean;
 }

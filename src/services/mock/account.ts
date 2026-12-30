@@ -29,6 +29,15 @@ export function createSampleAccount(): MockAccount {
   };
 }
 
+/** A newly verified real account starts with the balance returned by UAT. */
+function createApiAccount(points: number): MockAccount {
+  const createdAt = useAppStore.getState().session?.createdAt ?? new Date().toISOString();
+  return {
+    redemptions: [],
+    transactions: [{ id: "api-registration", type: "signup", conceptKey: "points.history.type.signup", date: createdAt, points }],
+  };
+}
+
 /** Keep the showcase ledger separate from the same local user's real-town sample. */
 export const getMockAccountKey = (userId: string, isShowcase = useAppStore.getState().isShowcase): string =>
   isShowcase ? `demo:${userId}` : userId;
@@ -48,7 +57,12 @@ export async function loadMockAccount(userId: string): Promise<MockAccount> {
   const accountKey = getMockAccountKey(userId, isShowcase);
   const existing = useMockAccountStore.getState().accounts[accountKey];
   if (existing) return existing;
-  const account = isShowcase ? createDemoAccount() : createSampleAccount();
+  const user = useAppStore.getState().session?.user;
+  const account = isShowcase
+    ? createDemoAccount()
+    : user?.id === userId && typeof user.points === "number"
+      ? createApiAccount(user.points)
+      : createSampleAccount();
   useMockAccountStore.getState().putAccount(accountKey, account);
   return account;
 }

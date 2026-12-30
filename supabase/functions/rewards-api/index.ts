@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { isUnavailableMunicipalCatalogue } from "./publicRewardsResponse.ts";
-import { isReadOnlyPublicRequest } from "./readOnlyRoutes.ts";
+import { isAllowedBusinessRequest, isOtpPostRequest } from "./proxyRoutes.ts";
 
 /** UAT business API. Keep in step with BUSINESS_API_HOST in src/lib/businessApi.ts. */
 const UPSTREAM = "https://api.uat.km0lab.com";
@@ -24,16 +24,24 @@ serve(async (req) => {
     const inlineSearch = qIdx >= 0 ? rawPath.slice(qIdx) : "";
     const search = url.search || inlineSearch;
 
-    // Nothing but public reads ever reaches UAT.
-    if (!isReadOnlyPublicRequest(req.method, subpath)) {
-      return new Response(JSON.stringify({ error: "Read-only proxy: only public GET routes are allowed" }), {
+    const isOtpPost = isOtpPostRequest(req.method, subpath);
+    if (!isAllowedBusinessRequest(req.method, subpath)) {
+      return new Response(JSON.stringify({ error: "Route or method not allowed" }), {
         status: 405,
-        headers: { ...corsHeaders, "Content-Type": "application/json", Allow: "GET, OPTIONS" },
+        headers: { ...corsHeaders, "Content-Type": "application/json", Allow: "GET, POST, OPTIONS" },
       });
     }
 
     const target = `${UPSTREAM}${subpath}${search}`;
-    const apiRes = await fetch(target, { method: "GET", headers: { Accept: "application/json" } });
+    // OTP bodies are forwarded verbatim; do not parse, transform or log them.
+    const body = isOtpPost ? await req.text() : undefined;
+    const apiRes = await fetch(target, {
+      method: req.method,
+      headers: isOtpPost
+        ? { Accept: "application/json", "Content-Type": "application/json" }
+        : { Accept: "application/json" },
+      ...(isOtpPost ? { body } : {}),
+    });
 
     const respBody = await apiRes.arrayBuffer();
     if (isUnavailableMunicipalCatalogue(
@@ -44,7 +52,7 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    if (!apiRes.ok) {
+    if (!apiRes.ok && !isOtpPost) {
       console.error("Upstream error:", apiRes.status, target);
     }
     return new Response(respBody, {
@@ -55,7 +63,8 @@ serve(async (req) => {
       },
     });
   } catch (e) {
-    console.error("rewards-api error:", e);
+    // Never include request/response bodies or credentials in proxy logs.
+    console.error("rewards-api error:", req.method, new URL(req.url).pathname, e instanceof Error ? e.name : "Unknown error");
     return new Response(
       JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },

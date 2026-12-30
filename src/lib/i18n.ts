@@ -310,7 +310,7 @@ const D = {
     es: "Introduce tu email.",
     en: "Enter your email.",
   } as Dict,
-  "login.toast_sent": { ca: "Accés de demostració preparat", es: "Acceso de demostración preparado", en: "Demo access ready" } as Dict,
+  "login.toast_sent": { ca: "T'hem enviat un codi de 6 xifres", es: "Te hemos enviado un código de 6 cifras", en: "We've sent you a 6-digit code" } as Dict,
 
   // ── Access doors (email + social networks) ───────────────
   "access.email.cta": { ca: "Continuar amb el correu", es: "Continuar con el correo", en: "Continue with email" } as Dict,
@@ -385,15 +385,15 @@ const D = {
 
   // ── OTP / Check email ────────────────────────────────────
   "otp.title": { ca: "Introdueix el codi", es: "Introduce el código", en: "Enter the code" } as Dict,
-  "otp.subtitle": { ca: "Accés de demostració amb el correu", es: "Acceso de demostración con el correo", en: "Demo access with email" } as Dict,
-  "otp.resend": { ca: "Tornar a preparar el codi", es: "Volver a preparar el código", en: "Prepare code again" } as Dict,
-  "otp.resending": { ca: "Preparant…", es: "Preparando…", en: "Preparing…" } as Dict,
+  "otp.subtitle": { ca: "T'hem enviat un codi de 6 xifres al teu correu", es: "Te hemos enviado un código de 6 cifras a tu correo", en: "We've sent a 6-digit code to your email" } as Dict,
+  "otp.resend": { ca: "Tornar a enviar el codi", es: "Volver a enviar el código", en: "Resend code" } as Dict,
+  "otp.resending": { ca: "Reenviant…", es: "Reenviando…", en: "Resending…" } as Dict,
   "otp.resend_in": { ca: "Torna-ho a provar en", es: "Vuelve a intentarlo en", en: "Try again in" } as Dict,
-  "otp.toast_resent": { ca: "Accés de demostració preparat", es: "Acceso de demostración preparado", en: "Demo access ready" } as Dict,
+  "otp.toast_resent": { ca: "T'hem reenviat el codi", es: "Te hemos reenviado el código", en: "We've resent your code" } as Dict,
   "otp.toast_wrong": {
-    ca: "Codi incorrecte. Torna-ho a provar.",
-    es: "Código incorrecto. Inténtalo de nuevo.",
-    en: "Wrong code. Try again.",
+    ca: "Codi no vàlid o caducat. Torna-ho a provar.",
+    es: "Código no válido o caducado. Inténtalo de nuevo.",
+    en: "Invalid or expired code. Try again.",
   } as Dict,
   "otp.toast_resend_fail": {
     ca: "No s'ha pogut reenviar. Prova-ho més tard.",

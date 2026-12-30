@@ -35,9 +35,12 @@ const fireEvent = {
 };
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AccountAccessFlow from "@/components/AccountAccessFlow";
 import { useAppStore } from "@/stores/useAppStore";
+import { requestOtp } from "@/services/accessApi";
+
+vi.mock("@/services/accessApi", () => ({ requestOtp: vi.fn(), verifyOtp: vi.fn() }));
 
 const LocationProbe = () => {
   const location = useLocation();
@@ -54,6 +57,10 @@ const providerButton = (network: string) => screen.getByRole("button", { name: `
 beforeEach(() => {
   localStorage.clear();
   useAppStore.setState({ session: null, lang: "es", profiles: {}, postalCode: "17400", town: "Breda" });
+  vi.mocked(requestOtp).mockImplementation(async (email, metadata) => {
+    useAppStore.getState().setPendingOtp({ email: email.trim(), ...metadata });
+    return { error: null };
+  });
 });
 afterEach(() => { cleanup(); window.history.replaceState({}, "", "/"); });
 

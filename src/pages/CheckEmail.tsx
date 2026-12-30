@@ -57,7 +57,14 @@ const CheckEmail = () => {
     setVerifying(true);
     const { error, registrationWelcome } = await verifyOtp(email, code);
     if (error) {
-      toast.error(t("otp.toast_wrong", lang));
+      const messageKey = error.code === "offline"
+        ? "access.offline"
+        : error.code === "ip_limited"
+          ? "access.email.ip_limited"
+          : error.code === "invalid_code"
+            ? "otp.toast_wrong"
+            : "access.email.send_failed";
+      toast.error(t(messageKey, lang));
       setDigits(Array(CODE_LENGTH).fill(""));
       inputsRef.current[0]?.focus();
       setVerifying(false);
@@ -107,7 +114,12 @@ const CheckEmail = () => {
     const { error } = await requestOtp(email);
     setResending(false);
     if (error) {
-      toast.error(t("otp.toast_resend_fail", lang));
+      const messageKey = error.code === "offline"
+        ? "access.offline"
+        : error.code === "ip_limited"
+          ? "access.email.ip_limited"
+          : "otp.toast_resend_fail";
+      toast.error(t(messageKey, lang));
       return;
     }
     toast.success(t("otp.toast_resent", lang));

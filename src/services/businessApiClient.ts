@@ -1,12 +1,12 @@
 /**
- * Read-only access to the public business API through the `rewards-api`
- * proxy, which forwards nothing but public GET routes.
+ * Business API access through the `rewards-api` proxy. Public reads and the
+ * two explicitly authorized OTP posts share the same connection settings.
  */
 import { z } from "zod";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
-const BASE_URL = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/rewards-api` : "";
+export const BUSINESS_API_PROXY_URL = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/rewards-api` : "";
 
 export type ApiLang = "ca" | "es" | "en";
 
@@ -48,12 +48,16 @@ export function cataloguePath(endpoint: string, params: PublicCatalogueParams): 
   return `${endpoint}?${search.toString()}`;
 }
 
+export function businessApiHeaders(): Record<string, string> {
+  return {
+    "Content-Type": "application/json",
+    ...(SUPABASE_KEY ? { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } : {}),
+  };
+}
+
 export async function getPublic<T>(path: string, schema: z.ZodType<T>): Promise<T> {
-  const authHeaders: Record<string, string> = SUPABASE_KEY
-    ? { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-    : {};
-  const response = await fetch(`${BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json", ...authHeaders },
+  const response = await fetch(`${BUSINESS_API_PROXY_URL}${path}`, {
+    headers: businessApiHeaders(),
   });
   if (!response.ok) throw new RewardsApiError(response.status, `API ${path} respondió ${response.status}`);
   const json: unknown = await response.json();

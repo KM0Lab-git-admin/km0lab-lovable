@@ -55,6 +55,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
   const { town: cityName } = useLocationContext();
   const { lang } = useLang();
   const isShowcase = useAppStore(s => s.isShowcase);
+  const pointsAwarded = useAppStore(s => s.session?.pointsAwarded);
   const navigate = useNavigate();
   // The intro video never opens by itself: only from the route block.
   const demoVideo = useDemoVideo(false);
@@ -291,7 +292,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
           />
           {rewardOpen && isAuthed && (
             <PointsRewardOverlay
-              points={pointsConfig.signup}
+              points={pointsAwarded ?? pointsConfig.signup}
               message={t("home.welcome.reason", lang)}
               contained
               onClose={() => {
