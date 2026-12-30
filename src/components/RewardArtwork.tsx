@@ -13,14 +13,15 @@ interface RewardArtworkProps {
   kind: RewardKind;
   imageUrl?: string | null;
   className?: string;
+  imageClassName?: string;
 }
 
-const RewardArtwork = ({ kind, imageUrl, className }: RewardArtworkProps) => {
+const RewardArtwork = ({ kind, imageUrl, className, imageClassName }: RewardArtworkProps) => {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const Icon = ICONS[kind];
   return <div className={cn("flex h-36 w-full items-center justify-center overflow-hidden", BACKGROUNDS[kind], className)}>
     {imageUrl && failedUrl !== imageUrl
-      ? <img src={imageUrl} alt="" loading="lazy" onError={() => setFailedUrl(imageUrl)} className="h-full w-full object-contain p-4" />
+      ? <img src={imageUrl} alt="" loading="lazy" onError={() => setFailedUrl(imageUrl)} className={cn("h-full w-full object-contain p-4", imageClassName)} />
       : <Icon size={48} strokeWidth={1.8} className="text-km0-blue-800" aria-hidden />}
   </div>;
 };

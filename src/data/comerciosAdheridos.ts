@@ -281,6 +281,7 @@ export const COMERCIOS_DETALL: Record<string, ComercDetall> = {
       {
         id: "p1",
         etiqueta: "-5%",
+        tipus: "discount",
         titol: { ca: "5% de descompte", es: "5% de descuento" },
         detall: { ca: "En pa i brioixeria", es: "En pan y bollería" },
         condicio: { ca: "Per compres de +20€", es: "En compras de +20€" },
@@ -288,12 +289,14 @@ export const COMERCIOS_DETALL: Record<string, ComercDetall> = {
       {
         id: "p2",
         etiqueta: "2×1",
+        tipus: "two_for_one",
         titol: { ca: "2×1 en cafès de tarda", es: "2×1 en cafés de tarde" },
         detall: { ca: "De 16 a 19 h", es: "De 16 a 19 h" },
       },
       {
         id: "p3",
         etiqueta: "-15%",
+        tipus: "discount",
         titol: { ca: "15% en coques de temporada", es: "15% en cocas de temporada" },
         detall: { ca: "Juny i juliol", es: "Junio y julio" },
       },
@@ -327,6 +330,7 @@ export const COMERCIOS_DETALL: Record<string, ComercDetall> = {
       {
         id: "p1",
         etiqueta: "Regal",
+        tipus: "gift",
         titol: { ca: "Croissant de regal", es: "Croissant de regalo" },
         detall: { ca: "Amb qualsevol cafè", es: "Con cualquier café" },
         condicio: { ca: "Fins a les 11 h", es: "Hasta las 11 h" },
@@ -334,6 +338,7 @@ export const COMERCIOS_DETALL: Record<string, ComercDetall> = {
       {
         id: "p2",
         etiqueta: "-10%",
+        tipus: "discount",
         titol: { ca: "10% en dinars", es: "10% en comidas" },
         detall: { ca: "De dilluns a divendres", es: "De lunes a viernes" },
       },

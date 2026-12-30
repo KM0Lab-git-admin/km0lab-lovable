@@ -85,6 +85,7 @@ describe("merchant data seams", () => {
     const result = renderHook(useShopPromotions);
     expect(result.current.promotions.map(promo => `${promo.shopId}/${promo.id}`)).toEqual(["forn-rovira/p1", "forn-rovira/p2", "forn-rovira/p3", "cafe-del-mar/p1", "cafe-del-mar/p2"]);
     expect(result.current.promotions.every(promo => Boolean(promo.shopImage))).toBe(true);
+    expect(result.current.promotions.map(promo => promo.tipus)).toEqual(["discount", "two_for_one", "discount", "gift", "discount"]);
     act(() => result.current.reload());
     expect(result.current.promotions).toHaveLength(5);
   });

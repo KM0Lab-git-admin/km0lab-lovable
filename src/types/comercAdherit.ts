@@ -32,10 +32,13 @@ export interface CategoriaAdherit {
   emoji?: string;
 }
 
+export type PromotionType = "discount" | "two_for_one" | "gift" | "special_price";
+
 /** Promoció informativa d'un comerç (sense canje ni codi). */
 export interface PromocioInfo {
   id: string;
   etiqueta: string; // "-5%", "2×1", "Regal"
+  tipus: PromotionType;
   titol: { ca: string; es: string };
   detall: { ca: string; es: string };
   condicio?: { ca: string; es: string };

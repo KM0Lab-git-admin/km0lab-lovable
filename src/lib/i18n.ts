@@ -811,21 +811,21 @@ const D = {
   "module.register_to_enable": { ca: "Registra't per activar", es: "Regístrate para activar", en: "Sign up to enable" } as Dict,
 
   // ── Rewards catalog ──────────────────────────────────────
-  "rewards.title": { ca: "Tots els premis", es: "Todos los premios", en: "All rewards" } as Dict,
+  "rewards.title": { ca: "Premis i ofertes", es: "Premios y ofertas", en: "Rewards and offers" } as Dict,
+  "rewards.subtitle_title": {
+    ca: "Premis de KM0 LAB.",
+    es: "Premios de KM0 LAB.",
+    en: "KM0 LAB rewards.",
+  } as Dict,
   "rewards.subtitle": {
-    ca: "Catàleg de recompenses que pots bescanviar amb els teus punts.",
-    es: "Catálogo de recompensas que puedes canjear con tus puntos.",
-    en: "Catalog of rewards you can redeem with your points.",
+    ca: "Es bescanvien amb els punts que acumules.",
+    es: "Se canjean con los puntos que acumulas.",
+    en: "Redeem them with the points you collect.",
   } as Dict,
   "rewards.balance_label": {
     ca: "Tens {n} punts",
     es: "Tienes {n} puntos",
     en: "You have {n} points",
-  } as Dict,
-  "rewards.guest_label": {
-    ca: "Registra't per començar a acumular punts.",
-    es: "Regístrate para empezar a acumular puntos.",
-    en: "Sign up to start earning points.",
   } as Dict,
   "rewards.category.balance": { ca: "Saldo", es: "Saldo", en: "Balance" } as Dict,
   "rewards.category.experience": { ca: "Experiència", es: "Experiencia", en: "Experience" } as Dict,
@@ -861,18 +861,36 @@ const D = {
     en: "No rewards in this category yet.",
   } as Dict,
   "rewards.tab.rewards": { ca: "Premis", es: "Premios", en: "Rewards" } as Dict,
-  "rewards.tab.promos": { ca: "Promocions", es: "Promociones", en: "Promos" } as Dict,
+  "rewards.tab.promos": { ca: "Ofertes", es: "Ofertas", en: "Offers" } as Dict,
+  "rewards.tab.rewards_hint": { ca: "Amb els teus punts", es: "Con tus puntos", en: "With your points" } as Dict,
+  "rewards.tab.promos_hint": { ca: "Sense punts", es: "Sin puntos", en: "No points needed" } as Dict,
+  "rewards.tabs.aria": { ca: "Tria entre premis i ofertes", es: "Elige entre premios y ofertas", en: "Choose rewards or offers" } as Dict,
+  "rewards.demo.notice": {
+    ca: "A la demo els premis només es miren: no es bescanvien.",
+    es: "En la demo los premios solo se miran: no se canjean.",
+    en: "In the demo, rewards are for viewing only: they cannot be redeemed.",
+  } as Dict,
   "rewards.promos.at": { ca: "A {shop}", es: "En {shop}", en: "At {shop}" } as Dict,
   "rewards.promos.empty": {
     ca: "Encara no hi ha promocions publicades.",
     es: "Aún no hay promociones publicadas.",
     en: "No promotions published yet.",
   } as Dict,
-  "rewards.promos.info": {
-    ca: "Ofertes dels comerços adherits. No es bescanvien amb punts.",
-    es: "Ofertas de los comercios adheridos. No se canjean con puntos.",
-    en: "Offers from partner shops. Not redeemable with points.",
+  "rewards.promos.info_title": {
+    ca: "Ofertes dels comerços del poble.",
+    es: "Ofertas de los comercios del pueblo.",
+    en: "Offers from local shops.",
   } as Dict,
+  "rewards.promos.info": {
+    ca: "No costen punts: ensenya-la a la botiga.",
+    es: "No cuestan puntos: enséñala en la tienda.",
+    en: "They cost no points: show the offer in the shop.",
+  } as Dict,
+  "rewards.promos.filter.all": { ca: "Totes", es: "Todas", en: "All" } as Dict,
+  "rewards.promos.filter.discount": { ca: "Descompte", es: "Descuento", en: "Discount" } as Dict,
+  "rewards.promos.filter.two_for_one": { ca: "2×1", es: "2×1", en: "2×1" } as Dict,
+  "rewards.promos.filter.gift": { ca: "Regal", es: "Regalo", en: "Gift" } as Dict,
+  "rewards.promos.filter.special_price": { ca: "Preu especial", es: "Precio especial", en: "Special price" } as Dict,
 
   // ── My redemptions ───────────────────────────────────────
   "redemptions.title": { ca: "Els meus bescanvis", es: "Mis canjes", en: "My redemptions" } as Dict,

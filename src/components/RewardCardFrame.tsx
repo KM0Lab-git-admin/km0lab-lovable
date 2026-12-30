@@ -11,12 +11,14 @@ interface RewardCardFrameProps {
   points: number;
   badge?: ReactNode;
   children: ReactNode;
+  artworkClassName?: string;
+  imageClassName?: string;
 }
 
-const RewardCardFrame = ({ title, description, kind, imageUrl, points, badge, children }: RewardCardFrameProps) => (
+const RewardCardFrame = ({ title, description, kind, imageUrl, points, badge, children, artworkClassName, imageClassName }: RewardCardFrameProps) => (
   <article className="overflow-hidden rounded-3xl bg-card text-km0-blue-800 shadow-[var(--shadow-bubble)]">
     <div className="relative">
-      <RewardArtwork kind={kind} imageUrl={imageUrl} />
+      <RewardArtwork kind={kind} imageUrl={imageUrl} className={artworkClassName} imageClassName={imageClassName} />
       <div className="absolute right-3 top-3 max-w-[85%]">{badge}</div>
     </div>
     <div className="flex flex-col gap-3 p-4">
