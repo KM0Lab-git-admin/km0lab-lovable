@@ -1431,7 +1431,7 @@ const D = {
   "demo.end.text": { ca: "Gràcies per provar KM0 LAB", es: "Gracias por probar KM0 LAB", en: "Thanks for trying KM0 LAB" } as Dict,
   "demo.end.action": { ca: "El vull per al meu poble", es: "Lo quiero para mi pueblo", en: "I want it for my town" } as Dict,
   "demo.home.explore.title": { ca: "Mira què hi ha a {poble}", es: "Mira qué hay en {poble}", en: "See what's on in {poble}" } as Dict,
-  "demo.home.explore.badge": { ca: "Sense registre", es: "Sin registro", en: "No sign-up" } as Dict,
+  "demo.home.explore.badge": { ca: "No registrat", es: "No registrado", en: "Not registered" } as Dict,
   "demo.home.explore.agenda": { ca: "Agenda", es: "Agenda", en: "Agenda" } as Dict,
   "demo.home.explore.agenda_text": { ca: "Què es fa aquests dies", es: "Qué se hace estos días", en: "What's on these days" } as Dict,
   "demo.home.explore.news": { ca: "Notícies", es: "Noticias", en: "News" } as Dict,
