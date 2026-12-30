@@ -15,8 +15,7 @@ export const resolveAccessDoors = (search: string): AccessProvider[] => {
   if (explicit !== null) {
     return explicit.split(",").map((v) => v.trim()).filter(isProvider).filter((v, i, all) => all.indexOf(v) === i);
   }
-  if (params.get("platform") === "iphone") return ["apple"];
-  return ALL;
+  return [];
 };
 
 export const useAccessDoors = (): { providers: AccessProvider[] } => {

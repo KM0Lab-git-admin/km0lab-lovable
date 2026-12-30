@@ -68,11 +68,11 @@ afterEach(() => {
 });
 
 describe("which doors are offered", () => {
-  it("defaults to Google, Facebook, Apple", () => expect(resolveAccessDoors("")).toEqual(["google", "facebook", "apple"]));
-  it("iPhone offers only Apple", () => expect(resolveAccessDoors("?platform=iphone")).toEqual(["apple"]));
-  it("android and web offer the three", () => {
-    expect(resolveAccessDoors("?platform=android")).toEqual(["google", "facebook", "apple"]);
-    expect(resolveAccessDoors("?platform=web")).toEqual(["google", "facebook", "apple"]);
+  it("defaults to email only", () => expect(resolveAccessDoors("")).toEqual([]));
+  it("iPhone also defaults to email only", () => expect(resolveAccessDoors("?platform=iphone")).toEqual([]));
+  it("android and web also default to email only", () => {
+    expect(resolveAccessDoors("?platform=android")).toEqual([]);
+    expect(resolveAccessDoors("?platform=web")).toEqual([]);
   });
   it("an explicit subset keeps its order", () => expect(resolveAccessDoors("?providers=apple,google")).toEqual(["apple", "google"]));
 
@@ -83,7 +83,7 @@ describe("which doors are offered", () => {
     expect(text()).not.toMatch(/próximamente/);
   });
   it("a network door shows only its brand mark and keeps the accessible name", () => {
-    renderAt("/login", <Login />, "/login");
+    renderAt("/login?providers=google,facebook,apple", <Login />, "/login");
     const marks = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-provider]"));
     expect(marks.map((m) => m.getAttribute("data-provider"))).toEqual(["google", "facebook", "apple"]);
     for (const mark of marks) {
@@ -92,7 +92,7 @@ describe("which doors are offered", () => {
     }
   });
   it("zero networks: only email, no divider, no social data line", () => {
-    renderAt("/login?providers=", <Login />, "/login");
+    renderAt("/login", <Login />, "/login");
     expect(providerOrder()).toEqual([]);
     expect(button("Continuar con el correo")).toBeTruthy();
     expect(text()).not.toContain("Si entras con una red social");
@@ -102,7 +102,7 @@ describe("which doors are offered", () => {
 
 describe("consent box", () => {
   it("starts unchecked, blocks every door with an error and lets through once checked", async () => {
-    renderAt("/login", <Login />, "/login");
+    renderAt("/login?providers=google,facebook,apple", <Login />, "/login");
     expect(checkbox().getAttribute("aria-checked")).toBe("false");
     click(button("Continuar con el correo"));
     expect(text()).toContain("Tienes que aceptar las condiciones para continuar.");
@@ -122,7 +122,9 @@ describe("consent box", () => {
 
 describe("social door states, identical for the three networks", () => {
   const press = async (query: string, provider: string) => {
-    renderAt(`/login${query}`, <Login />, "/login");
+    const params = new URLSearchParams(query);
+    params.set("providers", "google,facebook,apple");
+    renderAt(`/login?${params.toString()}`, <Login />, "/login");
     click(checkbox());
     click(button(`Continuar con ${provider}`));
   };
@@ -171,7 +173,7 @@ describe("social door states, identical for the three networks", () => {
     expect(text()).toContain("Invitación aplicada");
   });
   it("the URL invitation travels with the network without any field", async () => {
-    renderAt("/login?ref=km0-abc", <Login />, "/login");
+    renderAt("/login?ref=km0-abc&providers=google,facebook,apple", <Login />, "/login");
     click(checkbox());
     expect(document.querySelector('input[type="text"]')).toBeNull();
     click(button("Continuar con Google"));
@@ -232,8 +234,8 @@ describe("profile sign-in methods", () => {
   beforeEach(() => useAppStore.setState({ session }));
   const openProfile = (query = "") => renderAt(`/profile${query}`, <Profile />, "/profile");
 
-  it("shows the email linked since its date, origin email and Add for each network", async () => {
-    openProfile();
+  it("shows the email linked since its date, origin email and Add for each explicitly enabled network", async () => {
+    openProfile("?providers=google,facebook,apple");
     await until(() => text().includes("Entraste por primera vez con el correo"));
     expect(text()).toContain("m***@example.test");
     expect(text()).toContain("Enlazado el 12/05/2026");
@@ -241,14 +243,19 @@ describe("profile sign-in methods", () => {
     expect(buttons().filter((b) => b.getAttribute("aria-label")?.startsWith("Añadir ")).length).toBe(3);
     expect(text()).toContain("Ahora solo entras con el correo.");
   });
+  it("does not offer social linking by default", async () => {
+    openProfile();
+    await until(() => text().includes("Entraste por primera vez con el correo"));
+    expect(buttons().filter((b) => b.getAttribute("aria-label")?.startsWith("Añadir ")).length).toBe(0);
+  });
   it("origin comes from createdWith after a social sign-in", async () => {
     localStorage.setItem("km0_signin_methods:u-methods", JSON.stringify({ createdWith: "google", emailLinkedAt: session.createdAt, providers: [{ provider: "google", linkedAt: session.createdAt }] }));
-    openProfile();
+    openProfile("?providers=google,facebook,apple");
     await until(() => text().includes("Entraste por primera vez con Google"));
     expect(buttons().some((b) => b.getAttribute("aria-label") === "Añadir Google")).toBe(false);
   });
   it("Add opens the sheet and linking marks the row", async () => {
-    openProfile();
+    openProfile("?providers=google,facebook,apple");
     await until(() => buttons("Añadir Apple").length > 0);
     click(button("Añadir Apple"));
     await until(() => text().includes("Enlaza Apple"));
@@ -258,7 +265,7 @@ describe("profile sign-in methods", () => {
     expect(buttons("Añadir Apple").length).toBe(0);
   });
   it("conflict", async () => {
-    openProfile("?methods=conflict");
+    openProfile("?methods=conflict&providers=google,facebook,apple");
     await until(() => buttons("Añadir Google").length > 0);
     click(button("Añadir Google"));
     click(button("Continuar con Google"));

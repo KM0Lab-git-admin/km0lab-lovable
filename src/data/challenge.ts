@@ -1,8 +1,9 @@
+import { MOCK_POINTS } from "@/data/mockPointsConfig";
 import type { ChallengeStepId } from "@/types/challenge";
 
 /** Example four-step route (450 points); production supplies steps and points. */
 export const CHALLENGE_STEPS: { id: ChallengeStepId; points: number }[] = [
-  { id: "register", points: 50 },
+  { id: "register", points: MOCK_POINTS.signup },
   { id: "shops", points: 300 },
   { id: "friend", points: 50 },
   { id: "business", points: 50 },

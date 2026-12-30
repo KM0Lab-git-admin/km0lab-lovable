@@ -59,25 +59,25 @@ afterEach(() => { cleanup(); window.history.replaceState({}, "", "/"); });
 
 describe("shared account access consent and destinations", () => {
   it("blocks both email and a network until the single consent is accepted", async () => {
-    openSheet();
+    openSheet("&providers=google,facebook,apple");
     fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "sheet@example.test" } });
-    fireEvent.click(screen.getByRole("button", { name: "Continuar con el correo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     fireEvent.click(providerButton("Google"));
     expect(screen.getByTestId("destination").textContent).toBe("/home");
     expect(useAppStore.getState().pendingOtp).toBeNull();
     expect(useAppStore.getState().session).toBeNull();
     accept();
-    fireEvent.click(screen.getByRole("button", { name: "Continuar con el correo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     await waitFor(() => expect(screen.getByTestId("destination").textContent).toBe("/check-email"));
     expect(useAppStore.getState().pendingOtp?.email).toBe("sheet@example.test");
   });
   it("network success enters the originally requested profile destination", async () => {
-    openSheet(); accept(); fireEvent.click(providerButton("Apple"));
+    openSheet("&providers=google,facebook,apple"); accept(); fireEvent.click(providerButton("Apple"));
     await waitFor(() => expect(screen.getByTestId("destination").textContent).toBe("/profile"));
     expect(useAppStore.getState().session?.user.email).toBe("vei.apple@example.test");
   });
   it("the URL invitation is attributed to the network sign-up", async () => {
-    openSheet("&ref=URL-1"); accept();
+    openSheet("&ref=URL-1&providers=google,facebook,apple"); accept();
     fireEvent.click(providerButton("Google"));
     await waitFor(() => expect(useAppStore.getState().session).not.toBeNull());
     const id = useAppStore.getState().session?.user.id;
@@ -85,22 +85,39 @@ describe("shared account access consent and destinations", () => {
   });
 });
 
+describe("email-only account sheet", () => {
+  it("hides social doors and the invitation field by default", () => {
+    openSheet();
+    expect(document.querySelectorAll("button[data-provider]")).toHaveLength(0);
+    expect(document.querySelector('input[type="text"]')).toBeNull();
+    expect(screen.getByRole("button", { name: "Continuar" })).toBeTruthy();
+  });
+  it("keeps the URL invitation on email sign-up without showing it", async () => {
+    openSheet("&ref=URL-EMAIL");
+    accept();
+    fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "email-ref@example.test" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    await waitFor(() => expect(screen.getByTestId("destination").textContent).toBe("/check-email"));
+    expect(JSON.parse(screen.getByTestId("navigation-state").textContent ?? "{}").referralReference).toBe("URL-EMAIL");
+  });
+});
+
 describe("shared account sheet network states", () => {
   it.each(["Google", "Facebook", "Apple"])("%s cancellation leaves the page and account unchanged", async network => {
-    openSheet("&social=cancelled"); accept(); fireEvent.click(providerButton(network));
+    openSheet("&social=cancelled&providers=google,facebook,apple"); accept(); fireEvent.click(providerButton(network));
     await waitFor(() => expect(providerButton(network)).not.toBeDisabled());
     expect(screen.getByTestId("destination").textContent).toBe("/home");
     expect(useAppStore.getState().session).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
   });
   it.each(["failed", "offline"])("%s never creates a session and offers recovery", async state => {
-    openSheet(`&social=${state}`); accept(); fireEvent.click(providerButton("Google"));
+    openSheet(`&social=${state}&providers=google,facebook,apple`); accept(); fireEvent.click(providerButton("Google"));
     await screen.findByRole("alert");
     expect(useAppStore.getState().session).toBeNull();
     expect(providerButton("Google")).not.toBeDisabled();
   });
   it.each(["Google", "Facebook", "Apple"])("%s missing email continues to OTP without repeating consent", async network => {
-    openSheet("&social=no-email&ref=FRIEND-9"); accept(); fireEvent.click(providerButton(network));
+    openSheet("&social=no-email&ref=FRIEND-9&providers=google,facebook,apple"); accept(); fireEvent.click(providerButton(network));
     await waitFor(() => expect(document.querySelectorAll('button[data-provider]').length).toBe(0));
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
@@ -112,23 +129,23 @@ describe("shared account sheet network states", () => {
     expect(JSON.parse(screen.getByTestId("navigation-state").textContent ?? "{}")).toEqual({ email: "last-step@example.test", mode: "signup", returnTo: "/profile", referralReference: "FRIEND-9" });
   });
   it("Facebook requests email by default and Back preserves the accepted consent", async () => {
-    openSheet(); accept(); fireEvent.click(providerButton("Facebook"));
+    openSheet("&providers=google,facebook,apple"); accept(); fireEvent.click(providerButton("Facebook"));
     await waitFor(() => expect(document.querySelectorAll('button[data-provider]').length).toBe(0));
     expect(useAppStore.getState().session).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Volver" }));
     expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe("true");
   });
   it("pilot full does not create an account", async () => {
-    openSheet("&state=pilot-full"); accept(); fireEvent.click(providerButton("Apple"));
+    openSheet("&state=pilot-full&providers=google,facebook,apple"); accept(); fireEvent.click(providerButton("Apple"));
     await screen.findByRole("button", { name: "Explorar la App" });
     expect(useAppStore.getState().session).toBeNull();
     expect(screen.getByTestId("destination").textContent).toBe("/home");
   });
   it("loading disables all doors until the pending operation ends", () => {
-    openSheet("&social=loading"); accept(); fireEvent.click(providerButton("Google"));
+    openSheet("&social=loading&providers=google,facebook,apple"); accept(); fireEvent.click(providerButton("Google"));
     expect(providerButton("Google")).toBeDisabled();
     expect(providerButton("Facebook")).toBeDisabled();
     expect(providerButton("Apple")).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Continuar con el correo" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Continuar" })).toBeDisabled();
   });
 });
