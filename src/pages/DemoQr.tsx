@@ -64,7 +64,7 @@ const DemoQr = () => {
       </div>
     )}</AccountAccessFlow>
     <DemoQrCodeSheet shop={qrShop} lang={lang} container={container} onClose={() => setQrShop(null)} />
-    <DemoVideoSheet open={video.open} lang={lang} container={container} onStart={video.close} onSkip={video.close} />
+    <DemoVideoSheet open={video.open} lang={lang} container={container} challenge={demo.data} isAuthed={isAuthed} onStart={() => { video.close(); navigate("/login"); }} onClose={video.close} />
   </div>;
 };
 

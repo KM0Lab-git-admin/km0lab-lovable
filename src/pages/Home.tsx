@@ -274,7 +274,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
               container={sheetContainer}
             />
           )}
-          <DemoVideoSheet open={isShowcase && demoVideo.open} lang={lang} container={sheetContainer} onStart={demoVideo.close} onSkip={demoVideo.close} />
+          <DemoVideoSheet open={isShowcase && demoVideo.open} lang={lang} container={sheetContainer} challenge={routeData} isAuthed={challenge.isAuthed} onStart={() => { demoVideo.close(); goToLogin(); }} onClose={demoVideo.close} />
           <DemoEndSheet open={isShowcase && endOpen} onClose={() => setEndOpen(false)} onAction={() => setEndOpen(false)} lang={lang} container={sheetContainer} />
           <NotificationsOverlay
             open={notifOpen}

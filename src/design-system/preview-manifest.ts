@@ -268,7 +268,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
         src: "/home?notifs=open",
         notes: "Panel de noticias municipales abierto dentro del marco de Home, con cierre accesible y estados loading/empty/error/ready; no sustituye datos por avisos ficticios.",
       },
-      { id: "demo-video", label: "Demo: vídeo desde el bloque", src: "/home", notes: "La hoja «Com funciona la demo» ya no se abre sola: solo al tocar la franja «Mira-ho en vídeo» (A) o «Torna a veure el vídeo» (B)." },
+      { id: "demo-video", label: "Demo: vídeo desde el bloque", src: "/home", notes: "La hoja «Com funciona la demo» no se abre sola: solo desde «Mira-ho en vídeo» (A) o «Torna a veure el vídeo» (B). Vídeo vertical real bajo demanda, con reproducción/pausa, progreso y reintento; los mismos cuatro pasos del Inicio con marcas verdes; «Comença la demo» + «Ara no» sin sesión y «Continua la demo» con sesión." },
       { id: "sample", label: "Contenido de muestra", src: "/home?state=sample", notes: "Muestra explícita de noticias y eventos del ámbito; aviso visible. No sustituye APIs vacías automáticamente." },
       { id: "loading", label: "Carga", src: "/home?state=loading" },
       { id: "empty", label: "Vacío", src: "/home?state=empty" },
