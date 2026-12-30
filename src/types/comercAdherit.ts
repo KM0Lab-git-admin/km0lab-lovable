@@ -42,6 +42,8 @@ export interface PromocioInfo {
   titol: { ca: string; es: string };
   detall: { ca: string; es: string };
   condicio?: { ca: string; es: string };
+  /** Imagen propia de la oferta; si falta, la tarjeta usa la imagen del comercio. */
+  offerImage?: string;
 }
 
 export interface ShopPromotion extends PromocioInfo {

@@ -54,6 +54,7 @@ const PromoCard = ({ row, index }: PromoCardProps) => {
   const { lang } = useLang();
   const l = lang === "en" ? "es" : lang;
   const condition = row.condicio?.[l] || row.detall[l];
+  const image = row.offerImage ?? row.shopImage;
 
   return (
     <motion.article
@@ -68,8 +69,8 @@ const PromoCard = ({ row, index }: PromoCardProps) => {
         className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <div className={cn("relative h-[150px] w-full overflow-hidden", row.shopBg ?? "bg-km0-beige-100")}>
-          {row.shopImage ? (
-            <img src={row.shopImage} alt="" loading="lazy" className="h-full w-full object-cover" />
+          {image ? (
+            <img src={image} alt="" loading="lazy" className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-km0-teal-800">
               <Store size={64} strokeWidth={1.5} aria-hidden />

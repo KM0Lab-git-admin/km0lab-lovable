@@ -24,6 +24,7 @@ const publicShopSchema = z.object({
   town_name: z.string().nullable().optional(),
   emoji: z.string().nullable().optional(),
   logo_url: z.string().nullable().optional(),
+  has_logo: z.boolean().optional(),
   hero_url: z.string().nullable().optional(),
   categories: z.array(z.string()),
   visit_points: z.number(),
@@ -50,6 +51,8 @@ const publicPromotionSchema = z.object({
   title_i18n: i18nMapSchema,
   detail_i18n: i18nMapSchema,
   conditions_i18n: i18nMapSchema,
+  has_image: z.boolean().optional(),
+  image_url: z.string().nullable().optional(),
 });
 export const publicPromotionsResponseSchema = z.array(publicPromotionSchema);
 export type PublicPromotion = z.infer<typeof publicPromotionSchema>;

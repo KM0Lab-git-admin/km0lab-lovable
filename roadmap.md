@@ -1,3 +1,4 @@
+- [x] /rewards: la imagen grande de cada oferta usa `image_url` cuando `has_image` es true, con fallback a la imagen del comercio; el logo pequeño conserva `logo_url`; 377 pruebas, compilación y navegador real correctos.
 - [ ] Acceso por correo contra UAT: conectar request-otp/verify-otp y las dos excepciones POST del proxy; pendiente de confirmar la excepción a la regla actual que prohíbe autenticación real y escrituras.
 - [x] Rediseño de /rewards: selector Premis/Ofertes, imágenes grandes (160/150 px), filtros propios por URL, ofertas enlazadas al comercio y demo sin canje; 358 pruebas, lint de archivos tocados y navegador a 375/390 px en ca/es/en.
 - [x] Inicio de la demo según maqueta aprobada: rejilla «Mira què hi ha al poble», bloque único del recorrido (sin registrar / registrado) y vídeo solo a demanda; pueblo real sin cambios.

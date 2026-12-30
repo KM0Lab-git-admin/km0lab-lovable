@@ -78,4 +78,30 @@ describe("shops from the public API", () => {
     expect(findShop("a", directory, offers)?.promocions.map(offer => offer.id)).toEqual(["p1", "p2"]);
     expect(findShop("missing", directory, offers)).toBeNull();
   });
+
+  it("keeps the promotion image when the API provides one and otherwise leaves the shop fallback", async () => {
+    vi.mocked(listPublicShops).mockResolvedValue([apiShop("a", "Forn Can Riera", "bakery")]);
+    vi.mocked(listPublicPromotions).mockResolvedValue([
+      apiPromotion("p1", "a", "gift", { has_image: true, image_url: "/api/v1/promotions/p1/media?v=2" }),
+      apiPromotion("p2", "a", "discount", { has_image: false, image_url: "/api/v1/promotions/p2/media?v=2" }),
+    ]);
+    const directory = await listShops(SINGLE, DEMO);
+    const offers = await listShopOffers(SINGLE, DEMO);
+    const promotions = joinShopPromotions(offers, directory);
+    expect(promotions.map(promotion => promotion.offerImage)).toEqual([
+      `${BUSINESS_API_HOST}/api/v1/promotions/p1/media?v=2`,
+      undefined,
+    ]);
+    expect(promotions.map(promotion => promotion.shopImage)).toEqual([
+      `${BUSINESS_API_HOST}/api/v1/shops/a/media/logo`,
+      `${BUSINESS_API_HOST}/api/v1/shops/a/media/logo`,
+    ]);
+  });
+
+  it("does not use a shop logo when the API marks it as unavailable", async () => {
+    vi.mocked(listPublicShops).mockResolvedValue([apiShop("a", "Forn Can Riera", "bakery", { has_logo: false })]);
+    const { shops, details } = await listShops(SINGLE, REAL);
+    expect(shops[0]?.imatge).toBeUndefined();
+    expect(details[0]?.imatge).toBeUndefined();
+  });
 });

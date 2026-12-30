@@ -54,7 +54,7 @@ function adaptShop(shop: PublicShop, town: Town | null, grouped: boolean, catego
   const slug = shop.categories[0] ?? FALLBACK_CATEGORY;
   const categoryName = (key: string): Bilingual => bilingual(categories.get(key)?.label ?? key, categories.get(key)?.label_i18n);
   const emoji = shop.emoji ?? categories.get(slug)?.emoji ?? undefined;
-  const logo = toBusinessApiUrl(shop.logo_url) ?? undefined;
+  const logo = shop.has_logo === false ? undefined : toBusinessApiUrl(shop.logo_url) ?? undefined;
   const address = shop.address ?? "";
   return {
     summary: {
@@ -100,10 +100,11 @@ function adaptOffer(offer: PublicPromotion): ShopOffer {
     id: offer.id, shopId: offer.shop_id, type: offer.type, etiqueta: offer.label,
     titol: bilingual(offer.title, offer.title_i18n), detall: bilingual(offer.detail, offer.detail_i18n),
     condicio: offer.conditions ? bilingual(offer.conditions, offer.conditions_i18n) : undefined,
+    offerImage: offer.has_image ? toBusinessApiUrl(offer.image_url) ?? undefined : undefined,
   };
 }
 
-/** Offers of the scope's shops; names and images come from joining them with the shops. */
+/** Offers of the scope's shops; the shop supplies its identity and fallback image. */
 export async function listShopOffers(territory: Territory | null | undefined, source: ShopSource): Promise<ShopOffer[]> {
   return (await collect(territory, source, listPublicPromotions)).map(({ item }) => adaptOffer(item));
 }
