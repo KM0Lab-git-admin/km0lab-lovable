@@ -1,6 +1,6 @@
 import { COMERCIOS_ADHERITS, COMERCIOS_DETALL, CATEGORIES_ADHERITS } from "@/data/comerciosAdheridos";
 import { beforeEach, describe, expect, it } from "vitest";
-import { createSampleAccount, loadMockAccount, redeemMockReward } from "@/services/mock/account";
+import { createSampleAccount, getMockAccountKey, loadMockAccount, redeemMockReward } from "@/services/mock/account";
 import { isPendingRedemption } from "@/types/redemption";
 import { useMockAccountStore } from "@/stores/useMockAccountStore";
 import { useAppStore } from "@/stores/useAppStore";
@@ -11,7 +11,7 @@ import { REDEMPTIONS } from "@/data/redemptions";
 
 beforeEach(() => {
   useMockAccountStore.setState({ accounts: {} });
-  useAppStore.setState({ session: { user: { id: "account-test", email: "test@example.test" }, createdAt: new Date().toISOString() } });
+  useAppStore.setState({ isShowcase: false, session: { user: { id: "account-test", email: "test@example.test" }, createdAt: new Date().toISOString() } });
 });
 
 describe("coherent frontend pilot account", () => {
@@ -22,6 +22,19 @@ describe("coherent frontend pilot account", () => {
   });
 
   it("uses 50 sample signup points", () => expect(POINTS_ACTIONS.find(action => action.id === "signup")?.points).toBe(50));
+  it("starts a demo registration with only 50 signup points and keeps the real sample account separate", async () => {
+    const userId = "demo-account";
+    useAppStore.setState({ isShowcase: true, session: { user: { id: userId, email: "demo@example.test" }, createdAt: "2026-12-30T10:00:00.000Z" } });
+    const demo = await loadMockAccount(userId);
+    expect(accountTotals(demo.transactions)).toEqual({ balance: 50, earned: 50, spent: 0 });
+    expect(demo.transactions).toEqual([{ id: "demo-registration", type: "signup", conceptKey: "points.history.type.signup", date: "2026-12-30T10:00:00.000Z", points: 50 }]);
+    expect(demo.redemptions).toEqual([]);
+    expect(useMockAccountStore.getState().accounts[getMockAccountKey(userId, true)]).toEqual(demo);
+    useAppStore.getState().setShowcase(false);
+    const real = await loadMockAccount(userId);
+    expect(real).toEqual(createSampleAccount());
+    expect(useMockAccountStore.getState().accounts[userId]).toEqual(real);
+  });
   it("uses 100 sample scan points", () => expect(POINTS_ACTIONS.find(action => action.id === "scan")?.points).toBe(100));
   it("uses 50 sample invite-a-friend points", () => expect(POINTS_ACTIONS.find(action => action.id === "invite_friend")?.points).toBe(50));
   it("retains a signed negative balance rather than an absolute value", () => {

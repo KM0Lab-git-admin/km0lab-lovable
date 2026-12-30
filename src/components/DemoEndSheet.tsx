@@ -9,7 +9,10 @@ const DemoEndSheet = ({ open, onClose, onAction, lang, container }: DemoEndSheet
   if (!open) return null;
   return <RedeemMerchandiseOverlay mode="gift" container={container} onClose={onClose} title={t("demo.end.title", lang)}>
     <div data-testid="demo-end" className="flex min-h-full flex-col justify-center gap-6 py-6 text-center">
-      <p className="font-ui text-lg font-bold text-km0-blue-800">{t("demo.end.text", lang)}</p>
+      <div className="space-y-3">
+        <p className="font-body text-sm leading-relaxed text-km0-blue-800">{t("demo.end.explanation", lang)}</p>
+        <p className="font-ui text-lg font-bold text-km0-blue-800">{t("demo.end.text", lang)}</p>
+      </div>
       <Button type="button" variant="bubblePrimary" onClick={onAction} className="h-auto w-full whitespace-normal">{t("demo.end.action", lang)}</Button>
     </div>
   </RedeemMerchandiseOverlay>;

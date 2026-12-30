@@ -29,20 +29,36 @@ export function createSampleAccount(): MockAccount {
   };
 }
 
+/** Keep the showcase ledger separate from the same local user's real-town sample. */
+export const getMockAccountKey = (userId: string, isShowcase = useAppStore.getState().isShowcase): string =>
+  isShowcase ? `demo:${userId}` : userId;
+
+/** A new showcase registration starts with its 50 signup points and no earlier activity. */
+function createDemoAccount(): MockAccount {
+  const createdAt = useAppStore.getState().session?.createdAt ?? new Date().toISOString();
+  return {
+    redemptions: [],
+    transactions: [{ id: "demo-registration", type: "signup", conceptKey: "points.history.type.signup", date: createdAt, points: MOCK_POINTS.signup }],
+  };
+}
+
 export async function loadMockAccount(userId: string): Promise<MockAccount> {
   await new Promise(resolve => setTimeout(resolve, 150));
-  const existing = useMockAccountStore.getState().accounts[userId];
+  const isShowcase = useAppStore.getState().isShowcase;
+  const accountKey = getMockAccountKey(userId, isShowcase);
+  const existing = useMockAccountStore.getState().accounts[accountKey];
   if (existing) return existing;
-  const account = createSampleAccount();
-  useMockAccountStore.getState().putAccount(userId, account);
+  const account = isShowcase ? createDemoAccount() : createSampleAccount();
+  useMockAccountStore.getState().putAccount(accountKey, account);
   return account;
 }
 
 /** Atomic local simulation: one deduction and one matching redemption. */
 export async function redeemMockReward(reward: Reward, code: string | null, pickupShop?: PickupShop): Promise<Redemption> {
   const userId = useAppStore.getState().session?.user.id;
-  const account = userId ? useMockAccountStore.getState().accounts[userId] : null;
-  if (!userId || !account || reward.status !== "active" || reward.stock === 0 || accountTotals(account.transactions).balance < reward.costPoints || (reward.category !== "balance" && !pickupShop)) throw new Error("Cannot redeem");
+  const accountKey = userId ? getMockAccountKey(userId) : null;
+  const account = accountKey ? useMockAccountStore.getState().accounts[accountKey] : null;
+  if (!userId || !accountKey || !account || reward.status !== "active" || reward.stock === 0 || accountTotals(account.transactions).balance < reward.costPoints || (reward.category !== "balance" && !pickupShop)) throw new Error("Cannot redeem");
   const date = new Date().toISOString();
   const pickupSnapshot: PickupShop | undefined = pickupShop ? {
     id: pickupShop.id, name: pickupShop.name, address: pickupShop.address,
@@ -58,7 +74,7 @@ export async function redeemMockReward(reward: Reward, code: string | null, pick
     pickupStatus: reward.category === "balance" ? undefined : "en_route",
     pickupShop: reward.category === "balance" ? undefined : pickupSnapshot,
   };
-  useMockAccountStore.getState().putAccount(userId, {
+  useMockAccountStore.getState().putAccount(accountKey, {
     redemptions: [redemption, ...account.redemptions],
     transactions: [{ id: `redemption-${redemption.id}`, type: "redeem", conceptKey: "points.history.type.redeem", date, points: -reward.costPoints, place: reward.title }, ...account.transactions],
   });

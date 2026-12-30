@@ -1,6 +1,6 @@
 import { useAppStore } from "@/stores/useAppStore";
 import { useMockAccountStore } from "@/stores/useMockAccountStore";
-import { loadMockAccount } from "@/services/mock/account";
+import { getMockAccountKey, loadMockAccount } from "@/services/mock/account";
 import { accountTotals } from "@/types/mockAccount";
 import { MOCK_POINTS } from "@/data/mockPointsConfig";
 /**
@@ -47,12 +47,13 @@ export const scannerService = {
         const userId = useAppStore.getState().session?.user.id;
         if (!userId) return { ok: false, kind: "codi_no_valid" };
         await loadMockAccount(userId);
-        const account = useMockAccountStore.getState().accounts[userId];
+        const accountKey = getMockAccountKey(userId);
+        const account = useMockAccountStore.getState().accounts[accountKey];
         if (!account) return { ok: false, kind: "sense_connexio" };
         const transactionId = `scan-${forn?.id ?? "forn-rovira"}`;
         if (account.transactions.some(tx => tx.id === transactionId)) return { ok: false, kind: "ja_visitat", comercNom: forn?.nom };
         const transactions = [{ id: transactionId, type: "scan" as const, conceptKey: "points.history.type.scan" as const, place: forn?.nom, date: new Date().toISOString(), points: MOCK_POINTS.scan }, ...account.transactions];
-        useMockAccountStore.getState().putAccount(userId, { ...account, transactions });
+        useMockAccountStore.getState().putAccount(accountKey, { ...account, transactions });
         const total = accountTotals(transactions).balance;
         return {
           ok: true,

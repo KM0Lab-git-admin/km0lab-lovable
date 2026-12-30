@@ -1428,6 +1428,7 @@ const D = {
   "demo.postal_notice": { ca: "Estàs a la demo. Escriu 00000 per veure el contingut", es: "Estás en la demo. Escribe 00000 para ver el contenido", en: "You're in the demo. Type 00000 to see the content" } as Dict,
   "demo.poster": { ca: "Demo basada en {poble}", es: "Demo basada en {poble}", en: "Demo based on {poble}" } as Dict,
   "demo.end.title": { ca: "Has acabat la demo", es: "Has terminado la demo", en: "You've finished the demo" } as Dict,
+  "demo.end.explanation": { ca: "Has vist com es guanyen els punts. En un poble amb KM0 LAB, aquests punts es canvien per premis als comerços.", es: "Has visto cómo se ganan los puntos. En un pueblo con KM0 LAB, esos puntos se cambian por premios en los comercios.", en: "You've seen how points are earned. In a town with KM0 LAB, those points are exchanged for rewards at local shops." } as Dict,
   "demo.end.text": { ca: "Gràcies per provar KM0 LAB", es: "Gracias por probar KM0 LAB", en: "Thanks for trying KM0 LAB" } as Dict,
   "demo.end.action": { ca: "El vull per al meu poble", es: "Lo quiero para mi pueblo", en: "I want it for my town" } as Dict,
   "demo.title": { ca: "Tria què vols provar", es: "Elige qué quieres probar", en: "Choose what to try" } as Dict,

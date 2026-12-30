@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CATEGORIES_ADHERITS } from "@/data/comerciosAdheridos";
-import { loadMockAccount } from "@/services/mock/account";
+import { getMockAccountKey, loadMockAccount } from "@/services/mock/account";
 import { useAppStore } from "@/stores/useAppStore";
 import { useMockAccountStore } from "@/stores/useMockAccountStore";
 import { accountTotals } from "@/types/mockAccount";
@@ -56,10 +56,11 @@ async function creditShare(id: "friend" | "business"): Promise<void> {
   const userId = useAppStore.getState().session?.user.id;
   if (!userId) throw new Error("challenge_share_unavailable");
   await loadMockAccount(userId);
-  const account = useMockAccountStore.getState().accounts[userId];
+  const accountKey = getMockAccountKey(userId);
+  const account = useMockAccountStore.getState().accounts[accountKey];
   const transactionId = `challenge-${id}`;
   const points = CHALLENGE_STEPS.find(step => step.id === id)?.points ?? 0;
-  if (!account.transactions.some(tx => tx.id === transactionId)) useMockAccountStore.getState().putAccount(userId, { ...account, transactions: [
+  if (!account.transactions.some(tx => tx.id === transactionId)) useMockAccountStore.getState().putAccount(accountKey, { ...account, transactions: [
     { id: transactionId, type: id === "friend" ? "invite_person" as const : "invite_business" as const, conceptKey: id === "friend" ? "challenge.step.friend" as const : "challenge.step.business" as const, date: new Date().toISOString(), points }, ...account.transactions,
   ] });
 }
@@ -79,9 +80,10 @@ export async function submitChallengeShops(names: string[]): Promise<void> {
   if (!userId) throw new Error("challenge_submission_unavailable");
   await delay(300);
   await loadMockAccount(userId);
-  const account = useMockAccountStore.getState().accounts[userId];
+  const accountKey = getMockAccountKey(userId);
+  const account = useMockAccountStore.getState().accounts[accountKey];
   const transactionId = "challenge-shop-suggestions";
-  if (!account.transactions.some(tx => tx.id === transactionId)) useMockAccountStore.getState().putAccount(userId, { ...account, transactions: [
+  if (!account.transactions.some(tx => tx.id === transactionId)) useMockAccountStore.getState().putAccount(accountKey, { ...account, transactions: [
     { id: transactionId, type: "scan", conceptKey: "challenge.step.shops", date: new Date().toISOString(), points: 300 }, ...account.transactions,
   ] });
   useChallengeStore.getState().submitShops(userId, parsed);
@@ -104,15 +106,16 @@ export async function scanChallengeShop(shopId: string, state: ChallengePreviewS
   await delay(300);
   await seedShopCredits(state);
   await loadMockAccount(userId);
+  const accountKey = getMockAccountKey(userId);
   // Read after the await so concurrent/repeated clicks cannot award twice.
   const current = challengeShops(state);
   const already = current.find(item => item.id === shopId)?.scanned;
   const points = !already && current.filter(item => item.scanned).length < CHALLENGE_SHOPS_TARGET ? CHALLENGE_SHOP_POINTS : 0;
-  const account = useMockAccountStore.getState().accounts[userId];
+  const account = useMockAccountStore.getState().accounts[accountKey];
   const transactionId = `challenge-scan-${state}-${shopId}`;
   const transactions = points > 0 && !account.transactions.some(tx => tx.id === transactionId)
     ? [{ id: transactionId, type: "scan" as const, conceptKey: "points.history.type.scan" as const, place: shop.name, date: new Date().toISOString(), points }, ...account.transactions] : account.transactions;
-  useMockAccountStore.getState().putAccount(userId, { ...account, transactions });
+  useMockAccountStore.getState().putAccount(accountKey, { ...account, transactions });
   useChallengeStore.getState().markShopScanned(userId, state, shopId);
   const total = accountTotals(transactions).balance;
   return { comercId: shop.id, comercNom: shop.name, puntsGuanyats: points, totalPunts: total, nivell: Math.floor(total / 1000) + 1 };
@@ -123,10 +126,11 @@ async function seedShopCredits(state: ChallengePreviewState): Promise<void> {
   const userId = useAppStore.getState().session?.user.id;
   if (!userId || state === "guest" || state === "empty") return;
   await loadMockAccount(userId);
+  const accountKey = getMockAccountKey(userId);
   const count = seededScans(state);
-  const account = useMockAccountStore.getState().accounts[userId];
+  const account = useMockAccountStore.getState().accounts[accountKey];
   const seeds = CHALLENGE_SHOPS.slice(0, count).filter(shop => !account.transactions.some(tx => tx.id === `challenge-scan-${state}-${shop.id}`)).map(shop => ({
     id: `challenge-scan-${state}-${shop.id}`, type: "scan" as const, conceptKey: "points.history.type.scan" as const, place: shop.name, date: new Date().toISOString(), points: CHALLENGE_SHOP_POINTS,
   }));
-  if (seeds.length) useMockAccountStore.getState().putAccount(userId, { ...account, transactions: [...seeds, ...account.transactions] });
+  if (seeds.length) useMockAccountStore.getState().putAccount(accountKey, { ...account, transactions: [...seeds, ...account.transactions] });
 }
