@@ -1430,7 +1430,7 @@ const D = {
   "demo.end.explanation": { ca: "Has vist com es guanyen els punts. En un poble amb KM0 LAB, aquests punts es canvien per premis als comerços.", es: "Has visto cómo se ganan los puntos. En un pueblo con KM0 LAB, esos puntos se cambian por premios en los comercios.", en: "You've seen how points are earned. In a town with KM0 LAB, those points are exchanged for rewards at local shops." } as Dict,
   "demo.end.text": { ca: "Gràcies per provar KM0 LAB", es: "Gracias por probar KM0 LAB", en: "Thanks for trying KM0 LAB" } as Dict,
   "demo.end.action": { ca: "El vull per al meu poble", es: "Lo quiero para mi pueblo", en: "I want it for my town" } as Dict,
-  "demo.home.explore.title": { ca: "Mira què hi ha a {poble}", es: "Mira qué hay en {poble}", en: "See what's on in {poble}" } as Dict,
+  "demo.home.explore.title": { ca: "{poble} al dia", es: "{poble} al día", en: "{poble} today" } as Dict,
   "demo.home.explore.badge": { ca: "No registrat", es: "No registrado", en: "Not registered" } as Dict,
   "demo.home.explore.agenda": { ca: "Agenda", es: "Agenda", en: "Agenda" } as Dict,
   "demo.home.explore.agenda_text": { ca: "Què es fa aquests dies", es: "Qué se hace estos días", en: "What's on these days" } as Dict,
