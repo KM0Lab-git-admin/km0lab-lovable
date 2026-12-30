@@ -102,7 +102,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
       id: "default",
       label: "Por defecto",
       src: "/",
-      notes: "Sin marca de demostración aunque haya selección recordada. Ilustración centrada a todo el ancho del marco que absorbe la altura sobrante. Hoja beige ajustada a su contenido; Tria el teu idioma, Escoge tu idioma y Choose your language en tres líneas con idéntico tamaño, peso y color, sin priorizar el idioma recordado. Tres tarjetas compactas de 60px mínimos, sin elevación ni saltos. Validar sin scroll en 375×667, 390×844 y 412×915; logo, imágenes, colores y navegación a 300ms conservados.",
+      notes: "Sin marca de demostración aunque haya selección recordada. Ilustración centrada a todo el ancho del marco que absorbe la altura sobrante. Hoja beige ajustada a su contenido; Tria el teu idioma, Escoge tu idioma y Choose your language en tres líneas con idéntico tamaño, peso y color, en cuerpo pequeño y sin negrita, sin priorizar el idioma recordado. Tres tarjetas compactas de 60px mínimos, sin elevación ni saltos. Validar sin scroll en 375×667, 390×844 y 412×915; logo, imágenes, colores y navegación a 300ms conservados.",
     }],
   },
   {

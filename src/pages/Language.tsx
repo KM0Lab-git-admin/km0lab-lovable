@@ -45,7 +45,7 @@ const Language = () => {
         </div>
 
         <div className="relative z-10 -mt-5 shrink-0 rounded-t-3xl bg-km0-beige-100 px-4 pb-8 pt-5 shadow-[0_-12px_30px_-24px_hsl(var(--foreground)/0.35)]">
-          <h1 className="mb-4 flex flex-col gap-1 text-balance text-center font-brand text-2xl font-black text-km0-blue-700">
+          <h1 className="mb-4 flex flex-col gap-1 text-balance text-center font-brand text-lg font-normal text-km0-blue-700">
             {languages.map((option) => (
               <span key={option.id} lang={option.id}>
                 {t("language.title", option.id)}
