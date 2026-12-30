@@ -78,19 +78,23 @@ const PromoCard = ({ row, index }: PromoCardProps) => {
             {row.etiqueta}
           </span>
         </div>
-        <div className="flex flex-col gap-2 p-4">
-          <h3 className="font-brand text-lg font-black leading-tight text-km0-blue-900">{row.titol[l]}</h3>
-          <div className="flex items-start justify-between gap-3">
-            <p className="flex min-w-0 flex-1 items-center gap-1.5 font-ui text-xs font-bold text-km0-teal-700">
-              <Store size={14} className="shrink-0" aria-hidden />
-              <span className="min-w-0 break-words">{row.shopName}</span>
+        <div className="flex flex-col gap-3 p-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-km0-blue-100 bg-card text-km0-teal-800">
+              {row.shopImage ? (
+                <img src={row.shopImage} alt="" loading="lazy" className="h-full w-full object-contain" />
+              ) : (
+                <Store size={24} strokeWidth={1.75} aria-hidden />
+              )}
+            </span>
+            <p className="min-w-0 flex-1 break-words font-brand text-base font-black leading-tight text-km0-teal-800">
+              {row.shopName}
             </p>
-            {condition && (
-              <p className="max-w-[46%] shrink-0 text-right font-body text-[11px] leading-snug text-km0-blue-800/60">
-                {condition}
-              </p>
-            )}
           </div>
+          <h3 className="font-brand text-lg font-black leading-tight text-km0-blue-900">{row.titol[l]}</h3>
+          {condition && (
+            <p className="font-body text-xs leading-snug text-km0-blue-800/70">{condition}</p>
+          )}
         </div>
       </Link>
     </motion.article>
