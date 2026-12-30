@@ -10,9 +10,9 @@ export const CHALLENGE_STEPS: { id: ChallengeStepId; points: number }[] = [
 
 /** Three test businesses, separate from the demo QR circuit progress. */
 export const CHALLENGE_SHOPS = [
-  { id: "challenge-forn", name: "Forn Can Riera", categorySlug: "alimentacio" },
-  { id: "challenge-fruiteria", name: "Fruiteria Sol", categorySlug: "alimentacio" },
-  { id: "challenge-cafe", name: "Cafè de la Plaça", categorySlug: "restauracio" },
+  { id: "challenge-forn", name: "Forn Can Riera", categorySlug: "alimentacio", categoryEmoji: "🥐" },
+  { id: "challenge-fruiteria", name: "Fruiteria Sol", categorySlug: "alimentacio", categoryEmoji: "🥐" },
+  { id: "challenge-cafe", name: "Cafè de la Plaça", categorySlug: "restauracio", categoryEmoji: "☕" },
 ];
 export const CHALLENGE_SHOPS_TARGET = 3;
 export const CHALLENGE_SHOP_POINTS = 100;

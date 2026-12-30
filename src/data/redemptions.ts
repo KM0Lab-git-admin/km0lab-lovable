@@ -1,9 +1,9 @@
+import { BUSINESS_API_HOST } from "@/lib/businessApi";
 import type { Redemption } from "@/types/redemption";
 
-/** Host público de la API de premios: las imágenes son las mismas que muestra el catálogo. */
-const REWARDS_HOST = "https://api.uat.km0lab.com";
+/** Las imágenes de los canjes de ejemplo se sirven desde la API de premios. */
 const rewardImg = (id: string, v: string) =>
-  `${REWARDS_HOST}/api/v1/rewards/${id}/media?v=${v}`;
+  `${BUSINESS_API_HOST}/api/v1/rewards/${id}/media?v=${v}`;
 
 /** Dades fictícies de bescanvis per visualitzar tots els estats possibles. */
 const scenarioDate = (days: number) => {

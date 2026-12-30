@@ -1,6 +1,6 @@
 /**
  * Comerç adherit al programa de punts.
- * MOCK: sense API real; totes les dades vénen de `data/comerciosAdheridos.ts`.
+ * Dades de l'API pública de comerços, adaptades a `services/shops.ts`.
  */
 export interface ComercAdherit {
   id: string;
@@ -8,9 +8,9 @@ export interface ComercAdherit {
   categoriaSlug: string;
   categoriaNom: { ca: string; es: string };
   adreca: string;
-  /** Distància en metres (mock). */
+  /** Distància en metres; l'API pública no la dóna. */
   distanciaM: number | null;
-  /** Punts que ofereix per compra (mock). */
+  /** Punts per visita (`visit_points`). */
   punts: number;
   /** Si dóna punts escanejant QR al comerç. */
   teQR: boolean;
@@ -38,7 +38,7 @@ export type PromotionType = "discount" | "two_for_one" | "gift" | "special_price
 export interface PromocioInfo {
   id: string;
   etiqueta: string; // "-5%", "2×1", "Regal"
-  tipus: PromotionType;
+  type: PromotionType;
   titol: { ca: string; es: string };
   detall: { ca: string; es: string };
   condicio?: { ca: string; es: string };
@@ -52,7 +52,7 @@ export interface ShopPromotion extends PromocioInfo {
   shopBg?: string;
 }
 
-/** Detall complet d'un comerç adherit (mock, no API). */
+/** Detall complet d'un comerç adherit. */
 export interface ComercDetall {
   id: string;
   nom: string;
@@ -61,8 +61,10 @@ export interface ComercDetall {
   imatge?: string;
   emoji?: string;
   bg?: string;
-  obertAra: boolean;
-  horariAvui: string; // "07:00–20:00"
+  /** null quan l'API no dóna horari. */
+  obertAra: boolean | null;
+  /** "07:00–20:00"; null si avui tanca o no hi ha horari. */
+  horariAvui: string | null;
   tancaA?: string;    // "20:00"
   adreca: string;
   codiPostal: string;

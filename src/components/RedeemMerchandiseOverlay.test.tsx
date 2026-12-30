@@ -10,6 +10,12 @@ import { createSampleAccount } from "@/services/mock/account";
 import { useAppStore } from "@/stores/useAppStore";
 import { useMockAccountStore } from "@/stores/useMockAccountStore";
 import type { PickupShop } from "@/types/redemption";
+import { apiShop } from "@/test/shopFixtures";
+
+vi.mock("@/services/shopsApi", () => ({
+  listPublicShops: vi.fn(async () => [apiShop("forn-rovira", "Forn Rovira", "bakery", { address: "C. de Mar, 14" }), apiShop("cafe", "Cafè de la Plaça", "cafe")]),
+  listPublicPromotions: vi.fn(async () => []), listShopCategories: vi.fn(async () => []),
+}));
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const mounted: { root: Root; container: HTMLDivElement; client: QueryClient }[] = [];

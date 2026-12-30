@@ -1,4 +1,4 @@
-/** An unknown municipality has no public rewards; other failures remain errors. */
+/** An unknown municipality has no public rewards, offers or shops; other failures remain errors. */
 export function isUnavailableMunicipalCatalogue(
   method: string,
   target: URL,
@@ -7,7 +7,7 @@ export function isUnavailableMunicipalCatalogue(
 ): boolean {
   if (
     method !== "GET" ||
-    target.pathname !== "/api/v1/rewards/public" ||
+    !/^\/api\/v1\/(rewards|promotions|shops)\/public$/.test(target.pathname) ||
     !/^\d{5}$/.test(target.searchParams.get("postal_code") ?? "") ||
     status !== 404
   ) return false;

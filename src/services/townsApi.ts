@@ -1,12 +1,12 @@
 /** Public town artwork, read through the same CORS proxy as the rewards catalogue. */
 import { z } from "zod";
-import { RewardsApiError, RewardsApiContractError } from "@/services/rewardsApi";
+import { BUSINESS_API_HOST } from "@/lib/businessApi";
+import { RewardsApiError, RewardsApiContractError } from "@/services/businessApiClient";
 import type { TownChoice, TownChoiceTown } from "@/types/territory";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 const BASE_URL = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/rewards-api` : "";
-const TOWNS_HOST = "https://api.uat.km0lab.com";
 const ART_STORAGE_PREFIX = "km0_town_art:";
 
 /** Last server-provided URL, available synchronously even before a request starts. */
@@ -54,7 +54,7 @@ export async function getTownArtUrl(postalCode: string): Promise<string | null> 
     if (!parsed.success) {
       throw new RewardsApiContractError(path, parsed.error.issues);
     }
-    const artUrl = parsed.data.art_url ? new URL(parsed.data.art_url, TOWNS_HOST).href : null;
+    const artUrl = parsed.data.art_url ? new URL(parsed.data.art_url, BUSINESS_API_HOST).href : null;
     rememberTownArtUrl(postalCode, artUrl);
     return artUrl;
   } catch {
@@ -83,7 +83,7 @@ const townListEntrySchema = z.object({
 export const townListResponseSchema = z.array(townListEntrySchema);
 type TownListEntry = z.infer<typeof townListEntrySchema>;
 
-const absoluteArt = (artUrl: string | null | undefined): string | null => artUrl ? new URL(artUrl, TOWNS_HOST).href : null;
+const absoluteArt = (artUrl: string | null | undefined): string | null => artUrl ? new URL(artUrl, BUSINESS_API_HOST).href : null;
 const sortKey = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /** The API repeats a grouped municipality once per town; this folds it into one choice. */

@@ -1,4 +1,3 @@
-import { t, type Lang } from "@/lib/i18n";
 import type { Reward } from "@/types/reward";
 
 /**
@@ -67,14 +66,3 @@ export const REWARDS: Reward[] = [
     scope: "Tots els comerços adherits",
   },
 ];
-
-/** Example catalogue shown in the demo; the T-shirt is not part of it. */
-export function getMockRewards(lang: Lang): Reward[] {
-  const titleKeys = { "val-5eur": "reward.mock.voucher5", "val-10eur": "reward.mock.voucher10", "entrada-cinema": "reward.mock.cinema.title", "gorra-km0": "reward.mock.cap.title" } as const;
-  const descriptionKeys = { voucher: "reward.mock.voucher.description", ticket: "reward.mock.cinema.description", product: "reward.mock.cap.description", discount: "reward.mock.voucher.description" } as const;
-  return REWARDS.filter(reward => reward.id !== "samarreta-km0").map(reward => ({ ...reward,
-    title: t(titleKeys[reward.id as keyof typeof titleKeys], lang),
-    description: t(descriptionKeys[reward.kind], lang),
-    scope: t("catalog.scope", lang), valueLabel: reward.kind === "product" ? t("reward.mock.unit", lang) : reward.kind === "ticket" ? t("reward.mock.ticket", lang) : reward.valueLabel,
-  }));
-}

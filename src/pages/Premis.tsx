@@ -120,12 +120,12 @@ const Premis = () => {
   const promotionFiltersRef = useDragScroll("horizontal");
   const categories = REWARD_FILTER_ORDER.filter(category => rewards.some(reward => reward.category === category));
   const filtered = rewards.filter(reward => filter === "all" || reward.category === filter);
-  const availablePromotionTypes = PROMOTION_FILTER_ORDER.filter(type => promoRows.some(promotion => promotion.tipus === type));
+  const availablePromotionTypes = PROMOTION_FILTER_ORDER.filter(type => promoRows.some(promotion => promotion.type === type));
   const offerParam = searchParams.get("offer");
   const offerFilter: PromotionFilter = availablePromotionTypes.includes(offerParam as PromotionType)
     ? offerParam as PromotionType
     : "all";
-  const filteredPromotions = promoRows.filter(promotion => offerFilter === "all" || promotion.tipus === offerFilter);
+  const filteredPromotions = promoRows.filter(promotion => offerFilter === "all" || promotion.type === offerFilter);
   const preview = usePreviewState(loading, error, filtered.length === 0);
   const promotionPreview = usePreviewState(promosLoading, Boolean(promosError), filteredPromotions.length === 0);
 

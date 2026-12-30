@@ -12,7 +12,7 @@ describe("listTownChoices", () => {
     const choices = await listTownChoices();
     expect(choices.map(choice => choice.name)).toEqual(["Baix Montseny", "Blanes", "Malgrat de Mar"]);
     expect(choices[0].towns.map(town => town.name)).toEqual(["Breda", "Hostalric", "Riells i Viabrea"]);
-    expect(choices[0].artUrl).toMatch(/^https:\/\/api\.uat\.km0lab\.com\/api\/v1\/towns\/localities\/.+\?v=\d+$/);
+    expect(choices[0].artUrl).toMatch(/^https:\/\/api\.km0lab\.com\/api\/v1\/towns\/localities\/.+\?v=\d+$/);
     expect(choices[0].towns[2].artUrl).toBeNull();
     expect(choices[1].towns).toHaveLength(1);
   });

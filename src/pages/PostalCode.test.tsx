@@ -10,14 +10,14 @@ import { resolveTerritory } from "@/services/territory";
 import { t } from "@/lib/i18n";
 import mapAsset from "@/assets/postal-code-map.png.asset.json";
 
-vi.mock("@/services/townsApi", () => ({ listTownChoices: vi.fn(async () => [{ id: "m", name: "Baix Montseny", artUrl: null, towns: [{ id: "b", name: "Breda", postalCodes: ["17400"], artUrl: null }, { id: "h", name: "Hostalric", postalCodes: ["17450"], artUrl: null }, { id: "r", name: "Riells i Viabrea", postalCodes: ["17404"], artUrl: null }] }]), getCachedTownArtUrl: () => null, getCachedTownChoices: () => null, getTownArtUrl: vi.fn(async (postalCode: string) => postalCode === "17400" ? "https://api.uat.km0lab.com/art/reference?v=123" : null) }));
+vi.mock("@/services/townsApi", () => ({ listTownChoices: vi.fn(async () => [{ id: "m", name: "Baix Montseny", artUrl: null, towns: [{ id: "b", name: "Breda", postalCodes: ["17400"], artUrl: null }, { id: "h", name: "Hostalric", postalCodes: ["17450"], artUrl: null }, { id: "r", name: "Riells i Viabrea", postalCodes: ["17404"], artUrl: null }] }]), getCachedTownArtUrl: () => null, getCachedTownChoices: () => null, getTownArtUrl: vi.fn(async (postalCode: string) => postalCode === "17400" ? "https://api.km0lab.com/art/reference?v=123" : null) }));
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let root: Root | null = null;
 const container = document.createElement("div");
 beforeEach(() => {
   vi.mocked(getTownArtUrl).mockReset();
-  vi.mocked(getTownArtUrl).mockImplementation(async postalCode => postalCode === "17400" ? "https://api.uat.km0lab.com/art/reference?v=123" : null);
+  vi.mocked(getTownArtUrl).mockImplementation(async postalCode => postalCode === "17400" ? "https://api.km0lab.com/art/reference?v=123" : null);
 });
 afterEach(() => { act(() => root?.unmount()); root = null; });
 function setup() {
@@ -52,7 +52,7 @@ describe("town choices prefetch", () => {
 describe("postal code artwork", () => {
   it("shows town artwork with 17400 and restores the map when cleared", async () => {
     setup();
-    const src = "https://api.uat.km0lab.com/art/reference?v=123";
+    const src = "https://api.km0lab.com/art/reference?v=123";
     change("17400");
     await until(() => expect(container.querySelector(`img[src="${src}"]`)).not.toBeNull());
     expect(container.querySelector(`img[src="${mapAsset.url}"]`)?.getAttribute("aria-hidden")).toBe("false");
@@ -69,7 +69,7 @@ describe("postal code artwork", () => {
   it("keeps the map when the resolved illustration fails to load", async () => {
     setup();
     change("17400");
-    const src = "https://api.uat.km0lab.com/art/reference?v=123";
+    const src = "https://api.km0lab.com/art/reference?v=123";
     await until(() => expect(container.querySelector(`img[src="${src}"]`)).not.toBeNull());
     const image = container.querySelector(`img[src="${src}"]`);
     if (!image) throw new Error("Missing pending artwork");

@@ -1,8 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { isUnavailableMunicipalCatalogue } from "./publicRewardsResponse.ts";
+import { isReadOnlyPublicRequest } from "./readOnlyRoutes.ts";
 
-const UPSTREAM = "https://api.uat.km0lab.com";
+/** Production business API. Keep in step with BUSINESS_API_HOST in src/lib/businessApi.ts. */
+const UPSTREAM = "https://api.km0lab.com";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -18,21 +20,20 @@ serve(async (req) => {
     // `?` into `%3F`. Decode so we can properly split path from query string.
     rawPath = decodeURIComponent(rawPath);
     const qIdx = rawPath.indexOf("?");
-    let subpath = qIdx >= 0 ? rawPath.slice(0, qIdx) : rawPath;
+    const subpath = qIdx >= 0 ? rawPath.slice(0, qIdx) : rawPath;
     const inlineSearch = qIdx >= 0 ? rawPath.slice(qIdx) : "";
-    if (!subpath || subpath === "/") subpath = "/api/v1/rewards/public";
     const search = url.search || inlineSearch;
 
+    // Nothing but public reads ever reaches production.
+    if (!isReadOnlyPublicRequest(req.method, subpath)) {
+      return new Response(JSON.stringify({ error: "Read-only proxy: only public GET routes are allowed" }), {
+        status: 405,
+        headers: { ...corsHeaders, "Content-Type": "application/json", Allow: "GET, OPTIONS" },
+      });
+    }
+
     const target = `${UPSTREAM}${subpath}${search}`;
-
-    const hasBody = req.method !== "GET" && req.method !== "HEAD";
-    const body = hasBody ? await req.text() : undefined;
-
-    const apiRes = await fetch(target, {
-      method: req.method,
-      headers: { "Content-Type": "application/json" },
-      body,
-    });
+    const apiRes = await fetch(target, { method: "GET", headers: { Accept: "application/json" } });
 
     const respBody = await apiRes.arrayBuffer();
     if (isUnavailableMunicipalCatalogue(

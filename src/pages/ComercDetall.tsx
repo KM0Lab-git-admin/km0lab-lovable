@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import type { ComercDetall, PromocioInfo } from "@/types/comercAdherit";
 
 /* ─────────────────────────────────────────────────────────────
- * ComercDetall — Fitxa del comerç adherit (mock).
+ * ComercDetall — Fitxa del comerç adherit (dades de l'API pública).
  *
  * Dos estats (mateixa pantalla, canvia la tarjeta d'acció i el CTA):
  *   - visitat = false → convida a escanejar el QR.
@@ -260,9 +260,9 @@ const ComercDetallPage = () => {
   const goBack = () => navigate("/merchants");
   const openScanner = () => navigate("/scanner");
 
-  const stateOpen = comerc?.obertAra
-    ? t("merchant.status.open", lang)
-    : t("merchant.status.closed", lang);
+  const stateOpen = comerc?.obertAra == null
+    ? null
+    : t(comerc.obertAra ? "merchant.status.open" : "merchant.status.closed", lang);
 
   return (
     <>
@@ -366,7 +366,7 @@ const ComercDetallPage = () => {
                       )}
                     </div>
                     <p className="mt-1 font-ui text-xs text-km0-blue-700/80 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span
+                      {stateOpen && <span
                         className={cn(
                           "font-bold",
                           comerc.obertAra
@@ -375,7 +375,7 @@ const ComercDetallPage = () => {
                         )}
                       >
                         {stateOpen}
-                      </span>
+                      </span>}
                       {comerc.tancaA && comerc.obertAra && (
                         <span>
                           ·{" "}
@@ -447,7 +447,7 @@ const ComercDetallPage = () => {
                           </>
                         }
                       />
-                      <InfoRow
+                      {comerc.horariAvui && <InfoRow
                         icon={<Clock size={16} />}
                         label={t("merchant.info.schedule", lang)}
                         value={
@@ -460,7 +460,7 @@ const ComercDetallPage = () => {
                             )}
                           </>
                         }
-                      />
+                      />}
                       {comerc.telefon && (
                         <InfoRow
                           icon={<Phone size={16} />}
@@ -532,7 +532,7 @@ const ComercDetallPage = () => {
                   </section>
 
                   {/* Promocions */}
-                  <section className="px-4">
+                  {comerc.promocions.length > 0 && <section className="px-4">
                     <div className="flex items-center justify-between mb-1">
                       <h2 className="font-brand text-sm text-km0-blue-900">
                         {t("merchant.promos.title", lang)}
@@ -549,17 +549,17 @@ const ComercDetallPage = () => {
                         ))}
                       </ul>
                     </div>
-                  </section>
+                  </section>}
 
                   {/* Descripció */}
-                  <section className="px-4">
+                  {comerc.descripcio[k] && <section className="px-4">
                     <h2 className="font-brand text-sm text-km0-blue-900 mb-1">
                       {t("merchant.description.title", lang)}
                     </h2>
                     <p className="font-ui text-sm text-km0-blue-800/90 leading-relaxed">
                       {comerc.descripcio[k]}
                     </p>
-                  </section>
+                  </section>}
                 </motion.div>
               )}
             </AnimatePresence>

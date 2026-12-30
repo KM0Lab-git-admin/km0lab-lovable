@@ -6,7 +6,7 @@ vi.mock("@/services/townsApi", () => ({ getCachedTownArtUrl: vi.fn(() => null), 
 beforeEach(() => {
   vi.mocked(getCachedTownArtUrl).mockReset().mockReturnValue(null);
   vi.mocked(getTownArtUrl).mockReset();
-  vi.mocked(getTownArtUrl).mockImplementation(async postalCode => postalCode === "17404" ? null : `https://api.uat.km0lab.com/art/${postalCode}?v=123`);
+  vi.mocked(getTownArtUrl).mockImplementation(async postalCode => postalCode === "17404" ? null : `https://api.km0lab.com/art/${postalCode}?v=123`);
 });
 
 describe("territory", () => {
@@ -20,7 +20,7 @@ describe("territory", () => {
     const territory = await getTerritory("17400");
     const home = territory?.towns.find(town => town.id === territory.homeTownId);
     expect(home?.id).toBe("breda");
-    expect(home?.artUrl).toBe("https://api.uat.km0lab.com/art/17400?v=123");
+    expect(home?.artUrl).toBe("https://api.km0lab.com/art/17400?v=123");
     expect(getTownArtUrl).toHaveBeenCalledWith("17400");
   });
   it("leaves 17404 without specific artwork", async () => {
@@ -32,7 +32,7 @@ describe("territory", () => {
   it.each(["08380", "17300"])("carries standalone town artwork for %s", async postalCode => {
     const territory = await getTerritory(postalCode);
     const home = territory?.towns[0];
-    expect(home?.artUrl).toBe(`https://api.uat.km0lab.com/art/${postalCode}?v=123`);
+    expect(home?.artUrl).toBe(`https://api.km0lab.com/art/${postalCode}?v=123`);
     expect(getTownArtUrl).toHaveBeenCalledTimes(1);
     expect(getTownArtUrl).toHaveBeenCalledWith(postalCode);
   });

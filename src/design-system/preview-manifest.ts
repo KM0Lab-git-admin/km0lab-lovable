@@ -82,13 +82,13 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
   {
     id: "rewards", label: "Premis", path: "/rewards", headerNotes: "ScreenHeader como primer hijo, amarillo 500, volver 44px, título a la izquierda en una línea de 16px; alto mínimo 56px y sin hueco a 360/390.", dynamicContent: true,
     states: [
-      { id: "guest", label: "Público", src: "/rewards", notes: "Selector segmentado Premis/Ofertes; catálogo público UAT compartido con Home, imágenes de 160 px a todo el ancho, filtros horizontales y sin frase de registro superior. La confirmación requiere sesión mediante AccountAccessFlow compartido con las pestañas." },
+      { id: "guest", label: "Público", src: "/rewards", notes: "Selector segmentado Premis/Ofertes; catálogo público de producción (solo lectura) compartido con Home, imágenes de 160 px a todo el ancho, filtros horizontales y sin frase de registro superior. La confirmación requiere sesión mediante AccountAccessFlow compartido con las pestañas." },
       { id: "registered", label: "Cuenta demo", src: "/rewards", seedSession: true, notes: "Saldo compartido con Home/historial/canjes. Premios físicos: confirmar, elegir comercio y pendiente en tres pasos; vales de saldo intactos. Escritura solo en el ledger local simulado." },
-      { id: "demo-end", label: "Demo: premios solo visibles", src: "/rewards", seedSession: true, notes: "Si la población de demo no tiene catálogo (p. ej. Malgrat) se muestra el catálogo de ejemplo, sin la samarreta. En demo (isShowcase) no hay botón de canje: bajo los filtros aparece el aviso amarillo «A la demo els premis només es miren: no es bescanvien.». En pueblo real el canje no cambia." },
+      { id: "demo-end", label: "Demo: premios solo visibles", src: "/rewards", seedSession: true, notes: "En demo se leen los premios de demostración de producción (postal_code=00000&demo=true), tal cual llegan y sin catálogo de ejemplo. En demo (isShowcase) no hay botón de canje: bajo los filtros aparece el aviso amarillo «A la demo els premis només es miren: no es bescanvien.». En pueblo real el canje no cambia." },
       { id: "pickup-loading", label: "Recogida cargando", src: "/rewards?pickup=loading", seedSession: true, notes: "Abrir un premio físico y Continuar: ShopPickupList muestra cuatro esqueletos y Confirmar canje desactivado." },
       { id: "pickup-empty", label: "Sin comercios de recogida", src: "/rewards?pickup=empty", seedSession: true, notes: "Abrir un premio físico y Continuar: mensaje vacío y Volver al resumen." },
       { id: "pickup-error", label: "Error de comercios", src: "/rewards?pickup=error", seedSession: true, notes: "Abrir un premio físico y Continuar: error con Reintentar; el reintento retira pickup y carga la lista." },
-      { id: "promos", label: "Ofertas", src: "/rewards?tab=promos", notes: "Ofertas con tipus discount/two_for_one/gift/special_price, filtros propios teal que ocultan tipos vacíos, imágenes de comercio de 150 px con object-cover, etiqueta teal y enlace a la ficha del comercio; sin puntos ni canje." },
+      { id: "promos", label: "Ofertas", src: "/rewards?tab=promos", notes: "Ofertas de la API de producción (promotions/public cruzadas con shops/public por shop_id); filtro por el type de la API (discount/two_for_one/gift/special_price), filtros propios teal que ocultan tipos vacíos, imágenes de comercio de 150 px con object-cover, etiqueta teal y enlace a la ficha del comercio; sin puntos ni canje." },
       { id: "loading", label: "Carga", src: "/rewards?state=loading" },
       { id: "empty", label: "Vacío", src: "/rewards?state=empty" },
       { id: "error", label: "Error", src: "/rewards?state=error" },
@@ -466,9 +466,8 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     states: [
       { id: "upcoming", label: "Próximos comercios (A)", src: "/merchants?variant=a", notes: "Mensaje vacío Aviat, els comerços del teu poble." },
       { id: "guest", label: "Sin sesión", src: "/merchants" },
-      { id: "grouped", label: "Comercios del ámbito", src: "/merchants", notes: "CP 17400: siete ejemplos vía listShops, Descobreix Breda con etiqueta solo en encabezado, vecinas con TownTag; búsqueda del ámbito y menús de categoría/población en la misma fila. Población seleccionada: lista única. CP 08380 conserva composición anterior." },
-      { id: "sample", label: "Comercios de muestra", src: "/merchants?state=sample", notes: "Mismos ejemplos de listShops con aviso explícito de contenido de muestra." },
-      { id: "registered", label: "Con sesión", src: "/merchants", seedSession: true },
+      { id: "grouped", label: "Comercios del ámbito", src: "/merchants", notes: "Comercios reales de la API de producción (una lectura por población del ámbito; vacío si no hay). Descobreix Breda con etiqueta solo en encabezado, vecinas con TownTag; búsqueda del ámbito y menús de categoría/población en la misma fila. Población seleccionada: lista única. CP 08380 conserva composición anterior." },
+            { id: "registered", label: "Con sesión", src: "/merchants", seedSession: true },
       { id: "account-points", label: "Acceso a puntos sin sesión", src: "/merchants?access=points", notes: "AccountBottomTabs compone AccountAccessFlow: el mismo panel de Home con consentimiento, correo y redes se abre sobre Comercios, conserva el destino tras OTP y mantiene la lista al cerrar." },
       { id: "loading", label: "Carga", src: "/merchants?state=loading" },
       { id: "empty", label: "Vacío", src: "/merchants?state=empty" },

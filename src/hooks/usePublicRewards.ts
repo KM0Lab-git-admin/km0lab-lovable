@@ -1,16 +1,11 @@
 /**
- * usePublicRewards — premios públicos activos desde la API real
- * (api.uat.km0lab.com vía proxy `rewards-api`), filtrados por el CP del
- * usuario cuando existe. React Query: cache 5 min por CP+idioma.
+ * usePublicRewards — premios públicos activos desde la API de producción
+ * (vía proxy `rewards-api`, solo lectura): los del código postal del
+ * vecino o, en demo, los de demostración. React Query: cache 5 min.
  */
 import { useQuery } from "@tanstack/react-query";
 import { listPublicRewards, type ApiReward } from "@/services/rewardsApi";
-import { useLocationContext } from "@/hooks/use-location-context";
-import { useLang } from "@/contexts/LangContext";
-import { toDemoRewards } from "@/services/demoRewards";
-import { useAppStore } from "@/stores/useAppStore";
-
-const DEFAULT_POSTAL_CODE = "08380";
+import { useCatalogueSource } from "@/hooks/use-catalogue-source";
 
 export function usePublicRewards(): {
   rewards: ApiReward[];
@@ -18,16 +13,11 @@ export function usePublicRewards(): {
   error: boolean;
   reload: () => void;
 } {
-  const { postalCode } = useLocationContext();
-  const { lang } = useLang();
-  const isShowcase = useAppStore(state => state.isShowcase);
+  const source = useCatalogueSource();
 
   const query = useQuery({
-    queryKey: ["public-rewards", postalCode, lang, isShowcase],
-    queryFn: async () => {
-      const rewards = await listPublicRewards({ postalCode, lang });
-      return isShowcase ? toDemoRewards(rewards, lang) : rewards;
-    },
+    queryKey: ["public-rewards", source.postalCode, source.lang, source.demo],
+    queryFn: () => listPublicRewards(source),
     staleTime: 5 * 60 * 1000,
   });
 

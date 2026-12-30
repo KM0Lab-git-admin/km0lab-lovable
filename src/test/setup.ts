@@ -21,3 +21,6 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => {},
   }),
 });
+
+// Tests never reach the network: every remote read must be mocked by the test that needs it.
+globalThis.fetch = async () => { throw new Error("Network is disabled in tests"); };

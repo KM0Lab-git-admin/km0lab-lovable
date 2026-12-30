@@ -47,7 +47,7 @@ export interface HomeContentProps {
   promos: Promo[];
   eventsLoading?: boolean;
   eventsError?: boolean;
-  /** Premios públicos (API UAT); Home resuelve fallback mock si falla. */
+  /** Premios públicos de la API; vacío o error se muestran como tales, sin ejemplos. */
   rewards: ApiReward[];
   rewardsLoading?: boolean;
   rewardsError?: boolean;

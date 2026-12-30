@@ -1,4 +1,4 @@
-import { listShops } from "@/services/shops";
+import { listShops, type ShopSource } from "@/services/shops";
 import type { PickupShopOption } from "@/types/redemption";
 import type { Territory } from "@/types/territory";
 
@@ -8,11 +8,12 @@ export type PickupShopsPreview = "empty" | "error";
 export async function listPickupShops(
   territory: Territory,
   scannedShopNames: string[],
+  source: ShopSource,
   preview?: PickupShopsPreview,
 ): Promise<PickupShopOption[]> {
-  const { shops } = await listShops(territory);
   if (preview === "error") throw new Error("PICKUP_SHOPS_ERROR");
   if (preview === "empty") return [];
+  const { shops } = await listShops(territory, source);
 
   const homeShops = territory.towns.length > 1
     ? shops.filter(shop => shop.townId === territory.homeTownId)

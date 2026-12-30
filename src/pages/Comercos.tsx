@@ -30,7 +30,7 @@ import type { ComercAdherit, CategoriaAdherit } from "@/types/comercAdherit";
 /* ─────────────────────────────────────────────────────────────
  * Comerços — Llistat de comerços adherits al programa de punts.
  *
- * MOCK: totes les dades locals (`data/comerciosAdheridos.ts`).
+ * Dades de l'API pública via `useShops`; sense dades d'exemple.
  * Estats forçables per query param: ?state=loading|empty|error
  * ───────────────────────────────────────────────────────────── */
 
@@ -170,7 +170,7 @@ const Comercos = () => {
   const items = useMemo<ComercAdherit[]>(() => {
     return filterShops(shops, { category: selected, townId: selectedTown, search });
   }, [selected, shops, selectedTown, search]);
-  const { state, isSample, retry } = usePreviewState(loading, error !== null, items.length === 0);
+  const { state, retry } = usePreviewState(loading, error !== null, items.length === 0);
   const homeItems = items.filter(shop => shop.townId === homeTown?.id);
   const nearbyItems = items.filter(shop => shop.townId !== homeTown?.id);
   const renderList = (list: ComercAdherit[], showTown: boolean) => <ul className="space-y-2">{list.map(c => <li key={c.id}><ComercCard c={c} lang={lang} town={showTown ? territory?.towns.find(origin => origin.id === c.townId) : undefined} isHome={c.townId === homeTown?.id} onOpen={() => navigate(`/merchants/${c.id}`)} /></li>)}</ul>;
@@ -220,7 +220,6 @@ const Comercos = () => {
               </p>
             </header>
 
-            {isSample && <p role="status" className="mb-2 shrink-0 font-ui text-xs font-bold text-km0-coral-700">{t("territory.sampleContent", lang)}</p>}
             {isGrouped && <label className="mb-3 flex shrink-0 items-center gap-2 rounded-xl border border-km0-blue-100 bg-card px-3">
               <Search size={16} aria-hidden className="shrink-0 text-km0-blue-700" />
               <input type="search" value={search} onChange={event => setSearch(event.target.value)} aria-label={t("merchants.search", lang)} placeholder={t("merchants.search", lang)} className="h-10 min-w-0 flex-1 bg-transparent font-ui text-sm text-foreground placeholder:text-muted-foreground focus:outline-none" />

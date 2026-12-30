@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { CATEGORIES_ADHERITS } from "@/data/comerciosAdheridos";
 import { getMockAccountKey, loadMockAccount } from "@/services/mock/account";
 import { useAppStore } from "@/stores/useAppStore";
 import { useMockAccountStore } from "@/stores/useMockAccountStore";
@@ -95,7 +94,7 @@ const seededScans = (state: ChallengePreviewState): number => state === "shops-1
 function challengeShops(state: ChallengePreviewState) {
   const seedCount = seededScans(state);
   const scanned = new Set([...CHALLENGE_SHOPS.slice(0, seedCount).map(shop => shop.id), ...(useChallengeStore.getState().scannedShops?.[useAppStore.getState().session?.user.id ?? ""]?.[state] ?? [])]);
-  return (state === "empty" ? [] : CHALLENGE_SHOPS).map((shop, index) => ({ ...shop, order: index + 1, kind: "shop" as const, categoryEmoji: CATEGORIES_ADHERITS.find(category => category.slug === shop.categorySlug)?.emoji ?? "🏷️", qrPayload: `KM0-CHALLENGE:${shop.id}`, scanned: scanned.has(shop.id) }));
+  return (state === "empty" ? [] : CHALLENGE_SHOPS).map((shop, index) => ({ ...shop, order: index + 1, kind: "shop" as const, qrPayload: `KM0-CHALLENGE:${shop.id}`, scanned: scanned.has(shop.id) }));
 }
 
 /** Local example scan, idempotent and capped at three rewarded businesses. */

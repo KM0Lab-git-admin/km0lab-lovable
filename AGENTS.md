@@ -29,7 +29,7 @@
 
 - Only lib/shareUrl may read window.location.origin; use getShareLink/getCanonicalWebLink, openShareChannel and useInviteLink as stable sharing boundaries so installed-app implementations can replace browser behavior without editing presentation.
 
-- Use useShops/useShop/useShopPromotions for merchant data and scannerService with types/scan for scanning; keep fixtures behind services and hide nullable distances so production can replace data without changing screens.
+- Use useShops/useShop/useShopPromotions for merchant data. Shops, offers and rewards come only from the public API (useCatalogueSource; demo reads 00000 with demo=true); empty or failed reads show their states, never examples; writes stay simulated.
 
 - Use getTerritory/useTerritory for scope and town ordering, and listScopeNews/listScopeEvents (one request per town, allSettled, home-town dedupe) via useScopeNews/useScopeEvents; town names live only in data, so 1-to-N town scopes need no screen edits.
 - Keep the home-town distinction inside CategoryFilterMenu's isHome option flag so every town selector marks the user's own town without per-screen styling or new components.
@@ -37,7 +37,7 @@
 
 - Keep explicit preview content in data/sampleScope behind services/scopeContent; source-specific query keys prevent sample/live cache contamination, and sample remains a data source alongside the four screen states.
 - Scope listShops through an optional Territory and share filterShops for search/category/town filtering; omit grouped presentation for single-town scopes to preserve the existing view.
-- The rewards preview proxy maps only the public GET catalogue's explicit unknown-postal-code 404 to an empty list; preserve other errors and never substitute rewards from another municipality.
+- rewards-api proxies production read-only: readOnlyRoutes allows only public GETs (else 405); only an unknown-postal-code 404 becomes an empty list. lib/businessApi alone names the host in src.
 - Fold the towns list into TownChoice inside townsApi, which also remembers the last valid list (validated on read) for synchronous first paint; keep TownChoiceList prop-driven; the territory service owns the remembered choice used only for codes absent from example data, and useAppStore.isShowcase drives the frame mark, so production can integrate the list without the screen.
 
 - Access doors: AccessConsent/useAccessConsent and AccessProviderDoors share the guard and presentation between Login and AccountAccessSheet; useAccessDoors owns ordering, services/access is the neutral local-auth boundary (including global sign-out), and preview parameters stay in services/hooks. EmailRequestStep is prop-driven and shared by both hosts; their previously accepted consent, invitation and destination persist through the email/OTP continuation, so missing email never becomes a social-error notice. Brand colours/fonts live in index.css tokens; legal/support destinations live in data. Profile contact consent is defaulted on hydration and stored with profile updates so legacy profiles remain opt-out. SocialSignInButton iconOnly renders the brand mark alone in a 40px square with the label kept as the accessible name, so the sheet and the initial access screen share one compact network row without losing the name read aloud.

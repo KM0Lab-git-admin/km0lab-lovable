@@ -1,4 +1,3 @@
-import { COMERCIOS_ADHERITS, COMERCIOS_DETALL, CATEGORIES_ADHERITS } from "@/data/comerciosAdheridos";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createSampleAccount, getMockAccountKey, loadMockAccount, redeemMockReward } from "@/services/mock/account";
 import { isPendingRedemption } from "@/types/redemption";
@@ -15,12 +14,6 @@ beforeEach(() => {
 });
 
 describe("coherent frontend pilot account", () => {
-  it("uses 100 sample scan points in every merchant and its detail", () => {
-    expect(COMERCIOS_ADHERITS.map(shop => shop.punts)).toEqual(Array(8).fill(100));
-    expect(Object.values(COMERCIOS_DETALL).map(shop => shop.punts)).toEqual([100, 100]);
-    expect(CATEGORIES_ADHERITS.find(category => category.slug === "totes")?.count).toBe(8);
-  });
-
   it("uses 50 sample signup points", () => expect(POINTS_ACTIONS.find(action => action.id === "signup")?.points).toBe(50));
   it("starts a demo registration with only 50 signup points and keeps the real sample account separate", async () => {
     const userId = "demo-account";

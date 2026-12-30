@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { isUnavailableMunicipalCatalogue } from "./publicRewardsResponse";
 
-const target = new URL("https://api.uat.km0lab.com/api/v1/rewards/public?postal_code=17400&lang=ca");
+const target = new URL("https://api.km0lab.com/api/v1/rewards/public?postal_code=17400&lang=ca");
 const unknownTown = JSON.stringify({ detail: "Unknown postal code" });
 
 describe("public rewards for an unsupported municipality", () => {
@@ -20,8 +20,8 @@ describe("public rewards for an unsupported municipality", () => {
 
   test("only handles the public GET catalogue with a valid postal code", () => {
     expect(isUnavailableMunicipalCatalogue("POST", target, 404, unknownTown)).toBe(false);
-    expect(isUnavailableMunicipalCatalogue("GET", new URL("https://api.uat.km0lab.com/api/v1/rewards/public"), 404, unknownTown)).toBe(false);
-    expect(isUnavailableMunicipalCatalogue("GET", new URL("https://api.uat.km0lab.com/api/v1/rewards/private?postal_code=17400"), 404, unknownTown)).toBe(false);
-    expect(isUnavailableMunicipalCatalogue("GET", new URL("https://api.uat.km0lab.com/api/v1/rewards/public?postal_code=invalid"), 404, unknownTown)).toBe(false);
+    expect(isUnavailableMunicipalCatalogue("GET", new URL("https://api.km0lab.com/api/v1/rewards/public"), 404, unknownTown)).toBe(false);
+    expect(isUnavailableMunicipalCatalogue("GET", new URL("https://api.km0lab.com/api/v1/rewards/private?postal_code=17400"), 404, unknownTown)).toBe(false);
+    expect(isUnavailableMunicipalCatalogue("GET", new URL("https://api.km0lab.com/api/v1/rewards/public?postal_code=invalid"), 404, unknownTown)).toBe(false);
   });
 });
