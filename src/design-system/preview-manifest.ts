@@ -247,7 +247,8 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     headerNotes: "HomeHero compacto: altura, Demostració, nombre, logo de 30px y campana intactos. TownArt ocupa la misma caja de 58px de alto en los cuatro pueblos con Demostració: izquierda 56% + 10px, derecha y abajo 5px. max-height calc(100% - 62px) garantiza al menos 5px bajo la campana de 44px situada a 8px también sin marca. Imagen completa con object-contain abajo a la derecha, sin fila adicional ni gran hueco amarillo. Validar Blanes, Breda, Hostalric y Malgrat a 360/390px con Demostració visible.",
     dynamicContent: false,
     states: [
-      { id: "demo-poster", label: "Demo: cartel y recorrido", src: "/home", notes: "Solo en demo (población elegida tras escribir 00000): línea «Demo basada en {poble}», tarjeta «El teu repte · n de 4 · X de 450 punts» (→ /repte) y tarjeta «QR de demostració · n de 3» (→ /demo-qr). En pueblo real no aparece ninguna de las tres." },
+      { id: "demo-poster", label: "Demo: Inicio sin registrar (A)", src: "/home", notes: "Solo en demo (población elegida tras escribir 00000): cartel «Demo basada en {poble}»; DemoExploreGrid «Mira què hi ha al poble» + «Sense registre» con cuatro tarjetas 2×2 (Agenda, Notícies, Comerços, Premis) en lugar de «Accessos ràpids»; DemoRouteCard «Com completar la demo · 4 passos · 450 punts» con franja de vídeo, cuatro pasos con puntos, «Comença la demo» → /login e «Inicia sessió». Sustituye a las tarjetas del reto, del QR y de registro. En pueblo real nada cambia." },
+      { id: "demo-registered", label: "Demo: Inicio registrado (B)", src: "/home", seedSession: true, notes: "DemoRouteCard «La teva demo · N de 4» con barra y «X de 450 punts» desde useChallenge: paso hecho con marca verde («Compte creat»), siguiente resaltado en amarillo claro con «Escaneja» (→ /demo-qr, «N de 3 · +100 cada un») o «Convida» (compartir actual), «Torna a veure el vídeo»; con los cuatro hechos, botón que abre DemoEndSheet. PointsCard queda debajo del bloque." },
       {
         id: "guest",
         label: "No registrado",
@@ -267,7 +268,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
         src: "/home?notifs=open",
         notes: "Panel de noticias municipales abierto dentro del marco de Home, con cierre accesible y estados loading/empty/error/ready; no sustituye datos por avisos ficticios.",
       },
-      { id: "demo-video-first", label: "Demo: vídeo primera vez", src: "/home?demo=video-first", notes: "Con demo activa: hoja «Com funciona la demo» (marcador 9:16, 0:25, tres pasos, Començar/Saltar), solo la primera vez. Tarjeta «QR de demostració · N de 10» bajo la cabecera, solo en demo." },
+      { id: "demo-video", label: "Demo: vídeo desde el bloque", src: "/home", notes: "La hoja «Com funciona la demo» ya no se abre sola: solo al tocar la franja «Mira-ho en vídeo» (A) o «Torna a veure el vídeo» (B)." },
       { id: "sample", label: "Contenido de muestra", src: "/home?state=sample", notes: "Muestra explícita de noticias y eventos del ámbito; aviso visible. No sustituye APIs vacías automáticamente." },
       { id: "loading", label: "Carga", src: "/home?state=loading" },
       { id: "empty", label: "Vacío", src: "/home?state=empty" },

@@ -80,6 +80,10 @@ export interface HomeContentProps {
   showcaseBadge?: boolean;
   /** Showcase-only card placed first under the header. */
   demoCard?: ReactNode;
+  /** Showcase-only section that takes the place of the quick-access modules. */
+  demoExplore?: ReactNode;
+  /** Showcase-only route block that takes the place of the join card. */
+  demoRoute?: ReactNode;
 }
 
 export interface HomeScopeProps {
@@ -106,6 +110,8 @@ const HomeContent = ({
   townArtSrc,
   showcaseBadge = false,
   demoCard,
+  demoExplore,
+  demoRoute,
   hasAlerts,
   onToggleAlerts,
   points,
@@ -168,16 +174,18 @@ const HomeContent = ({
           {demoCard}
           {contentState === "ready" && <>
           {scope && <p className="-mb-2 font-body text-xs text-muted-foreground">{t("territory.groupedIntro", lang)}</p>}
-          <section className="flex flex-col gap-3">
-            {showLogin && <JoinCard onCreateAccount={onLogin} onLogin={onLogin} onHowItWorks={onHowItWorks} />}
+          {demoExplore}
+          {demoRoute}
+          {(!demoRoute || showPoints) && <section className="flex flex-col gap-3">
+            {showLogin && !demoRoute && <JoinCard onCreateAccount={onLogin} onLogin={onLogin} onHowItWorks={onHowItWorks} />}
             {showPoints && accountLoading && <div aria-busy className="h-20 animate-pulse rounded-3xl bg-muted" />}
             {showPoints && !accountLoading && <PointsCard points={points} nextLevel={nextLevel} nextReward={nextReward} level={level} onClick={onOpenPointsHistory} />}
-          </section>
+          </section>}
 
-          <section className="rounded-3xl bg-card p-4 shadow-[var(--shadow-bubble)] space-y-3">
+          {!demoExplore && <section className="rounded-3xl bg-card p-4 shadow-[var(--shadow-bubble)] space-y-3">
             <SectionHeader title={t("home.section.quick", lang)} />
             <HomeModules modules={modules} />
-          </section>
+          </section>}
 
 
           <section className="space-y-3">

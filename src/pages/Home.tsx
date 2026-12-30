@@ -1,7 +1,7 @@
 import { useAccount } from "@/hooks/use-account";
 import { useLocationContext } from "@/hooks/use-location-context";
 import { usePointsConfig } from "@/hooks/use-points-config";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -29,12 +29,15 @@ import { useInviteSummary } from "@/hooks/use-invite-summary";
 import { useSetHomeTown, useTerritory } from "@/hooks/use-territory";
 import { useScopeNews } from "@/hooks/use-scope-news";
 import TownPickerSheet from "@/components/TownPickerSheet";
-import DemoQrHomeCard from "@/components/DemoQrHomeCard";
+import DemoEndSheet from "@/components/DemoEndSheet";
+import DemoExploreGrid from "@/components/DemoExploreGrid";
+import DemoRouteCard from "@/components/DemoRouteCard";
+import { Button } from "@/components/ui/button";
+import { useShareLink } from "@/hooks/useShareLink";
 import DemoVideoSheet from "@/components/DemoVideoSheet";
 import { useDemoVideo } from "@/hooks/use-demo-qr";
 import { useDemoTown } from "@/hooks/use-demo-mode";
-import { useChallenge } from "@/hooks/use-challenge";
-import { Trophy } from "lucide-react";
+import { useChallenge, useChallengeLinks } from "@/hooks/use-challenge";
 import type { HomeScopeProps } from "@/components/HomeContent";
 
 type HomeProps = {
@@ -53,7 +56,8 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
   const { lang } = useLang();
   const isShowcase = useAppStore(s => s.isShowcase);
   const navigate = useNavigate();
-  const demoVideo = useDemoVideo(isShowcase);
+  // The intro video never opens by itself: only from the route block.
+  const demoVideo = useDemoVideo(false);
   const demoTown = useDemoTown();
   const preview = usePreviewState(false, false, false);
   const contentPath = (path: string) => getContentPath(path, preview.isSample ? "sample" : "live");
@@ -63,6 +67,22 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
   // Las rutas de preview pueden forzar el estado con `forceAuthState`.
   const isAuthed = forceAuthState ? forceAuthState === "authed" : !!user;
   const challenge = useChallenge(isAuthed);
+  const links = useChallengeLinks();
+  const friendShare = useShareLink({ link: links.friendLink ?? "", text: tf("invite.share.person_text", lang, { link: links.friendLink ?? "" }), title: t("share.title", lang) });
+  const businessShare = useShareLink({ link: links.businessLink ?? "", text: tf("challenge.business_share_text", lang, { link: links.businessLink ?? "" }), title: t("share.title", lang) });
+  // Each completed step refetches the route; keep the last one on screen meanwhile.
+  const lastRoute = useRef(challenge.data);
+  if (challenge.data) lastRoute.current = challenge.data;
+  const routeData = challenge.data ?? lastRoute.current;
+  const routeDone = isShowcase && !!challenge.data && challenge.data.total > 0 && challenge.data.doneCount === challenge.data.total;
+  const [endOpen, setEndOpen] = useState(false);
+  const wasRouteDone = useRef<boolean | null>(null);
+  // Finishing the last step from Home opens the end of the demo once; afterwards the block reopens it.
+  useEffect(() => {
+    if (!challenge.data) return;
+    if (wasRouteDone.current === false && routeDone) setEndOpen(true);
+    wasRouteDone.current = routeDone;
+  }, [routeDone, challenge.data]);
   const showLogin = !isAuthed;
   const showProfile = isAuthed;
   const showPoints = isAuthed;
@@ -186,13 +206,17 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
     townArtSrc: territory.loading ? null : territory.homeTown?.artUrl,
     showcaseBadge: isShowcase,
     // Demo only (town chosen after typing 00000): a real town never shows the poster, the route or the QR card.
-    demoCard: isShowcase ? <div className="space-y-2">
-        <p role="note" data-testid="demo-poster" className="text-center font-body text-xs text-muted-foreground">{tf("demo.poster", lang, { poble: demoTown })}</p>
-        {challenge.data && challenge.data.total > 0 && <>
-          <DemoQrHomeCard scanned={challenge.data.doneCount} total={challenge.data.total} lang={lang} onOpen={() => navigate("/repte")} title={t("challenge.title", lang)} icon={Trophy} showBar note={tf("challenge.points_progress", lang, { earned: challenge.data.earnedPoints, max: challenge.data.maxPoints })} />
-          <DemoQrHomeCard scanned={challenge.data.shopsScanned} total={challenge.data.shopsTarget} lang={lang} onOpen={() => navigate("/demo-qr")} />
-        </>}
-      </div> : null,
+    demoCard: isShowcase ? <p role="note" data-testid="demo-poster" className="text-center font-body text-xs text-muted-foreground">{tf("demo.poster", lang, { poble: demoTown })}</p> : null,
+    demoExplore: isShowcase ? <DemoExploreGrid lang={lang} onOpen={id => modulesWithHandlers.find(module => module.id === id)?.onClick?.()} /> : undefined,
+    demoRoute: !isShowcase ? undefined
+      : challenge.loading && !routeData ? <div aria-busy data-testid="demo-route-loading" className="h-72 animate-pulse rounded-3xl bg-muted" />
+      : challenge.error ? <div role="alert" className="rounded-3xl bg-card p-4 shadow-[var(--shadow-bubble)]"><p className="font-body text-sm text-destructive">{t("challenge.error", lang)}</p><Button variant="bubbleLink" onClick={challenge.reload}>{t("merchants.error.retry", lang)}</Button></div>
+      : routeData && routeData.total > 0 ? <DemoRouteCard challenge={routeData} isAuthed={challenge.isAuthed} lang={lang}
+          onVideo={demoVideo.replay} onStart={goToLogin} onLogin={goToLogin} onScan={() => navigate("/demo-qr")}
+          onInviteFriend={() => { void friendShare.share().then(challenge.markFriendInvited); }}
+          onInviteBusiness={() => { void businessShare.share().then(challenge.markBusinessInvited); }}
+          onFinish={() => setEndOpen(true)} />
+      : <p role="status" className="rounded-3xl bg-card p-4 font-ui text-sm text-km0-blue-900">{t("challenge.shops.upcoming", lang)}</p>,
     hasAlerts: hasUnread,
     onToggleAlerts: openNotifications,
     greeting,
@@ -254,6 +278,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
             />
           )}
           <DemoVideoSheet open={isShowcase && demoVideo.open} lang={lang} container={sheetContainer} onStart={demoVideo.close} onSkip={demoVideo.close} />
+          <DemoEndSheet open={isShowcase && endOpen} onClose={() => setEndOpen(false)} onAction={() => setEndOpen(false)} lang={lang} container={sheetContainer} />
           <NotificationsOverlay
             open={notifOpen}
             items={notifications}
