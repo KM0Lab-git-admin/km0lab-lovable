@@ -37,7 +37,7 @@
 
 - Keep explicit preview content in data/sampleScope behind services/scopeContent; source-specific query keys prevent sample/live cache contamination, and sample remains a data source alongside the four screen states.
 - Scope listShops through an optional Territory and share filterShops for search/category/town filtering; omit grouped presentation for single-town scopes to preserve the existing view.
-- rewards-api proxies production read-only: readOnlyRoutes allows only public GETs (else 405); only an unknown-postal-code 404 becomes an empty list. lib/businessApi names the host.
+- rewards-api proxies production read-only: readOnlyRoutes allows only public GETs (else 405); an unknown-postal-code 404 becomes an empty list. lib/businessApi names the host.
 - Fold the towns list into TownChoice inside townsApi, which also remembers the last valid list (validated on read) for synchronous first paint; keep TownChoiceList prop-driven; the territory service owns the remembered choice used only for codes absent from example data, and useAppStore.isShowcase drives the frame mark, so production can integrate the list without the screen.
 
 - Access doors: AccessConsent/useAccessConsent and AccessProviderDoors share the guard and presentation between Login and AccountAccessSheet; useAccessDoors owns ordering, services/access is the neutral local-auth boundary (including global sign-out), and preview parameters stay in services/hooks. EmailRequestStep is prop-driven and shared by both hosts; their previously accepted consent, invitation and destination persist through the email/OTP continuation, so missing email never becomes a social-error notice. Brand colours/fonts live in index.css tokens; legal/support destinations live in data. Profile contact consent is defaulted on hydration and stored with profile updates so legacy profiles remain opt-out. SocialSignInButton iconOnly renders the brand mark alone in a 40px square with the label kept as the accessible name, so the sheet and the initial access screen share one compact network row without losing the name read aloud.
@@ -46,6 +46,6 @@
 
 - Keep town-choice account gating and local sign-out behind useTownChoiceAccess/services/townChoiceAccess; hydrate preview access synchronously so the sheet never flashes enabled, and disable the protected town list from its host fieldset.
 
-- Keep HomeHero compact: TownArt sits in an absolute box below the bell beside the identity, so artwork ratios never change header height.
-- Demo: /repte and /demo-qr share useChallenge (shops, scans, ledger) and exist only while isShowcase; services/demoQr keeps video and `?demo=` modes.
+- Keep HomeHero compact: TownArt stretches as a flex item into the width left after the identity (10px gap), so artwork ratios never change header height.
+- Demo: /repte and /demo-qr share useChallenge (shops, scans, ledger), only while isShowcase; services/demoQr keeps video and `?demo=` modes.
 - `?demo=1` only adds the postal notice; DemoEndSheet ends the route and showcase redemptions.

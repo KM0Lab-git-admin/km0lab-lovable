@@ -23,8 +23,8 @@ const HomeHero = ({ cityName, hasAlerts, onToggleAlerts, showGreeting = true, to
   const { lang } = useLang();
   return (
     <header className="relative z-20 shrink-0 overflow-hidden bg-km0-yellow-500 shadow-[var(--shadow-bubble)]">
-      <div className={`relative flex items-center px-4 py-3 ${showcaseBadge ? "min-h-[114px]" : "min-h-[97px]"}`}>
-        <div className="relative z-10 flex w-1/2 min-w-0 flex-col items-start gap-1.5 pr-1">
+      <div className={`relative flex items-center gap-2.5 px-4 py-3 ${showcaseBadge ? "min-h-[114px]" : "min-h-[97px]"}`}>
+        <div className="relative z-10 flex min-w-0 max-w-[50%] shrink-0 flex-col items-start gap-1.5">
           {showcaseBadge && <span className="pointer-events-none rounded-full bg-muted/90 px-2 py-0.5 font-ui text-[10px] font-semibold leading-none text-muted-foreground">{t("demo.badge", lang)}</span>}
           {onChangeTown ? (
             <div className="flex min-w-0 flex-col items-start">
@@ -38,8 +38,11 @@ const HomeHero = ({ cityName, hasAlerts, onToggleAlerts, showGreeting = true, to
           ) : <h1 className="font-brand text-[19px] font-black leading-tight text-km0-blue-800">{cityName}</h1>}
           <Km0Logo className="h-[26px] w-auto max-w-full" />
         </div>
-        <div className="pointer-events-none absolute bottom-[5px] left-[calc(50%+10px)] right-[5px] top-[10px]">
-          <TownArt src={townArtSrc} className="h-full w-full select-none object-contain object-right-bottom" />
+        <div className="pointer-events-none relative -mb-[7px] -mr-[11px] -mt-[2px] min-w-0 flex-1 self-stretch">
+          <TownArt
+            src={townArtSrc}
+            className="absolute inset-0 h-full w-full select-none object-contain object-right-bottom"
+          />
         </div>
         <NotificationBell hasAlerts={hasAlerts} onClick={onToggleAlerts} ariaLabel={t(hasAlerts ? "notifications.unread" : "notifications.none", lang)} className="absolute right-3 top-2 z-10" />
       </div>
