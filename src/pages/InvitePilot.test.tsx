@@ -244,7 +244,7 @@ describe("Points actions", () => {
   });
 });
 
-describe("Login invitation code and full pilot", () => {
+describe("Login invitation reference and full pilot", () => {
   beforeEach(() => {
     useAppStore.setState({ session: null });
     vi.mocked(requestOtp).mockResolvedValue({ error: null });
@@ -261,42 +261,20 @@ describe("Login invitation code and full pilot", () => {
     await screen.findByTestId("location");
   };
 
-  it("keeps the field folded without ref and sends no code", async () => {
+  it("shows no invitation field and sends no code", async () => {
     renderLogin();
     expect(screen.queryByLabelText("Código de invitación")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "¿Te ha invitado alguien? (opcional)" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "¿Te ha invitado alguien? (opcional)" })).not.toBeInTheDocument();
     await submit();
     expect(location()).toMatchObject({ path: "/check-email", state: { referralReference: null } });
   });
 
-  it("opens and prefills the field with the URL ref, which is sent when untouched", async () => {
+  it("sends the URL ref without showing any field", async () => {
     renderLogin("?ref=km0-abc");
-    expect(screen.getByLabelText("Código de invitación")).toHaveValue("km0-abc");
+    expect(screen.queryByLabelText("Código de invitación")).not.toBeInTheDocument();
     expect(screen.getByText("Invitación aplicada")).toBeInTheDocument();
     await submit();
     expect(location().state).toMatchObject({ referralReference: "km0-abc" });
-  });
-
-  it("sends the typed code over the URL ref, trimmed", async () => {
-    renderLogin("?ref=km0-abc");
-    fireEvent.change(screen.getByLabelText("Código de invitación"), { target: { value: "  FRIEND-9 " } });
-    await submit();
-    expect(location().state).toMatchObject({ referralReference: "FRIEND-9" });
-  });
-
-  it("falls back to the URL ref when the field is emptied", async () => {
-    renderLogin("?ref=km0-abc");
-    fireEvent.change(screen.getByLabelText("Código de invitación"), { target: { value: "  " } });
-    await submit();
-    expect(location().state).toMatchObject({ referralReference: "km0-abc" });
-  });
-
-  it("sends a code typed after unfolding the field", async () => {
-    renderLogin();
-    fireEvent.click(screen.getByRole("button", { name: "¿Te ha invitado alguien? (opcional)" }));
-    fireEvent.change(screen.getByLabelText("Código de invitación"), { target: { value: "FRIEND-1" } });
-    await submit();
-    expect(location().state).toMatchObject({ referralReference: "FRIEND-1" });
   });
 
   describe("with the pilot_full error", () => {

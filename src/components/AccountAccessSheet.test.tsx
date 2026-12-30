@@ -76,13 +76,12 @@ describe("shared account access consent and destinations", () => {
     await waitFor(() => expect(screen.getByTestId("destination").textContent).toBe("/profile"));
     expect(useAppStore.getState().session?.user.email).toBe("vei.apple@example.test");
   });
-  it("the edited invitation is attributed to the network sign-up", async () => {
+  it("the URL invitation is attributed to the network sign-up", async () => {
     openSheet("&ref=URL-1"); accept();
-    fireEvent.change(screen.getByLabelText("Código de invitación"), { target: { value: " FRIEND-9 " } });
     fireEvent.click(providerButton("Google"));
     await waitFor(() => expect(useAppStore.getState().session).not.toBeNull());
     const id = useAppStore.getState().session?.user.id;
-    expect(JSON.parse(localStorage.getItem(`km0_signin_methods:${id}`) ?? "{}").referralReference).toBe("FRIEND-9");
+    expect(JSON.parse(localStorage.getItem(`km0_signin_methods:${id}`) ?? "{}").referralReference).toBe("URL-1");
   });
 });
 

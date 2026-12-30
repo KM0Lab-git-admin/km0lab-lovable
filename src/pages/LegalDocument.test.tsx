@@ -177,15 +177,12 @@ describe("public legal routes", () => {
 });
 
 describe("return preserves the originating form", () => {
-  it("keeps entry consent and invitation", async () => {
+  it("keeps entry consent", async () => {
     renderAppAt("/login");
     fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(screen.getByRole("button", { name: "¿Te ha invitado alguien? (opcional)" }));
-    fireEvent.change(screen.getByLabelText("Código de invitación"), { target: { value: "FRIEND-42" } });
     fireEvent.click(screen.getByRole("link", { name: "condiciones del piloto" }));
     expect(await screen.findByRole("heading", { name: "Condiciones del piloto", level: 1 })).toBeInTheDocument();
     backFromOverlay();
-    expect(await screen.findByLabelText("Código de invitación")).toHaveValue("FRIEND-42");
     expect(screen.getByRole("checkbox")).toHaveAttribute("aria-checked", "true");
   });
   it("keeps the access sheet email", async () => {

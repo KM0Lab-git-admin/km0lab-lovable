@@ -168,20 +168,16 @@ describe("social door states, identical for the three networks", () => {
     expect(document.querySelector('[role="alert"]')).toBeNull();
     click(button("Volver"));
     expect(checkbox().getAttribute("aria-checked")).toBe("true");
-    expect(document.querySelector<HTMLInputElement>('input[type="text"]')?.value).toBe("FRIEND-8");
+    expect(text()).toContain("Invitación aplicada");
   });
-  it("the invitation code typed in the choice travels with the network", async () => {
+  it("the URL invitation travels with the network without any field", async () => {
     renderAt("/login?ref=km0-abc", <Login />, "/login");
     click(checkbox());
-    const input = document.querySelector<HTMLInputElement>('input[type="text"]') as HTMLInputElement;
-    act(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, " FRIEND-7 ");
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    });
+    expect(document.querySelector('input[type="text"]')).toBeNull();
     click(button("Continuar con Google"));
     await until(() => probe() === "/home?welcome=1");
     const userId = useAppStore.getState().session?.user.id as string;
-    expect(JSON.parse(localStorage.getItem(`km0_signin_methods:${userId}`) ?? "{}").referralReference).toBe("FRIEND-7");
+    expect(JSON.parse(localStorage.getItem(`km0_signin_methods:${userId}`) ?? "{}").referralReference).toBe("km0-abc");
   });
   it("pilot_full on a network shows the shared notice", async () => {
     await press("?state=pilot-full", "Apple");

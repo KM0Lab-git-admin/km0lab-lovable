@@ -13,7 +13,6 @@ import AccessDoorChoice from "@/components/AccessDoorChoice";
 import AccessEmailForm, { type AccessEmailError } from "@/components/AccessEmailForm";
 import EmailRequestStep from "@/components/EmailRequestStep";
 import { Button } from "@/components/ui/button";
-import InviteCodeField from "@/components/InviteCodeField";
 import PilotFullNotice from "@/components/PilotFullNotice";
 import { getAccessNotice } from "@/lib/accessNotice";
 import type { SocialNoticeValue } from "@/components/SocialSignInButton";
@@ -41,7 +40,6 @@ const Login = () => {
 
   const [step, setStep] = useState<Step>("choose");
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [inviteCode, setInviteCode] = useState(urlReference ?? "");
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [emailError, setEmailError] = useState<AccessEmailError | null>(null);
@@ -50,7 +48,7 @@ const Login = () => {
   const [pilotFull, setPilotFull] = useState(false);
   const [emailRequestProvider, setEmailRequestProvider] = useState<AccessProvider | null>(null);
 
-  const referralReference = inviteCode.trim() || urlReference;
+  const referralReference = urlReference;
   const returnTo = searchParams.get("returnTo")
     ?? (location.state?.from?.pathname ? `${location.state.from.pathname}${location.state.from.search ?? ""}` : null)
     ?? (searchParams.get("invite") === "person" ? "/invite" : null);
@@ -135,15 +133,6 @@ const Login = () => {
                 {t("invite.applied", lang)}
               </p>
             ) : undefined}
-            invite={(
-              <InviteCodeField
-                value={inviteCode}
-                onChange={setInviteCode}
-                initiallyOpen={Boolean(urlReference)}
-                toggleLabel={t("login.invite.toggle", lang)}
-                label={t("login.invite.label", lang)}
-              />
-            )}
           />
         ) : step === "email-request" && emailRequestProvider ? (
           <div className="my-auto py-2">

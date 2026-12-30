@@ -4,7 +4,6 @@ import { useSearchParams } from "react-router-dom";
 import BubbleSheet from "@/components/BubbleSheet";
 import AccessConsent from "@/components/AccessConsent";
 import AccessProviderDoors from "@/components/AccessProviderDoors";
-import InviteCodeField from "@/components/InviteCodeField";
 import PilotFullNotice from "@/components/PilotFullNotice";
 import EmailRequestStep from "@/components/EmailRequestStep";
 import { Button } from "@/components/ui/button";
@@ -44,13 +43,12 @@ const AccountAccessSheet = ({ target, lang, container, submitting, error, busyPr
   const [emailError, setEmailError] = useState<string | null>(null);
   const [params] = useSearchParams();
   const reference = params.get("ref");
-  const [inviteCode, setInviteCode] = useState(reference ?? "");
   const { providers } = useAccessDoors();
   const consent = useAccessConsent(termsAccepted);
   const emailRef = useRef<HTMLInputElement>(null);
   const formId = useId();
   const busy = submitting || busyProvider !== null;
-  const referralReference = inviteCode.trim() || reference;
+  const referralReference = reference;
   const showEmail = () => { emailRef.current?.scrollIntoView({ block: "center" }); emailRef.current?.focus(); };
   const submitEmail = () => {
       if (!email.trim() || !isEmailFormat(email.trim())) { setEmailError(t(email.trim() ? "access.email.invalid" : "login.error_email", lang)); showEmail(); return; }
@@ -72,7 +70,6 @@ const AccountAccessSheet = ({ target, lang, container, submitting, error, busyPr
         {(error || emailError) && <p role="alert" className="font-ui text-sm text-destructive">{error ?? emailError}</p>}
       </form>
       <AccessProviderDoors lang={lang} providers={providers} busyProvider={busyProvider} disabled={submitting} ariaDisabled={!termsAccepted} iconOnly onProvider={provider => consent.guard(() => onProvider(provider, referralReference))()} notice={socialError ? getAccessNotice(socialError.provider, socialError.error, lang) : null} />
-      <InviteCodeField value={inviteCode} onChange={setInviteCode} initiallyOpen={Boolean(reference)} toggleLabel={t("login.invite.toggle", lang)} label={t("login.invite.label", lang)} />
       <Button variant="bubbleLink" onClick={onLogin} disabled={busy} className="h-auto whitespace-normal text-center underline underline-offset-4">{t("account.sheet.login", lang)}</Button>
     </div>}
   </BubbleSheet>;
