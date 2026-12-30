@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { t, type Lang, type TKey } from "@/lib/i18n";
+import { t, tf, type Lang, type TKey } from "@/lib/i18n";
 import agenda from "@/assets/burbuja/module-agenda.webp.asset.json";
 import shops from "@/assets/burbuja/module-comercios.webp.asset.json";
 import news from "@/assets/burbuja/module-noticias.webp.asset.json";
@@ -14,13 +14,13 @@ const ITEMS: { id: DemoExploreId; image: string; title: TKey; text: TKey }[] = [
   { id: "premis", image: rewards.url, title: "demo.home.explore.rewards", text: "demo.home.explore.rewards_text" },
 ];
 
-interface DemoExploreGridProps { lang: Lang; onOpen: (id: DemoExploreId) => void; }
+interface DemoExploreGridProps { townName: string; lang: Lang; onOpen: (id: DemoExploreId) => void; }
 
 /** Demo-only Home section: the four town areas anyone can open without an account. */
-const DemoExploreGrid = ({ lang, onOpen }: DemoExploreGridProps) => (
+const DemoExploreGrid = ({ townName, lang, onOpen }: DemoExploreGridProps) => (
   <section data-testid="demo-explore" className="space-y-3">
-    <div className="flex items-center justify-between gap-2">
-      <h2 className="min-w-0 font-brand text-lg font-black text-km0-blue-800">{t("demo.home.explore.title", lang)}</h2>
+    <div className="flex items-start justify-between gap-2">
+      <h2 className="min-w-0 break-words leading-tight font-brand text-lg font-black text-km0-blue-800">{tf("demo.home.explore.title", lang, { poble: townName })}</h2>
       <span className="shrink-0 rounded-full bg-km0-teal-100 px-2.5 py-0.5 font-ui text-xs font-bold text-km0-teal-700">{t("demo.home.explore.badge", lang)}</span>
     </div>
     <div className="grid grid-cols-2 gap-3">

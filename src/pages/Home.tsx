@@ -204,7 +204,7 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
     townArtSrc: territory.loading ? null : territory.homeTown?.artUrl,
     showcaseBadge: isShowcase,
     // Demo only (town chosen after typing 00000): a real town never shows the poster, the route or the QR card.
-    demoExplore: isShowcase ? <DemoExploreGrid lang={lang} onOpen={id => modulesWithHandlers.find(module => module.id === id)?.onClick?.()} /> : undefined,
+    demoExplore: isShowcase ? <DemoExploreGrid townName={cityName} lang={lang} onOpen={id => modulesWithHandlers.find(module => module.id === id)?.onClick?.()} /> : undefined,
     demoRoute: !isShowcase ? undefined
       : challenge.loading && !routeData ? <div aria-busy data-testid="demo-route-loading" className="h-72 animate-pulse rounded-3xl bg-muted" />
       : challenge.error ? <div role="alert" className="rounded-3xl bg-card p-4 shadow-[var(--shadow-bubble)]"><p className="font-body text-sm text-destructive">{t("challenge.error", lang)}</p><Button variant="bubbleLink" onClick={challenge.reload}>{t("merchants.error.retry", lang)}</Button></div>
