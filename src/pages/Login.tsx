@@ -148,7 +148,6 @@ const Login = () => {
             sending={sending}
             error={emailError}
             onSubmit={handleEmailSubmit}
-            onChangeMethod={back}
             providers={providers}
             busyProvider={busyProvider}
             socialNotice={socialNotice}

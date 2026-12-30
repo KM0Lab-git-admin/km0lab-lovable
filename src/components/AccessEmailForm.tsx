@@ -13,7 +13,6 @@ export interface AccessEmailFormProps {
   sending: boolean;
   error: AccessEmailError | null;
   onSubmit: () => void;
-  onChangeMethod: () => void;
   /** Offered when this connection made too many attempts. */
   providers: AccessProvider[];
   busyProvider: AccessProvider | null;
@@ -35,7 +34,7 @@ const revealOnFocus = (event: FocusEvent<HTMLElement>) => {
 
 /** Step 2 of access: the email door. The submit button lives in a fixed footer. */
 const AccessEmailForm = ({
-  lang, email, onEmailChange, sending, error, onSubmit, onChangeMethod, providers, busyProvider, socialNotice, onProvider,
+  lang, email, onEmailChange, sending, error, onSubmit, providers, busyProvider, socialNotice, onProvider,
 }: AccessEmailFormProps) => {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -78,9 +77,6 @@ const AccessEmailForm = ({
             {socialNotice && <SocialNotice notice={socialNotice} />}
           </div>
         )}
-        <Button type="button" variant="bubbleLink" onClick={onChangeMethod} className="self-center text-sm underline underline-offset-2">
-          {t("access.email.change", lang)}
-        </Button>
         </div>
       </div>
       <div className="shrink-0 pt-3">

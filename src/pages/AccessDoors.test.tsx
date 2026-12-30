@@ -217,10 +217,10 @@ describe("email step", () => {
     await submitEmail("a@b.es");
     await until(() => text().includes("No hemos podido continuar con el correo."));
   });
-  it("«Cambiar forma de entrar» returns to the choice keeping the consent", () => {
+  it("does not offer a change-method link in the email step", () => {
     toEmail();
-    click(button("Cambiar forma de entrar"));
-    expect(checkbox().getAttribute("aria-checked")).toBe("true");
+    expect(buttons("Cambiar forma de entrar")).toHaveLength(0);
+    expect(document.querySelector('input[type="email"]')).not.toBeNull();
   });
   it("pilot_full on email shows the notice", async () => {
     toEmail("?state=pilot-full");

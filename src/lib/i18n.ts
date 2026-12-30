@@ -326,7 +326,6 @@ const D = {
   "access.terms.privacy_link": { ca: "política de privacitat", es: "política de privacidad", en: "privacy policy" } as Dict,
   "access.terms.error": { ca: "Has d’acceptar les condicions per continuar.", es: "Tienes que aceptar las condiciones para continuar.", en: "You need to accept the terms to continue." } as Dict,
   "access.email.title": { ca: "Entra amb el correu", es: "Entra con el correo", en: "Sign in with email" } as Dict,
-  "access.email.change": { ca: "Canviar la forma d’entrar", es: "Cambiar forma de entrar", en: "Change sign-in method" } as Dict,
   "access.email.invalid": { ca: "Aquest correu no és vàlid. Revisa’l.", es: "Este correo no es válido. Revísalo.", en: "This email is not valid. Please check it." } as Dict,
   "access.email.send_failed": { ca: "No hem pogut continuar amb el correu. Torna-ho a provar.", es: "No hemos podido continuar con el correo. Inténtalo de nuevo.", en: "We could not continue with your email. Please try again." } as Dict,
   "access.email.ip_limited": { ca: "Massa intents des d’aquesta connexió. Prova-ho més tard o entra amb una xarxa social.", es: "Demasiados intentos desde esta conexión. Prueba más tarde o entra con una red social.", en: "Too many attempts from this connection. Try later or sign in with a social network." } as Dict,
