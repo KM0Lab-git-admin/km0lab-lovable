@@ -45,17 +45,13 @@ const Language = () => {
         </div>
 
         <div className="relative z-10 -mt-5 shrink-0 rounded-t-3xl bg-km0-beige-100 px-4 pb-8 pt-5 shadow-[0_-12px_30px_-24px_hsl(var(--foreground)/0.35)]">
-          <h1 lang={lang} className="mb-1 text-balance text-center font-brand text-2xl font-black text-km0-blue-700">
-            {t("language.title", lang)}
-          </h1>
-          <p className="mb-4 text-center text-xs text-muted-foreground">
-            {languages.filter((option) => option.id !== lang).map((option, index) => (
-              <span key={option.id}>
-                {index > 0 && " · "}
-                <span lang={option.id}>{t("language.title", option.id)}</span>
+          <h1 className="mb-4 flex flex-col gap-1 text-balance text-center font-brand text-2xl font-black text-km0-blue-700">
+            {languages.map((option) => (
+              <span key={option.id} lang={option.id}>
+                {t("language.title", option.id)}
               </span>
             ))}
-          </p>
+          </h1>
           <div className="flex flex-col gap-2 shrink-0">
             {languages.map((langOpt, i) => (
               <LanguageCard
