@@ -657,11 +657,6 @@ const D = {
 
   // ── Merchants (Comerços) screen ──────────────────────────
   "merchants.title": { ca: "Comerços adherits", es: "Comercios adheridos", en: "Member shops" } as Dict,
-  "merchants.subtitle": {
-    ca: "{count} establiments participen al programa",
-    es: "{count} establecimientos participan en el programa",
-    en: "{count} shops take part in the programme",
-  } as Dict,
   "merchants.points_notice": {
     ca: "Cada comerç et dóna {n} punts en escanejar el seu QR",
     es: "Cada comercio te da {n} puntos al escanear su QR",

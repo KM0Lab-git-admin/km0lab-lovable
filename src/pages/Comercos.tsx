@@ -175,8 +175,6 @@ const Comercos = () => {
   const nearbyItems = items.filter(shop => shop.townId !== homeTown?.id);
   const renderList = (list: ComercAdherit[], showTown: boolean) => <ul className="space-y-2">{list.map(c => <li key={c.id}><ComercCard c={c} lang={lang} town={showTown ? territory?.towns.find(origin => origin.id === c.townId) : undefined} isHome={c.townId === homeTown?.id} onOpen={() => navigate(`/merchants/${c.id}`)} /></li>)}</ul>;
 
-  const totalPrograma = shops.length;
-
   const selectedCat = categories.find((c) => c.slug === selected);
   const selectedLabel =
     selectedCat?.nom[lang === "en" ? "es" : lang] ??
@@ -216,10 +214,7 @@ const Comercos = () => {
           <section className="relative flex-1 min-h-0 flex flex-col px-4 pt-3 pb-2 overflow-hidden">
             {/* Títol + subtítol */}
             <header className="shrink-0 mb-3">
-              <p className="font-ui text-xs text-km0-blue-700/70 mt-0.5">
-                {interpolate(t("merchants.subtitle", lang), { count: totalPrograma })}
-              </p>
-              <p className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-km0-coral-500 text-primary-foreground text-[11px] font-ui font-bold">
+              <p className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-km0-coral-500 text-primary-foreground text-[11px] font-ui font-bold">
                 <QrCode size={12} strokeWidth={2.4} />
                 {interpolate(t("merchants.points_notice", lang), { n: pointsConfig.scan })}
               </p>
