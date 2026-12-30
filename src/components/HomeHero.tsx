@@ -23,7 +23,7 @@ const HomeHero = ({ cityName, hasAlerts, onToggleAlerts, showGreeting = true, to
   const { lang } = useLang();
   return (
     <header className="relative z-20 shrink-0 overflow-hidden bg-km0-yellow-500 shadow-[var(--shadow-bubble)]">
-      <div className={`relative flex items-center px-4 py-3 ${showcaseBadge ? "min-h-[134px]" : "min-h-[114px]"}`}>
+      <div className={`relative flex items-center px-4 py-3 ${showcaseBadge ? "min-h-[114px]" : "min-h-[97px]"}`}>
         <div className="relative z-10 flex w-1/2 min-w-0 flex-col items-start gap-1.5 pr-1">
           {showcaseBadge && <span className="pointer-events-none rounded-full bg-muted/90 px-2 py-0.5 font-ui text-[10px] font-semibold leading-none text-muted-foreground">{t("demo.badge", lang)}</span>}
           {onChangeTown ? (
