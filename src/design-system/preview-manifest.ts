@@ -378,7 +378,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
         id: "default",
         label: "Por defecto",
         src: "/events",
-        notes: "Una sola consulta paginada completa por municipio/rango/idioma. Categorías y conteos derivados de esa lista, selección múltiple y menú junto a fechas. Campana abre el panel compartido y marca leído al abrir; arrastre vertical.",
+        notes: "Una sola consulta paginada completa por municipio/rango/idioma. Fechas en píldoras separadas como Premios: blanco inactivo, amarillo activo y texto azul, sin marco exterior. Categorías y conteos derivados de esa lista, selección múltiple y menú junto a fechas. Campana abre el panel compartido y marca leído al abrir; arrastre vertical.",
       },
       { id: "sample", label: "Agenda de muestra", src: "/events?state=sample", notes: "CP 17400: seis eventos de tres poblaciones intercalados por fecha, etiquetas y filtro Població. Fechas relativas, sin consultas de eventos/categorías reales." },
       { id: "grouped", label: "Agenda del ámbito (CP 17400)", src: "/events", notes: "Una consulta por población en paralelo; lista única por fecha con TownTag. Dos desplegables compactos en la fila de WhenTabs, sin desbordar a 360px. Selección única de población y conteos de categorías sobre esa población; fallos parciales discretos. CP 08380 conserva la lista sin etiquetas ni filtro de población." },

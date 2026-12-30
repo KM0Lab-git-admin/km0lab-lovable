@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 /**
- * WhenTabs — Segmented control para filtrar por rango temporal en la Agenda.
+ * WhenTabs — Píldoras para filtrar por rango temporal en la Agenda.
  * Labels vía i18n.
  */
 
@@ -32,7 +32,7 @@ const WhenTabs = ({ value, onChange, className = "", compact = false }: WhenTabs
       role="tablist"
       aria-label={t("agenda.when.aria", lang)}
       className={cn(
-        "flex gap-1 bg-km0-beige-50 border border-km0-blue-700/20 rounded-2xl p-1",
+        "flex gap-2",
         className,
       )}
     >
@@ -46,11 +46,11 @@ const WhenTabs = ({ value, onChange, className = "", compact = false }: WhenTabs
             aria-selected={active}
             onClick={() => onChange(key)}
             className={cn(
-              "h-auto min-h-9 flex-auto rounded-full font-ui text-[11px] font-bold transition-all active:scale-95 px-2 py-1.5 whitespace-nowrap",
+              "h-auto min-h-10 min-w-0 flex-auto rounded-full px-3 py-2 font-ui text-xs font-bold text-km0-blue-800 whitespace-normal",
               compact && "h-auto min-w-0 flex-1 whitespace-normal px-1 text-[10px] leading-tight",
               active
-                ? "bg-km0-blue-600 text-km0-yellow-400 shadow-sm"
-                : "text-km0-blue-700 hover:bg-km0-beige-100",
+                ? "bg-km0-yellow-400"
+                : "bg-card",
             )}
           >
             {t(labelKeyFor(key), lang)}
