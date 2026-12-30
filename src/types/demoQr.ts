@@ -1,4 +1,4 @@
-/** Demo QR circuit: one of the ten businesses a showcase visitor can scan. */
+/** One of the test businesses a demo visitor can scan. */
 export interface DemoQrShop {
   id: string;
   order: number;
@@ -11,12 +11,6 @@ export interface DemoQrShop {
   /** Payload encoded in the printable QR. */
   qrPayload: string;
   scanned: boolean;
-}
-
-export interface DemoQrList {
-  shops: DemoQrShop[];
-  scannedCount: number;
-  total: number;
 }
 
 export interface DemoQrScanResult {

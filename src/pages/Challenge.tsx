@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import AccountAccessFlow from "@/components/AccountAccessFlow";
 import ChallengeShopsSheet from "@/components/ChallengeShopsSheet";
 import ChallengeStepRow from "@/components/ChallengeStepRow";
@@ -12,6 +12,7 @@ import { useChallenge, useChallengeLinks } from "@/hooks/use-challenge";
 import { useDragScroll } from "@/hooks/use-drag-scroll";
 import { useShareLink } from "@/hooks/useShareLink";
 import { t, tf, type TKey } from "@/lib/i18n";
+import { useAppStore } from "@/stores/useAppStore";
 import type { ChallengeStep, ChallengeStepId } from "@/types/challenge";
 
 const STEP_TITLE: Record<ChallengeStepId, TKey> = {
@@ -21,6 +22,7 @@ const STEP_TITLE: Record<ChallengeStepId, TKey> = {
 const Challenge = () => {
   const { lang } = useLang();
   const navigate = useNavigate();
+  const isShowcase = useAppStore(state => state.isShowcase);
   const challenge = useChallenge();
   const links = useChallengeLinks();
   const friendShare = useShareLink({ link: links.friendLink ?? "", text: tf("invite.share.person_text", lang, { link: links.friendLink ?? "" }), title: t("share.title", lang) });
@@ -30,8 +32,11 @@ const Challenge = () => {
   const [endDismissed, setEndDismissed] = useState(false);
   const scrollRef = useDragScroll("vertical");
 
-  const shareWithFriend = async () => { await friendShare.share(); challenge.markFriendInvited(); };
-  const shareWithBusiness = async () => { await businessShare.share(); challenge.markBusinessInvited(); };
+  // The route only exists in the demo (town chosen after typing 00000), never in a real town.
+  if (!isShowcase) return <Navigate to="/home" replace />;
+
+  const shareWithFriend = async () => { await friendShare.share(); await challenge.markFriendInvited(); };
+  const shareWithBusiness = async () => { await businessShare.share(); await challenge.markBusinessInvited(); };
   const data = challenge.data;
   const completed = !!data && data.total > 0 && data.doneCount === data.total;
 
@@ -42,7 +47,9 @@ const Challenge = () => {
       ? { label: t("challenge.share_again", lang), onClick: shareWithFriend }
       : { label: t("challenge.share", lang), onClick: shareWithFriend, primary: true };
     if (step.id === "business") return { label: t("challenge.share", lang), onClick: shareWithBusiness, primary: true };
-    return { label: t(challenge.variant === "a" ? "challenge.shops.write" : "demo.qr.scan", lang), onClick: () => setShopsOpen(true), primary: true };
+    return challenge.variant === "a"
+      ? { label: t("challenge.shops.write", lang), onClick: () => setShopsOpen(true), primary: true }
+      : { label: t("demo.qr.scan", lang), onClick: () => navigate("/demo-qr"), primary: true };
   };
 
   return <div ref={setContainer} data-variant={challenge.variant} className="relative flex h-full w-full flex-col overflow-hidden bg-km0-beige-50">
@@ -53,7 +60,7 @@ const Challenge = () => {
           <ListStateGate loading={challenge.loading} error={challenge.error} errorText={t("challenge.error", lang)} retryLabel={t("merchants.error.retry", lang)} onRetry={challenge.reload} loadingTestId="challenge-loading">
             {data?.steps.length === 0 && <p role="status" className="rounded-3xl bg-card p-4 font-ui text-sm text-km0-blue-900">{t("challenge.shops.upcoming", lang)}</p>}
             {data && data.steps.length > 0 && <div className="space-y-4">
-              <p className="font-brand text-xl font-black text-km0-blue-800">{tf("challenge.max_points", lang, { points: data.maxPoints })}</p>
+              <p className="font-brand text-xl font-black text-km0-blue-800">{tf("challenge.points_progress", lang, { earned: data.earnedPoints, max: data.maxPoints })}</p>
               <DemoQrProgress scanned={data.doneCount} total={data.total} lang={lang} />
               <ol className="space-y-3">
                 {data.steps.map(step => <ChallengeStepRow
@@ -74,7 +81,7 @@ const Challenge = () => {
         </div>
       </div>
     )}</AccountAccessFlow>
-    <ChallengeShopsSheet open={shopsOpen} onClose={() => setShopsOpen(false)} lang={lang} container={container} variant={challenge.variant} data={data} isAuthed={challenge.isAuthed} onSubmit={challenge.submitShops} onScan={challenge.scanShop} />
+    <ChallengeShopsSheet open={shopsOpen} onClose={() => setShopsOpen(false)} lang={lang} container={container} submitted={data?.shopsSubmitted ?? false} onSubmit={challenge.submitShops} />
     <DemoEndSheet open={completed && !endDismissed} onClose={() => setEndDismissed(true)} onAction={() => navigate("/home")} lang={lang} container={container} />
   </div>;
 };

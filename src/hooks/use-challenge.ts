@@ -1,19 +1,20 @@
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useInviteLink } from "@/hooks/use-invite-link";
 import { useAuth } from "@/hooks/useAuth";
 import { getCanonicalWebLink } from "@/lib/shareUrl";
-import { getChallenge, scanChallengeShop, submitChallengeShops, markChallengeBusinessInvited, markChallengeFriendInvited, markChallengeFriendRegistered, parseChallengeState, parseChallengeVariant } from "@/services/challenge";
+import { getChallenge, scanChallengeShop, submitChallengeShops, markChallengeBusinessInvited, markChallengeFriendInvited, parseChallengeState, parseChallengeVariant } from "@/services/challenge";
 import { useAppStore } from "@/stores/useAppStore";
 import { useChallengeStore } from "@/stores/useChallengeStore";
 
-const FRIEND_SIGNUP_DELAY_MS = 4000;
+/** `/demo-qr` keeps its `?demo=` preview modes by mapping them onto the route states. */
+const DEMO_MODE_STATE: Record<string, string> = { guest: "guest", loading: "loading", error: "error", "all-scanned": "shops-3" };
 
 /** Town challenge with loading/error/reload; `?state=` forces preview states and `?variant=` picks a|b. */
 export function useChallenge(forcedAuthed?: boolean) {
   const [params, setParams] = useSearchParams();
-  const state = parseChallengeState(params.get("state"));
+  const state = parseChallengeState(params.get("state") ?? DEMO_MODE_STATE[params.get("demo") ?? ""] ?? null);
   const variant = parseChallengeVariant(params.get("variant"));
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -22,25 +23,21 @@ export function useChallenge(forcedAuthed?: boolean) {
   const businessInvited = useChallengeStore(store => store.businessInvited);
   const shopSuggestions = useChallengeStore(store => store.shopSuggestions);
   const scannedShops = useChallengeStore(store => store.scannedShops);
-  const friendRegistered = useChallengeStore(store => store.friendRegistered);
   const client = useQueryClient();
-  const query = useQuery({ queryKey: ["challenge", userId, state, variant, isAuthed, friendInvited, businessInvited, shopSuggestions, scannedShops, friendRegistered], queryFn: () => getChallenge(state, isAuthed, variant), retry: false });
+  const query = useQuery({ queryKey: ["challenge", userId, state, variant, isAuthed, friendInvited, businessInvited, shopSuggestions, scannedShops], queryFn: () => getChallenge(state, isAuthed, variant), retry: false });
 
-  // Example only: the invited friend "signs up" shortly after the share, so the route can be finished here.
-  useEffect(() => {
-    if (!friendInvited || friendRegistered) return;
-    const timer = window.setTimeout(markChallengeFriendRegistered, FRIEND_SIGNUP_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [friendInvited, friendRegistered]);
+  const refresh = () => Promise.all([client.invalidateQueries({ queryKey: ["challenge"] }), client.invalidateQueries({ queryKey: ["mock-account"] })]);
 
   const reload = useCallback(() => {
-    if (state === "error" || state === "loading") { const next = new URLSearchParams(params); next.delete("state"); setParams(next, { replace: true }); }
+    if (state === "error" || state === "loading") { const next = new URLSearchParams(params); next.delete("state"); if (next.get("demo") === state) next.delete("demo"); setParams(next, { replace: true }); }
     void query.refetch();
   }, [state, params, setParams, query]);
 
   return { data: query.data ?? null, loading: query.isLoading, error: query.isError, reload,
     submitShops: async (names: string[]) => { await submitChallengeShops(names); await client.invalidateQueries({ queryKey: ["challenge"] }); },
-    scanShop: async (id: string) => { const result = await scanChallengeShop(id, state); await client.invalidateQueries({ queryKey: ["challenge"] }); return result; }, isAuthed, variant, markFriendInvited: markChallengeFriendInvited, markBusinessInvited: markChallengeBusinessInvited };
+    scanShop: async (id: string) => { const result = await scanChallengeShop(id, state); await client.invalidateQueries({ queryKey: ["challenge"] }); return result; }, isAuthed, variant,
+    markFriendInvited: async () => { await markChallengeFriendInvited(); await refresh(); },
+    markBusinessInvited: async () => { await markChallengeBusinessInvited(); await refresh(); } };
 }
 
 /** Links shared from the challenge: the friend referral and the business sign-up. */

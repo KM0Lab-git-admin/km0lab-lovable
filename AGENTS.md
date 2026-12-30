@@ -47,6 +47,5 @@
 - Keep town-choice account gating and local sign-out behind useTownChoiceAccess/services/townChoiceAccess; hydrate preview access synchronously so the sheet never flashes enabled, and disable the protected town list from its host fieldset.
 
 - Keep HomeHero compact: TownArt sits in an absolute box below the bell beside the identity, so artwork ratios never change header height.
-- Demo QR: useDemoQrShops/useDemoVideo over services/demoQr; `?demo=` forces states; scans write the ledger.
-- Four-step route: useChallenge over services/challenge; reuses demo card, progress, ListStateGate.
-- Demo mode: only `?demo=1` sets the flag (useDemoMode); DemoEndSheet ends the route and showcase redemptions.
+- Demo: /repte and /demo-qr share useChallenge (shops, scans, ledger) and exist only while isShowcase; services/demoQr keeps video and `?demo=` modes.
+- `?demo=1` only adds the postal notice; DemoEndSheet ends the route and showcase redemptions.

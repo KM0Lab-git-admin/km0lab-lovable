@@ -22,6 +22,8 @@ export interface Challenge {
   doneCount: number;
   total: number;
   maxPoints: number;
+  /** Points already earned along the route, partial shop scans included. */
+  earnedPoints: number;
 }
 
 /** Preview-only overrides read from `?state=` and `?variant=`. */

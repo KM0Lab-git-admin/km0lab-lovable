@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CHALLENGE_STEPS } from "@/data/challenge";
-import { getChallenge, markChallengeFriendRegistered, scanChallengeShop, submitChallengeShops, validChallengeShopNames, markChallengeBusinessInvited, markChallengeFriendInvited, parseChallengeState, parseChallengeVariant } from "@/services/challenge";
+import { getChallenge, scanChallengeShop, submitChallengeShops, validChallengeShopNames, markChallengeBusinessInvited, markChallengeFriendInvited, parseChallengeState, parseChallengeVariant } from "@/services/challenge";
 import { useChallengeStore } from "@/stores/useChallengeStore";
 import { useAppStore } from "@/stores/useAppStore";
 import { useMockAccountStore } from "@/stores/useMockAccountStore";
@@ -10,7 +10,7 @@ const status = (challenge: Challenge, id: ChallengeStepId) => challenge.steps.fi
 
 describe("town challenge service", () => {
   beforeEach(() => {
-    useChallengeStore.setState({ friendInvited: false, friendRegistered: false, businessInvited: false, shopSuggestions: {}, scannedShops: {} });
+    useChallengeStore.setState({ friendInvited: false, businessInvited: false, shopSuggestions: {}, scannedShops: {} });
     useAppStore.setState({ session: { user: { id: "challenge-test", email: "test@example.test" }, createdAt: "2026-12-17" } });
     useMockAccountStore.setState({ accounts: {} });
   });
@@ -23,29 +23,32 @@ describe("town challenge service", () => {
     expect(status(challenge, "register")).toBe("done");
   });
 
-  it("sharing with a friend only invites; the step is done when the friend signs up", async () => {
+  it("sharing with a friend completes the step at once; friend-pending stays reviewable", async () => {
     expect(status(await getChallenge("default", true), "friend")).toBe("pending");
-    markChallengeFriendInvited();
-    expect(status(await getChallenge("default", true), "friend")).toBe("invited");
-    expect(status(await getChallenge("friend-pending", true), "friend")).toBe("invited");
-    expect(status(await getChallenge("friend-registered", true), "friend")).toBe("done");
-    markChallengeFriendRegistered();
+    await markChallengeFriendInvited();
     expect(status(await getChallenge("default", true), "friend")).toBe("done");
     expect(status(await getChallenge("friend-pending", true), "friend")).toBe("invited");
+    expect(status(await getChallenge("friend-registered", true), "friend")).toBe("done");
   });
 
-  it("the whole route can be finished: three scans, friend signed up and shop invited", async () => {
+  it("the route adds 100 + 100 + 100 + 50 + 50 to the ledger and shows 450 earned with sign-up", async () => {
+    const ledger = () => useMockAccountStore.getState().accounts["challenge-test"].transactions.filter(tx => tx.id.startsWith("challenge-"));
     const start = await getChallenge("default", true);
-    expect(start.doneCount).toBe(1);
-    for (const shop of start.shops) await scanChallengeShop(shop.id, "default");
-    markChallengeFriendInvited(); markChallengeFriendRegistered(); markChallengeBusinessInvited();
+    expect([start.doneCount, start.earnedPoints]).toEqual([1, 50]);
+    const seen = [start.earnedPoints];
+    for (const shop of start.shops) { await scanChallengeShop(shop.id, "default"); seen.push((await getChallenge("default", true)).earnedPoints); }
+    await markChallengeFriendInvited(); seen.push((await getChallenge("default", true)).earnedPoints);
+    await markChallengeBusinessInvited(); await markChallengeBusinessInvited(); await markChallengeFriendInvited();
     const end = await getChallenge("default", true);
+    expect([...seen, end.earnedPoints]).toEqual([50, 150, 250, 350, 400, 450]);
     expect([end.doneCount, end.total]).toEqual([4, 4]);
-  });
+    expect(ledger().map(tx => tx.points).sort()).toEqual([100, 100, 100, 50, 50]);
+    expect(ledger().filter(tx => tx.type !== "scan").map(tx => tx.type).sort()).toEqual(["invite_business", "invite_person"]);
+  }, 20000);
 
   it("inviting a business is done once shared", async () => {
-    markChallengeBusinessInvited();
-    markChallengeBusinessInvited();
+    await markChallengeBusinessInvited();
+    await markChallengeBusinessInvited();
     const challenge = await getChallenge("default", true);
     expect(status(challenge, "business")).toBe("done");
     expect(challenge.doneCount).toBe(2);

@@ -19,12 +19,11 @@ export const parseChallengeVariant = (value: string | null): ChallengeVariant =>
 function stepStatus(id: ChallengeStepId, state: ChallengePreviewState, isAuthed: boolean, shopsDone: boolean): ChallengeStepStatus {
   if (!isAuthed) return "pending";
   if (id === "register" || state === "all-done") return "done";
-  const { friendInvited, friendRegistered, businessInvited } = useChallengeStore.getState();
+  const { friendInvited, businessInvited } = useChallengeStore.getState();
   if (id === "friend") {
-    // The friend step is only done once the friend signs up, never by sharing.
+    // In the demo sharing completes the step; `friend-pending` keeps the waiting state reviewable.
     if (state === "friend-pending") return "invited";
-    if (state === "friend-registered" || friendRegistered) return "done";
-    return friendInvited ? "invited" : "pending";
+    return state === "friend-registered" || friendInvited ? "done" : "pending";
   }
   if (id === "shops") return shopsDone ? "done" : "pending";
   if (id === "business") return businessInvited ? "done" : "pending";
@@ -48,14 +47,27 @@ export async function getChallenge(state: ChallengePreviewState, isAuthed: boole
     doneCount: steps.filter(step => step.status === "done").length,
     total: steps.length,
     maxPoints: steps.reduce((sum, step) => sum + step.points, 0),
+    earnedPoints: steps.reduce((sum, step) => sum + (step.status === "done" ? step.points : step.id === "shops" && variant === "b" ? shopsScanned * CHALLENGE_SHOP_POINTS : 0), 0),
   };
 }
 
-export const markChallengeFriendInvited = (): void => useChallengeStore.getState().markFriendInvited();
-/** Example only: stands in for the invited friend finishing their sign-up. */
-export const markChallengeFriendRegistered = (): void => useChallengeStore.getState().markFriendRegistered();
+/** Adds a step's points to the local ledger once, at the moment of sharing, like a scan does. */
+async function creditShare(id: "friend" | "business"): Promise<void> {
+  const userId = useAppStore.getState().session?.user.id;
+  if (!userId) throw new Error("challenge_share_unavailable");
+  await loadMockAccount(userId);
+  const account = useMockAccountStore.getState().accounts[userId];
+  const transactionId = `challenge-${id}`;
+  const points = CHALLENGE_STEPS.find(step => step.id === id)?.points ?? 0;
+  if (!account.transactions.some(tx => tx.id === transactionId)) useMockAccountStore.getState().putAccount(userId, { ...account, transactions: [
+    { id: transactionId, type: id === "friend" ? "invite_person" as const : "invite_business" as const, conceptKey: id === "friend" ? "challenge.step.friend" as const : "challenge.step.business" as const, date: new Date().toISOString(), points }, ...account.transactions,
+  ] });
+}
+
+/** Sharing with a friend completes the step and credits it once. */
+export async function markChallengeFriendInvited(): Promise<void> { await creditShare("friend"); useChallengeStore.getState().markFriendInvited(); }
 /** Inviting a business counts once, when the neighbour comes back from sharing. */
-export const markChallengeBusinessInvited = (): void => useChallengeStore.getState().markBusinessInvited();
+export async function markChallengeBusinessInvited(): Promise<void> { await creditShare("business"); useChallengeStore.getState().markBusinessInvited(); }
 
 export const challengeShopNamesSchema = z.array(z.string().trim().min(1)).length(3).refine(names => new Set(names.map(name => name.toLocaleLowerCase())).size === 3);
 export const validChallengeShopNames = (names: string[]): boolean => challengeShopNamesSchema.safeParse(names).success;

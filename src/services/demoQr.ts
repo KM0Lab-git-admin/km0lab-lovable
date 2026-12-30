@@ -1,2 +1,2 @@
-/** Neutral boundary for the demo QR circuit; swap the implementation without touching screens. */
-export { listDemoQrShops, scanDemoShop, isDemoVideoSeen, setDemoVideoSeen, parseDemoQrMode } from "@/services/mock/demoQr";
+/** Neutral boundary for the demo intro video and its preview modes; the test shops live behind services/challenge. */
+export { isDemoVideoSeen, setDemoVideoSeen, parseDemoQrMode } from "@/services/mock/demoQr";

@@ -185,9 +185,13 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
     cityName,
     townArtSrc: territory.loading ? null : territory.homeTown?.artUrl,
     showcaseBadge: isShowcase,
-    demoCard: isShowcase || challenge.data ? <div className="space-y-2">
-        {isShowcase && <p role="note" data-testid="demo-poster" className="text-center font-body text-xs text-muted-foreground">{tf("demo.poster", lang, { poble: demoTown })}</p>}
-        {challenge.data && challenge.data.total > 0 && <DemoQrHomeCard scanned={challenge.data.doneCount} total={challenge.data.total} lang={lang} onOpen={() => navigate("/repte")} title={t("challenge.title", lang)} icon={Trophy} showBar note={tf("challenge.max_points", lang, { points: challenge.data.maxPoints })} />}
+    // Demo only (town chosen after typing 00000): a real town never shows the poster, the route or the QR card.
+    demoCard: isShowcase ? <div className="space-y-2">
+        <p role="note" data-testid="demo-poster" className="text-center font-body text-xs text-muted-foreground">{tf("demo.poster", lang, { poble: demoTown })}</p>
+        {challenge.data && challenge.data.total > 0 && <>
+          <DemoQrHomeCard scanned={challenge.data.doneCount} total={challenge.data.total} lang={lang} onOpen={() => navigate("/repte")} title={t("challenge.title", lang)} icon={Trophy} showBar note={tf("challenge.points_progress", lang, { earned: challenge.data.earnedPoints, max: challenge.data.maxPoints })} />
+          <DemoQrHomeCard scanned={challenge.data.shopsScanned} total={challenge.data.shopsTarget} lang={lang} onOpen={() => navigate("/demo-qr")} />
+        </>}
       </div> : null,
     hasAlerts: hasUnread,
     onToggleAlerts: openNotifications,

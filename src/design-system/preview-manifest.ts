@@ -84,7 +84,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     states: [
       { id: "guest", label: "Público", src: "/rewards", notes: "Catálogo público UAT compartido con Home; tarjetas de una columna con imágenes completas y fallback de icono solo sin imagen. Sin saldo de invitado ni pestaña Canjes activa; confirmación requiere sesión mediante AccountAccessFlow compartido con las pestañas." },
       { id: "registered", label: "Cuenta demo", src: "/rewards", seedSession: true, notes: "Saldo compartido con Home/historial/canjes. Premios físicos: confirmar, elegir comercio y pendiente en tres pasos; vales de saldo intactos. Escritura solo en el ledger local simulado." },
-      { id: "demo-end", label: "Demo: canje sin premio", src: "/rewards", seedSession: true, notes: "En demo (isShowcase) los premios se ven pero no se canjean: el botón «Bescanviar» está siempre activo con sesión y abre la hoja «Has acabat la demo» sin pasar por la confirmación. En pueblo real el canje no cambia." },
+      { id: "demo-end", label: "Demo: canje sin premio", src: "/rewards", seedSession: true, notes: "Si la población de demo no tiene catálogo (p. ej. Malgrat) se muestra el catálogo de ejemplo, sin la samarreta. En demo (isShowcase) los premios se ven pero no se canjean: el botón «Bescanviar» está siempre activo con sesión y abre la hoja «Has acabat la demo» sin pasar por la confirmación. En pueblo real el canje no cambia." },
       { id: "pickup-loading", label: "Recogida cargando", src: "/rewards?pickup=loading", seedSession: true, notes: "Abrir un premio físico y Continuar: ShopPickupList muestra cuatro esqueletos y Confirmar canje desactivado." },
       { id: "pickup-empty", label: "Sin comercios de recogida", src: "/rewards?pickup=empty", seedSession: true, notes: "Abrir un premio físico y Continuar: mensaje vacío y Volver al resumen." },
       { id: "pickup-error", label: "Error de comercios", src: "/rewards?pickup=error", seedSession: true, notes: "Abrir un premio físico y Continuar: error con Reintentar; el reintento retira pickup y carga la lista." },
@@ -217,13 +217,13 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
       { id: "shops-1", label: "Un escaneo", src: "/repte?variant=b&state=shops-1", seedSession: true },
       { id: "shops-3", label: "Tres escaneos, paso hecho", src: "/repte?variant=b&state=shops-3", seedSession: true },
       { id: "empty", label: "Vacío", src: "/repte?state=empty", seedSession: true },
-      { id: "default", label: "Con sesión", src: "/repte", seedSession: true, notes: "Disponible en demo (00000) y en pueblo real. ScreenHeader; «Fins a 450 punts»; progreso con barra; cuatro pasos: registrarse 50, escanear los 3 comercios de prueba 300, invitar a un amigo 50 (el registro del amigo se simula a los 4 s de compartir) e invitar a un comercio 50. Sin cuestionario, camiseta ni bases." },
-      { id: "demo-end", label: "Fin de demo", src: "/repte?state=all-done", seedSession: true, notes: "Hoja a pantalla completa «Has acabat la demo» con «Gràcies per provar KM0 LAB» y una sola acción «El vull per al meu poble» (lleva a Inicio). Se abre al completar los cuatro pasos." },
+      { id: "default", label: "Con sesión", src: "/repte", seedSession: true, notes: "Solo en demo (isShowcase); en pueblo real redirige a /home. «X de 450 punts» acumulados; cuatro pasos: registrarse 50, escanear los 3 comercios de prueba 300 («Escanejar» lleva a /demo-qr), invitar a un amigo 50 e invitar a un comercio 50; compartir completa el paso y suma sus 50 al saldo y al historial al momento." },
+      { id: "demo-end", label: "Fin de demo", src: "/repte?state=all-done", seedSession: true, notes: "Hoja a pantalla completa «Has acabat la demo» con «Gràcies per provar KM0 LAB» y una sola acción «El vull per al meu poble» (lleva a Inicio). Se abre al completar los cuatro pasos; solo en demo." },
       { id: "guest", label: "Sin sesión", src: "/repte?state=guest", notes: "Paso 1 con «Crear compte»; pasos 2 a 4 desactivados con «Registra't primer»." },
       { id: "loading", label: "Carga", src: "/repte?state=loading", seedSession: true },
       { id: "error", label: "Error", src: "/repte?state=error", seedSession: true, notes: "Reintento quita el parámetro y recarga." },
       { id: "all-done", label: "Todo hecho", src: "/repte?state=all-done", seedSession: true },
-      { id: "friend-pending", label: "Amigo invitado", src: "/repte?state=friend-pending", seedSession: true, notes: "«Convidat: esperant que el teu amic es registri» con «Tornar a compartir»." },
+      { id: "friend-pending", label: "Amigo invitado", src: "/repte?state=friend-pending", seedSession: true, notes: "Solo previsualización (en la demo compartir completa el paso). «Convidat: esperant que el teu amic es registri» con «Tornar a compartir»." },
       { id: "friend-registered", label: "Amigo registrado", src: "/repte?state=friend-registered", seedSession: true, notes: "Paso 2 con visto." },
     ],
   },
@@ -233,11 +233,11 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     path: "/demo-qr",
     dynamicContent: false,
     states: [
-      { id: "default", label: "Con sesión, 3 de 10", src: "/demo-qr", seedSession: true, notes: "Solo en modo demo (isShowcase); sin demo redirige a /home. ScreenHeader, progreso con barra, 10 negocios (7 comercios, 3 servicios) con inicial, categoría y «Escanejar» (→ /scanner/success) + «Veure el QR» (hoja con QR grande). Escaneados con visto y sin botón principal. Enlace «Tornar a veure el vídeo»." },
+      { id: "default", label: "Con sesión, 0 de 3", src: "/demo-qr", seedSession: true, notes: "Solo en demo (isShowcase); sin demo redirige a /home. Los tres comercios de prueba del recorrido (Forn Can Riera, Fruiteria Sol, Cafè de la Plaça) con «Escanejar» y «Veure el QR»; progreso «0 de 3» al empezar; cada escaneo suma 100 y cuenta en el paso del reto. Enlace para volver a ver el vídeo." },
       { id: "guest", label: "Sin sesión", src: "/demo-qr?demo=guest", notes: "Aviso «Registra't per escanejar» con «Crear compte» (hoja de cuenta existente); sin botones «Escanejar»." },
       { id: "loading", label: "Carga", src: "/demo-qr?demo=loading", seedSession: true },
       { id: "error", label: "Error", src: "/demo-qr?demo=error", seedSession: true, notes: "Reintento quita el parámetro y recarga." },
-      { id: "all-scanned", label: "Todos escaneados", src: "/demo-qr?demo=all-scanned", seedSession: true },
+      { id: "all-scanned", label: "Todos escaneados", src: "/demo-qr?demo=all-scanned", seedSession: true, notes: "«3 de 3», todos con visto." },
     ],
   },
   {
@@ -247,7 +247,7 @@ export const PREVIEW_SCREENS: PreviewScreen[] = [
     headerNotes: "HomeHero compacto: altura, Demostració, nombre, logo de 30px y campana intactos. TownArt ocupa la misma caja de 58px de alto en los cuatro pueblos con Demostració: izquierda 56% + 10px, derecha y abajo 5px. max-height calc(100% - 62px) garantiza al menos 5px bajo la campana de 44px situada a 8px también sin marca. Imagen completa con object-contain abajo a la derecha, sin fila adicional ni gran hueco amarillo. Validar Blanes, Breda, Hostalric y Malgrat a 360/390px con Demostració visible.",
     dynamicContent: false,
     states: [
-      { id: "demo-poster", label: "Demo: cartel y recorrido", src: "/home", notes: "En demo (isShowcase): línea discreta «Demo basada en {poble}» (DEMO_TOWN_NAME en data/demo.ts) sobre la tarjeta «El teu repte · n de 4 · Fins a 450 punts», que sustituye a la tarjeta de QR de demostración. En pueblo real, la misma tarjeta sin cartel." },
+      { id: "demo-poster", label: "Demo: cartel y recorrido", src: "/home", notes: "Solo en demo (población elegida tras escribir 00000): línea «Demo basada en {poble}», tarjeta «El teu repte · n de 4 · X de 450 punts» (→ /repte) y tarjeta «QR de demostració · n de 3» (→ /demo-qr). En pueblo real no aparece ninguna de las tres." },
       {
         id: "guest",
         label: "No registrado",
