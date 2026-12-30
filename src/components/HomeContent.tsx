@@ -78,8 +78,6 @@ export interface HomeContentProps {
   scope?: HomeScopeProps;
   /** Showcase mark shown above the town name in Home's header. */
   showcaseBadge?: boolean;
-  /** Showcase-only card placed first under the header. */
-  demoCard?: ReactNode;
   /** Showcase-only section that takes the place of the quick-access modules. */
   demoExplore?: ReactNode;
   /** Showcase-only route block that takes the place of the join card. */
@@ -109,7 +107,6 @@ const HomeContent = ({
   cityName,
   townArtSrc,
   showcaseBadge = false,
-  demoCard,
   demoExplore,
   demoRoute,
   hasAlerts,
@@ -171,7 +168,6 @@ const HomeContent = ({
         <div className="relative z-10 flex flex-col gap-5 px-4 pt-4 pb-7">
           {isSample && <p role="status" className="font-ui text-xs font-bold text-km0-coral-700">{t("territory.sampleContent", lang)}</p>}
           <ScreenStatus state={contentState} emptyKey="news.empty.title" onRetry={onRetryContent} />
-          {demoCard}
           {contentState === "ready" && <>
           {scope && <p className="-mb-2 font-body text-xs text-muted-foreground">{t("territory.groupedIntro", lang)}</p>}
           {demoExplore}

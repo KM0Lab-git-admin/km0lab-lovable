@@ -36,7 +36,6 @@ import { Button } from "@/components/ui/button";
 import { useShareLink } from "@/hooks/useShareLink";
 import DemoVideoSheet from "@/components/DemoVideoSheet";
 import { useDemoVideo } from "@/hooks/use-demo-qr";
-import { useDemoTown } from "@/hooks/use-demo-mode";
 import { useChallenge, useChallengeLinks } from "@/hooks/use-challenge";
 import type { HomeScopeProps } from "@/components/HomeContent";
 
@@ -58,7 +57,6 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
   const navigate = useNavigate();
   // The intro video never opens by itself: only from the route block.
   const demoVideo = useDemoVideo(false);
-  const demoTown = useDemoTown();
   const preview = usePreviewState(false, false, false);
   const contentPath = (path: string) => getContentPath(path, preview.isSample ? "sample" : "live");
 
@@ -206,7 +204,6 @@ const Home = ({ forceAuthState }: HomeProps = {}) => {
     townArtSrc: territory.loading ? null : territory.homeTown?.artUrl,
     showcaseBadge: isShowcase,
     // Demo only (town chosen after typing 00000): a real town never shows the poster, the route or the QR card.
-    demoCard: isShowcase ? <p role="note" data-testid="demo-poster" className="text-center font-body text-xs text-muted-foreground">{tf("demo.poster", lang, { poble: demoTown })}</p> : null,
     demoExplore: isShowcase ? <DemoExploreGrid lang={lang} onOpen={id => modulesWithHandlers.find(module => module.id === id)?.onClick?.()} /> : undefined,
     demoRoute: !isShowcase ? undefined
       : challenge.loading && !routeData ? <div aria-busy data-testid="demo-route-loading" className="h-72 animate-pulse rounded-3xl bg-muted" />
