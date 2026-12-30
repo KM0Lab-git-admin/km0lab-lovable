@@ -3,8 +3,8 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { isUnavailableMunicipalCatalogue } from "./publicRewardsResponse.ts";
 import { isReadOnlyPublicRequest } from "./readOnlyRoutes.ts";
 
-/** Production business API. Keep in step with BUSINESS_API_HOST in src/lib/businessApi.ts. */
-const UPSTREAM = "https://api.km0lab.com";
+/** UAT business API. Keep in step with BUSINESS_API_HOST in src/lib/businessApi.ts. */
+const UPSTREAM = "https://api.uat.km0lab.com";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -24,7 +24,7 @@ serve(async (req) => {
     const inlineSearch = qIdx >= 0 ? rawPath.slice(qIdx) : "";
     const search = url.search || inlineSearch;
 
-    // Nothing but public reads ever reaches production.
+    // Nothing but public reads ever reaches UAT.
     if (!isReadOnlyPublicRequest(req.method, subpath)) {
       return new Response(JSON.stringify({ error: "Read-only proxy: only public GET routes are allowed" }), {
         status: 405,

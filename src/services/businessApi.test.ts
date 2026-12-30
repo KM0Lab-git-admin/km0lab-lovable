@@ -7,11 +7,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 const reward = (type: string) => ({ id: type, name: `[DEMO] ${type}`, description: "d", type, points_required: 100, status: "active", image_url: `/api/v1/rewards/${type}/media?v=1` });
 
-describe("production business API, read-only", () => {
-  it("names the production host once in src and keeps the proxy on the same host", () => {
-    expect(BUSINESS_API_HOST).toBe("https://api.km0lab.com");
+describe("UAT business API, read-only", () => {
+  it("names the UAT host once in src and keeps the proxy on the same host", () => {
+    expect(BUSINESS_API_HOST).toBe("https://api.uat.km0lab.com");
     expect(readFileSync("supabase/functions/rewards-api/index.ts", "utf8")).toContain(`const UPSTREAM = "${BUSINESS_API_HOST}";`);
-    expect(toBusinessApiUrl("/api/v1/shops/a/media/logo")).toBe("https://api.km0lab.com/api/v1/shops/a/media/logo");
+    expect(toBusinessApiUrl("/api/v1/shops/a/media/logo")).toBe("https://api.uat.km0lab.com/api/v1/shops/a/media/logo");
     expect(toBusinessApiUrl(null)).toBeNull();
   });
 
@@ -21,7 +21,7 @@ describe("production business API, read-only", () => {
     const rewards = await listPublicRewards({ postalCode: "00000", lang: "ca", demo: true });
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain("/api/v1/rewards/public?postal_code=00000&lang=ca&demo=true");
     expect(rewards.map(item => item.title)).toEqual(["[DEMO] service", "[DEMO] merchandise"]);
-    expect(rewards[0]?.imageUrl).toBe("https://api.km0lab.com/api/v1/rewards/service/media?v=1");
+    expect(rewards[0]?.imageUrl).toBe("https://api.uat.km0lab.com/api/v1/rewards/service/media?v=1");
   });
 
   it("a real town asks without demo; empty stays empty and a failure is an error", async () => {

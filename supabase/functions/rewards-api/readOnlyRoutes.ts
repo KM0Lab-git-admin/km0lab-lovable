@@ -1,4 +1,4 @@
-/** Production is read-only here: public GET routes and their images, nothing else. */
+/** UAT is read-only here: public GET routes and their images, nothing else. */
 const PUBLIC_ROUTES: RegExp[] = [
   /^\/api\/v1\/(rewards|promotions|shops|towns)\/public$/,
   /^\/api\/v1\/shop-categories$/,

@@ -87,4 +87,4 @@
 - [ ] Burbuja · Etapa 3: entrada y tareas, preservando idioma y el carrusel «Cómo funciona»; detenerse para revisión.
 - [ ] Burbuja · Etapa 4: comprobar pantallas, idiomas, estados y navegación; entregar pendientes concretos.
 - [x] Encargo: puerta de demostración con 00000 (lista de poblaciones, marca)
-- [x] Datos reales de PRODUCCIÓN en solo lectura: premios, poblaciones, comercios y ofertas desde api.km0lab.com; proxy solo GET público (405 al resto); sin datos de ejemplo.
+- [x] Datos reales de UAT en solo lectura: premios, poblaciones, comercios y ofertas desde api.uat.km0lab.com; proxy solo GET público (405 al resto); sin datos de ejemplo.

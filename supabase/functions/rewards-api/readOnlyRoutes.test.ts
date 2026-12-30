@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { isReadOnlyPublicRequest } from "./readOnlyRoutes";
 
-describe("read-only production proxy", () => {
+describe("read-only UAT proxy", () => {
   test.each([
     "/api/v1/rewards/public", "/api/v1/promotions/public", "/api/v1/shops/public", "/api/v1/towns/public",
     "/api/v1/towns", "/api/v1/shop-categories", "/api/v1/towns/localities/892d1fc1/art",
