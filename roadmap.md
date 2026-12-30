@@ -1,3 +1,4 @@
+- [ ] Acceso por correo contra UAT: conectar request-otp/verify-otp y las dos excepciones POST del proxy; pendiente de confirmar la excepción a la regla actual que prohíbe autenticación real y escrituras.
 - [x] Rediseño de /rewards: selector Premis/Ofertes, imágenes grandes (160/150 px), filtros propios por URL, ofertas enlazadas al comercio y demo sin canje; 358 pruebas, lint de archivos tocados y navegador a 375/390 px en ca/es/en.
 - [x] Inicio de la demo según maqueta aprobada: rejilla «Mira què hi ha al poble», bloque único del recorrido (sin registrar / registrado) y vídeo solo a demanda; pueblo real sin cambios.
 - [x] Cierre de la demo: cuenta 00000 separada y sin movimientos previos, registro +50 y recorrido completo 450 con seis movimientos; Inicio deriva puntos, nivel y progreso del mismo saldo. Fin de demo con explicación del canje de puntos, agradecimiento y una única acción; recorrido a 375 px.
